@@ -1,0 +1,491 @@
+record_id,participant_pseudonym,source_type,consent_reference,document_id,text,span_start_inclusive,span_end_exclusive,skill_text,esco_skill_uri_or_unmapped,annotator,reviewer,split,annotation_status
+DEMO0001,DEMO-NIMAL,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,nimal-li,"Final-year undergraduate. Skills: Java, Python, JavaScript, Git, debug software, software design patterns. Built a REST API with Spring Boot and a React dashboard. Intern at a Colombo software company: wrote unit tests and fixed bugs using an IDE debugger.",34,38,Java,http://data.europa.eu/esco/skill/19a8293b-8e95-4de3-983f-77484079c389,auto-dictionary,none,train,reviewed
+DEMO0002,DEMO-NIMAL,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,nimal-li,"Final-year undergraduate. Skills: Java, Python, JavaScript, Git, debug software, software design patterns. Built a REST API with Spring Boot and a React dashboard. Intern at a Colombo software company: wrote unit tests and fixed bugs using an IDE debugger.",40,46,Python,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,auto-dictionary,none,train,reviewed
+DEMO0003,DEMO-NIMAL,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,nimal-li,"Final-year undergraduate. Skills: Java, Python, JavaScript, Git, debug software, software design patterns. Built a REST API with Spring Boot and a React dashboard. Intern at a Colombo software company: wrote unit tests and fixed bugs using an IDE debugger.",48,58,JavaScript,http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7,auto-dictionary,none,train,reviewed
+DEMO0004,DEMO-NIMAL,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,nimal-li,"Final-year undergraduate. Skills: Java, Python, JavaScript, Git, debug software, software design patterns. Built a REST API with Spring Boot and a React dashboard. Intern at a Colombo software company: wrote unit tests and fixed bugs using an IDE debugger.",60,63,Git,http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f,auto-dictionary,none,train,reviewed
+DEMO0005,DEMO-NIMAL,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,nimal-li,"Final-year undergraduate. Skills: Java, Python, JavaScript, Git, debug software, software design patterns. Built a REST API with Spring Boot and a React dashboard. Intern at a Colombo software company: wrote unit tests and fixed bugs using an IDE debugger.",65,79,debug software,http://data.europa.eu/esco/skill/2522a6ce-3202-4ac8-9f5b-b9cb5a3a83a1,auto-dictionary,none,train,reviewed
+DEMO0006,DEMO-NIMAL,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,nimal-li,"Final-year undergraduate. Skills: Java, Python, JavaScript, Git, debug software, software design patterns. Built a REST API with Spring Boot and a React dashboard. Intern at a Colombo software company: wrote unit tests and fixed bugs using an IDE debugger.",81,96,software design,http://data.europa.eu/esco/skill/89f6560b-2194-45c9-9ece-d33049a73eef,auto-dictionary,none,train,reviewed
+DEMO0007,DEMO-NIMAL,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,nimal-li,"Final-year undergraduate. Skills: Java, Python, JavaScript, Git, debug software, software design patterns. Built a REST API with Spring Boot and a React dashboard. Intern at a Colombo software company: wrote unit tests and fixed bugs using an IDE debugger.",243,246,IDE,http://data.europa.eu/esco/skill/925463a7-d51f-4d5b-9f79-4d28cf30acde,auto-dictionary,none,train,reviewed
+DEMO0008,DEMO-NIMAL,github,SYNTHETIC-NO-CONSENT-NEEDED,nimal-gh-library-api,"REST API for a library system built with Spring Boot
+java
+spring-boot
+rest-api
+Java
+# Library API
+A REST API in Java with Spring Boot. Uses software design patterns (repository, factory). Unit tests with JUnit; debugged in IntelliJ IDEA.",53,57,java,http://data.europa.eu/esco/skill/19a8293b-8e95-4de3-983f-77484079c389,auto-dictionary,none,train,reviewed
+DEMO0009,DEMO-NIMAL,github,SYNTHETIC-NO-CONSENT-NEEDED,nimal-gh-library-api,"REST API for a library system built with Spring Boot
+java
+spring-boot
+rest-api
+Java
+# Library API
+A REST API in Java with Spring Boot. Uses software design patterns (repository, factory). Unit tests with JUnit; debugged in IntelliJ IDEA.",79,83,Java,http://data.europa.eu/esco/skill/19a8293b-8e95-4de3-983f-77484079c389,auto-dictionary,none,train,reviewed
+DEMO0010,DEMO-NIMAL,github,SYNTHETIC-NO-CONSENT-NEEDED,nimal-gh-library-api,"REST API for a library system built with Spring Boot
+java
+spring-boot
+rest-api
+Java
+# Library API
+A REST API in Java with Spring Boot. Uses software design patterns (repository, factory). Unit tests with JUnit; debugged in IntelliJ IDEA.",112,116,Java,http://data.europa.eu/esco/skill/19a8293b-8e95-4de3-983f-77484079c389,auto-dictionary,none,train,reviewed
+DEMO0011,DEMO-NIMAL,github,SYNTHETIC-NO-CONSENT-NEEDED,nimal-gh-library-api,"REST API for a library system built with Spring Boot
+java
+spring-boot
+rest-api
+Java
+# Library API
+A REST API in Java with Spring Boot. Uses software design patterns (repository, factory). Unit tests with JUnit; debugged in IntelliJ IDEA.",140,155,software design,http://data.europa.eu/esco/skill/89f6560b-2194-45c9-9ece-d33049a73eef,auto-dictionary,none,train,reviewed
+DEMO0012,DEMO-NIMAL,github,SYNTHETIC-NO-CONSENT-NEEDED,nimal-gh-react-dashboard,"Admin dashboard for the library API
+react
+javascript
+JavaScript
+CSS
+# Dashboard
+React and JavaScript front end. Uses software libraries such as axios and chart.js.",42,52,javascript,http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7,auto-dictionary,none,train,reviewed
+DEMO0013,DEMO-NIMAL,github,SYNTHETIC-NO-CONSENT-NEEDED,nimal-gh-react-dashboard,"Admin dashboard for the library API
+react
+javascript
+JavaScript
+CSS
+# Dashboard
+React and JavaScript front end. Uses software libraries such as axios and chart.js.",53,63,JavaScript,http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7,auto-dictionary,none,train,reviewed
+DEMO0014,DEMO-NIMAL,github,SYNTHETIC-NO-CONSENT-NEEDED,nimal-gh-react-dashboard,"Admin dashboard for the library API
+react
+javascript
+JavaScript
+CSS
+# Dashboard
+React and JavaScript front end. Uses software libraries such as axios and chart.js.",64,67,CSS,http://data.europa.eu/esco/skill/c2999f0c-eb37-4cdf-b9b0-82107b628794,auto-dictionary,none,train,reviewed
+DEMO0015,DEMO-NIMAL,github,SYNTHETIC-NO-CONSENT-NEEDED,nimal-gh-react-dashboard,"Admin dashboard for the library API
+react
+javascript
+JavaScript
+CSS
+# Dashboard
+React and JavaScript front end. Uses software libraries such as axios and chart.js.",90,100,JavaScript,http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7,auto-dictionary,none,train,reviewed
+DEMO0016,DEMO-THARUSHI,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-li,"Data enthusiast. Skills: Python, SQL, statistics, data visualisation software (Power BI, Tableau), data cleansing, data mining. Analysed university survey data and built dashboards for a student society.",0,4,Data,http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,auto-dictionary,none,train,reviewed
+DEMO0017,DEMO-THARUSHI,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-li,"Data enthusiast. Skills: Python, SQL, statistics, data visualisation software (Power BI, Tableau), data cleansing, data mining. Analysed university survey data and built dashboards for a student society.",25,31,Python,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,auto-dictionary,none,train,reviewed
+DEMO0018,DEMO-THARUSHI,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-li,"Data enthusiast. Skills: Python, SQL, statistics, data visualisation software (Power BI, Tableau), data cleansing, data mining. Analysed university survey data and built dashboards for a student society.",33,36,SQL,http://data.europa.eu/esco/skill/598de5b0-5b58-4ea7-8058-a4bc4d18c742,auto-dictionary,none,train,reviewed
+DEMO0019,DEMO-THARUSHI,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-li,"Data enthusiast. Skills: Python, SQL, statistics, data visualisation software (Power BI, Tableau), data cleansing, data mining. Analysed university survey data and built dashboards for a student society.",38,48,statistics,http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,auto-dictionary,none,train,reviewed
+DEMO0020,DEMO-THARUSHI,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-li,"Data enthusiast. Skills: Python, SQL, statistics, data visualisation software (Power BI, Tableau), data cleansing, data mining. Analysed university survey data and built dashboards for a student society.",50,77,data visualisation software,http://data.europa.eu/esco/skill/65e58886-bd1e-4c5b-8ca5-8d9b353c8aa1,auto-dictionary,none,train,reviewed
+DEMO0021,DEMO-THARUSHI,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-li,"Data enthusiast. Skills: Python, SQL, statistics, data visualisation software (Power BI, Tableau), data cleansing, data mining. Analysed university survey data and built dashboards for a student society.",99,103,data,http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,auto-dictionary,none,train,reviewed
+DEMO0022,DEMO-THARUSHI,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-li,"Data enthusiast. Skills: Python, SQL, statistics, data visualisation software (Power BI, Tableau), data cleansing, data mining. Analysed university survey data and built dashboards for a student society.",115,127,data mining.,http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180,auto-dictionary,none,train,reviewed
+DEMO0023,DEMO-THARUSHI,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-li,"Data enthusiast. Skills: Python, SQL, statistics, data visualisation software (Power BI, Tableau), data cleansing, data mining. Analysed university survey data and built dashboards for a student society.",155,159,data,http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,auto-dictionary,none,train,reviewed
+DEMO0024,DEMO-THARUSHI,github,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-gh-survey-analysis,"Analysis of a student wellbeing survey
+python
+pandas
+data-analysis
+Python
+Jupyter Notebook
+# Survey analysis
+Data cleansing with pandas, statistics with scipy, data mining with scikit-learn. Visualised in Power BI.",39,45,python,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,auto-dictionary,none,train,reviewed
+DEMO0025,DEMO-THARUSHI,github,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-gh-survey-analysis,"Analysis of a student wellbeing survey
+python
+pandas
+data-analysis
+Python
+Jupyter Notebook
+# Survey analysis
+Data cleansing with pandas, statistics with scipy, data mining with scikit-learn. Visualised in Power BI.",67,73,Python,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,auto-dictionary,none,train,reviewed
+DEMO0026,DEMO-THARUSHI,github,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-gh-survey-analysis,"Analysis of a student wellbeing survey
+python
+pandas
+data-analysis
+Python
+Jupyter Notebook
+# Survey analysis
+Data cleansing with pandas, statistics with scipy, data mining with scikit-learn. Visualised in Power BI.",109,113,Data,http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,auto-dictionary,none,train,reviewed
+DEMO0027,DEMO-THARUSHI,github,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-gh-survey-analysis,"Analysis of a student wellbeing survey
+python
+pandas
+data-analysis
+Python
+Jupyter Notebook
+# Survey analysis
+Data cleansing with pandas, statistics with scipy, data mining with scikit-learn. Visualised in Power BI.",137,147,statistics,http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,auto-dictionary,none,train,reviewed
+DEMO0028,DEMO-THARUSHI,github,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-gh-survey-analysis,"Analysis of a student wellbeing survey
+python
+pandas
+data-analysis
+Python
+Jupyter Notebook
+# Survey analysis
+Data cleansing with pandas, statistics with scipy, data mining with scikit-learn. Visualised in Power BI.",160,171,data mining,http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180,auto-dictionary,none,train,reviewed
+DEMO0029,DEMO-THARUSHI,github,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-gh-sql-practice,"SQL exercises
+sql
+postgresql
+PLpgSQL
+# SQL practice
+Queries against a PostgreSQL database: joins, window functions, normalise data to 3NF.",0,3,SQL,http://data.europa.eu/esco/skill/598de5b0-5b58-4ea7-8058-a4bc4d18c742,auto-dictionary,none,train,reviewed
+DEMO0030,DEMO-THARUSHI,github,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-gh-sql-practice,"SQL exercises
+sql
+postgresql
+PLpgSQL
+# SQL practice
+Queries against a PostgreSQL database: joins, window functions, normalise data to 3NF.",14,17,sql,http://data.europa.eu/esco/skill/598de5b0-5b58-4ea7-8058-a4bc4d18c742,auto-dictionary,none,train,reviewed
+DEMO0031,DEMO-THARUSHI,github,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-gh-sql-practice,"SQL exercises
+sql
+postgresql
+PLpgSQL
+# SQL practice
+Queries against a PostgreSQL database: joins, window functions, normalise data to 3NF.",18,28,postgresql,http://data.europa.eu/esco/skill/a8d07b5a-c1a1-42c6-9d53-db9c7a2ca996,auto-dictionary,none,train,reviewed
+DEMO0032,DEMO-THARUSHI,github,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-gh-sql-practice,"SQL exercises
+sql
+postgresql
+PLpgSQL
+# SQL practice
+Queries against a PostgreSQL database: joins, window functions, normalise data to 3NF.",39,42,SQL,http://data.europa.eu/esco/skill/598de5b0-5b58-4ea7-8058-a4bc4d18c742,auto-dictionary,none,train,reviewed
+DEMO0033,DEMO-THARUSHI,github,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-gh-sql-practice,"SQL exercises
+sql
+postgresql
+PLpgSQL
+# SQL practice
+Queries against a PostgreSQL database: joins, window functions, normalise data to 3NF.",70,80,PostgreSQL,http://data.europa.eu/esco/skill/a8d07b5a-c1a1-42c6-9d53-db9c7a2ca996,auto-dictionary,none,train,reviewed
+DEMO0034,DEMO-THARUSHI,github,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-gh-sql-practice,"SQL exercises
+sql
+postgresql
+PLpgSQL
+# SQL practice
+Queries against a PostgreSQL database: joins, window functions, normalise data to 3NF.",81,89,database,http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,auto-dictionary,none,train,reviewed
+DEMO0035,DEMO-THARUSHI,github,SYNTHETIC-NO-CONSENT-NEEDED,tharushi-gh-sql-practice,"SQL exercises
+sql
+postgresql
+PLpgSQL
+# SQL practice
+Queries against a PostgreSQL database: joins, window functions, normalise data to 3NF.",116,130,normalise data,http://data.europa.eu/esco/skill/07889c08-7220-47c8-96f7-6068fbea00dc,auto-dictionary,none,train,reviewed
+DEMO0036,DEMO-KASUN,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,kasun-li,"Interested in cloud and automation. Skills: Linux, operating systems, Docker, Jenkins, JavaScript, cloud technologies, Git. Set up a CI pipeline with Jenkins for a group project and deployed it on a cloud server.",51,68,operating systems,http://data.europa.eu/esco/skill/f9a6f35b-01a7-40c9-8b61-b6ee46f97272,auto-dictionary,none,train,reviewed
+DEMO0037,DEMO-KASUN,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,kasun-li,"Interested in cloud and automation. Skills: Linux, operating systems, Docker, Jenkins, JavaScript, cloud technologies, Git. Set up a CI pipeline with Jenkins for a group project and deployed it on a cloud server.",78,85,Jenkins,http://data.europa.eu/esco/skill/f47a1998-0beb-43be-9f46-380aa4d183da,auto-dictionary,none,train,reviewed
+DEMO0038,DEMO-KASUN,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,kasun-li,"Interested in cloud and automation. Skills: Linux, operating systems, Docker, Jenkins, JavaScript, cloud technologies, Git. Set up a CI pipeline with Jenkins for a group project and deployed it on a cloud server.",87,97,JavaScript,http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7,auto-dictionary,none,train,reviewed
+DEMO0039,DEMO-KASUN,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,kasun-li,"Interested in cloud and automation. Skills: Linux, operating systems, Docker, Jenkins, JavaScript, cloud technologies, Git. Set up a CI pipeline with Jenkins for a group project and deployed it on a cloud server.",99,117,cloud technologies,http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0,auto-dictionary,none,train,reviewed
+DEMO0040,DEMO-KASUN,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,kasun-li,"Interested in cloud and automation. Skills: Linux, operating systems, Docker, Jenkins, JavaScript, cloud technologies, Git. Set up a CI pipeline with Jenkins for a group project and deployed it on a cloud server.",119,123,Git.,http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f,auto-dictionary,none,train,reviewed
+DEMO0041,DEMO-KASUN,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,kasun-li,"Interested in cloud and automation. Skills: Linux, operating systems, Docker, Jenkins, JavaScript, cloud technologies, Git. Set up a CI pipeline with Jenkins for a group project and deployed it on a cloud server.",150,157,Jenkins,http://data.europa.eu/esco/skill/f47a1998-0beb-43be-9f46-380aa4d183da,auto-dictionary,none,train,reviewed
+DEMO0042,DEMO-KASUN,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,kasun-li,"Interested in cloud and automation. Skills: Linux, operating systems, Docker, Jenkins, JavaScript, cloud technologies, Git. Set up a CI pipeline with Jenkins for a group project and deployed it on a cloud server.",191,193,it,http://data.europa.eu/esco/skill/ddc3119d-1d6e-4324-9125-a3380d299ac5,auto-dictionary,none,train,reviewed
+DEMO0043,DEMO-KASUN,github,SYNTHETIC-NO-CONSENT-NEEDED,kasun-gh-ci-pipeline-demo,"Jenkins pipeline for a Node.js app
+jenkins
+docker
+devops
+JavaScript
+Dockerfile
+Groovy
+# CI pipeline
+Jenkins builds a Docker image and deploys it to a cloud VM. Shell scripts automate cloud tasks.",0,7,Jenkins,http://data.europa.eu/esco/skill/f47a1998-0beb-43be-9f46-380aa4d183da,auto-dictionary,none,train,reviewed
+DEMO0044,DEMO-KASUN,github,SYNTHETIC-NO-CONSENT-NEEDED,kasun-gh-ci-pipeline-demo,"Jenkins pipeline for a Node.js app
+jenkins
+docker
+devops
+JavaScript
+Dockerfile
+Groovy
+# CI pipeline
+Jenkins builds a Docker image and deploys it to a cloud VM. Shell scripts automate cloud tasks.",35,42,jenkins,http://data.europa.eu/esco/skill/f47a1998-0beb-43be-9f46-380aa4d183da,auto-dictionary,none,train,reviewed
+DEMO0045,DEMO-KASUN,github,SYNTHETIC-NO-CONSENT-NEEDED,kasun-gh-ci-pipeline-demo,"Jenkins pipeline for a Node.js app
+jenkins
+docker
+devops
+JavaScript
+Dockerfile
+Groovy
+# CI pipeline
+Jenkins builds a Docker image and deploys it to a cloud VM. Shell scripts automate cloud tasks.",50,56,devops,http://data.europa.eu/esco/skill/f0de4973-0a70-4644-8fd4-3a97080476f4,auto-dictionary,none,train,reviewed
+DEMO0046,DEMO-KASUN,github,SYNTHETIC-NO-CONSENT-NEEDED,kasun-gh-ci-pipeline-demo,"Jenkins pipeline for a Node.js app
+jenkins
+docker
+devops
+JavaScript
+Dockerfile
+Groovy
+# CI pipeline
+Jenkins builds a Docker image and deploys it to a cloud VM. Shell scripts automate cloud tasks.",57,67,JavaScript,http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7,auto-dictionary,none,train,reviewed
+DEMO0047,DEMO-KASUN,github,SYNTHETIC-NO-CONSENT-NEEDED,kasun-gh-ci-pipeline-demo,"Jenkins pipeline for a Node.js app
+jenkins
+docker
+devops
+JavaScript
+Dockerfile
+Groovy
+# CI pipeline
+Jenkins builds a Docker image and deploys it to a cloud VM. Shell scripts automate cloud tasks.",79,85,Groovy,http://data.europa.eu/esco/skill/52cf3037-ab53-4806-85ed-7fd21ea7f6a1,auto-dictionary,none,train,reviewed
+DEMO0048,DEMO-KASUN,github,SYNTHETIC-NO-CONSENT-NEEDED,kasun-gh-ci-pipeline-demo,"Jenkins pipeline for a Node.js app
+jenkins
+docker
+devops
+JavaScript
+Dockerfile
+Groovy
+# CI pipeline
+Jenkins builds a Docker image and deploys it to a cloud VM. Shell scripts automate cloud tasks.",100,107,Jenkins,http://data.europa.eu/esco/skill/f47a1998-0beb-43be-9f46-380aa4d183da,auto-dictionary,none,train,reviewed
+DEMO0049,DEMO-KASUN,github,SYNTHETIC-NO-CONSENT-NEEDED,kasun-gh-ci-pipeline-demo,"Jenkins pipeline for a Node.js app
+jenkins
+docker
+devops
+JavaScript
+Dockerfile
+Groovy
+# CI pipeline
+Jenkins builds a Docker image and deploys it to a cloud VM. Shell scripts automate cloud tasks.",142,144,it,http://data.europa.eu/esco/skill/ddc3119d-1d6e-4324-9125-a3380d299ac5,auto-dictionary,none,train,reviewed
+DEMO0050,DEMO-KASUN,github,SYNTHETIC-NO-CONSENT-NEEDED,kasun-gh-ci-pipeline-demo,"Jenkins pipeline for a Node.js app
+jenkins
+docker
+devops
+JavaScript
+Dockerfile
+Groovy
+# CI pipeline
+Jenkins builds a Docker image and deploys it to a cloud VM. Shell scripts automate cloud tasks.",174,195,automate cloud tasks.,http://data.europa.eu/esco/skill/ce8ae6ca-61d8-4174-b457-641de96cbff4,auto-dictionary,none,train,reviewed
+DEMO0051,DEMO-KASUN,github,SYNTHETIC-NO-CONSENT-NEEDED,kasun-gh-linux-notes,"Notes on Linux administration
+linux
+Shell
+# Linux notes
+Operating systems concepts, process management, cron jobs, backups.",56,73,Operating systems,http://data.europa.eu/esco/skill/f9a6f35b-01a7-40c9-8b61-b6ee46f97272,auto-dictionary,none,train,reviewed
+DEMO0052,DEMO-ISHARA,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,ishara-li,"Front-end developer. Skills: HTML, CSS, JavaScript, TypeScript, PHP, web programming, World Wide Web Consortium standards. Freelance websites for small businesses in Galle.",35,38,CSS,http://data.europa.eu/esco/skill/c2999f0c-eb37-4cdf-b9b0-82107b628794,auto-dictionary,none,train,reviewed
+DEMO0053,DEMO-ISHARA,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,ishara-li,"Front-end developer. Skills: HTML, CSS, JavaScript, TypeScript, PHP, web programming, World Wide Web Consortium standards. Freelance websites for small businesses in Galle.",40,50,JavaScript,http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7,auto-dictionary,none,train,reviewed
+DEMO0054,DEMO-ISHARA,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,ishara-li,"Front-end developer. Skills: HTML, CSS, JavaScript, TypeScript, PHP, web programming, World Wide Web Consortium standards. Freelance websites for small businesses in Galle.",52,62,TypeScript,http://data.europa.eu/esco/skill/867137fb-ff1b-4ca3-99f3-cb6969aa2c68,auto-dictionary,none,train,reviewed
+DEMO0055,DEMO-ISHARA,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,ishara-li,"Front-end developer. Skills: HTML, CSS, JavaScript, TypeScript, PHP, web programming, World Wide Web Consortium standards. Freelance websites for small businesses in Galle.",64,67,PHP,http://data.europa.eu/esco/skill/4350c38d-0fe9-4ca7-bab9-40ed7f72b04f,auto-dictionary,none,train,reviewed
+DEMO0056,DEMO-ISHARA,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,ishara-li,"Front-end developer. Skills: HTML, CSS, JavaScript, TypeScript, PHP, web programming, World Wide Web Consortium standards. Freelance websites for small businesses in Galle.",69,84,web programming,http://data.europa.eu/esco/skill/69bbd53f-fbb0-4476-b4b2-ef7844464e28,auto-dictionary,none,train,reviewed
+DEMO0057,DEMO-ISHARA,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,ishara-li,"Front-end developer. Skills: HTML, CSS, JavaScript, TypeScript, PHP, web programming, World Wide Web Consortium standards. Freelance websites for small businesses in Galle.",86,122,World Wide Web Consortium standards.,http://data.europa.eu/esco/skill/8696aff0-18c0-4ba6-a4d0-9a21861b3e5e,auto-dictionary,none,train,reviewed
+DEMO0058,DEMO-ISHARA,github,SYNTHETIC-NO-CONSENT-NEEDED,ishara-gh-galle-cafe-site,"Responsive website for a cafe
+html
+css
+responsive
+HTML
+CSS
+JavaScript
+# Cafe website
+HTML and CSS with a responsive layout following W3C standards. Contact form in PHP.",35,38,css,http://data.europa.eu/esco/skill/c2999f0c-eb37-4cdf-b9b0-82107b628794,auto-dictionary,none,train,reviewed
+DEMO0059,DEMO-ISHARA,github,SYNTHETIC-NO-CONSENT-NEEDED,ishara-gh-galle-cafe-site,"Responsive website for a cafe
+html
+css
+responsive
+HTML
+CSS
+JavaScript
+# Cafe website
+HTML and CSS with a responsive layout following W3C standards. Contact form in PHP.",55,58,CSS,http://data.europa.eu/esco/skill/c2999f0c-eb37-4cdf-b9b0-82107b628794,auto-dictionary,none,train,reviewed
+DEMO0060,DEMO-ISHARA,github,SYNTHETIC-NO-CONSENT-NEEDED,ishara-gh-galle-cafe-site,"Responsive website for a cafe
+html
+css
+responsive
+HTML
+CSS
+JavaScript
+# Cafe website
+HTML and CSS with a responsive layout following W3C standards. Contact form in PHP.",59,69,JavaScript,http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7,auto-dictionary,none,train,reviewed
+DEMO0061,DEMO-ISHARA,github,SYNTHETIC-NO-CONSENT-NEEDED,ishara-gh-galle-cafe-site,"Responsive website for a cafe
+html
+css
+responsive
+HTML
+CSS
+JavaScript
+# Cafe website
+HTML and CSS with a responsive layout following W3C standards. Contact form in PHP.",94,97,CSS,http://data.europa.eu/esco/skill/c2999f0c-eb37-4cdf-b9b0-82107b628794,auto-dictionary,none,train,reviewed
+DEMO0062,DEMO-ISHARA,github,SYNTHETIC-NO-CONSENT-NEEDED,ishara-gh-galle-cafe-site,"Responsive website for a cafe
+html
+css
+responsive
+HTML
+CSS
+JavaScript
+# Cafe website
+HTML and CSS with a responsive layout following W3C standards. Contact form in PHP.",133,147,W3C standards.,http://data.europa.eu/esco/skill/8696aff0-18c0-4ba6-a4d0-9a21861b3e5e,auto-dictionary,none,train,reviewed
+DEMO0063,DEMO-ISHARA,github,SYNTHETIC-NO-CONSENT-NEEDED,ishara-gh-galle-cafe-site,"Responsive website for a cafe
+html
+css
+responsive
+HTML
+CSS
+JavaScript
+# Cafe website
+HTML and CSS with a responsive layout following W3C standards. Contact form in PHP.",164,168,PHP.,http://data.europa.eu/esco/skill/4350c38d-0fe9-4ca7-bab9-40ed7f72b04f,auto-dictionary,none,train,reviewed
+DEMO0064,DEMO-ISHARA,github,SYNTHETIC-NO-CONSENT-NEEDED,ishara-gh-ts-todo,"To-do app in TypeScript
+typescript
+TypeScript
+# To-do
+TypeScript web programming exercise with local storage.",13,23,TypeScript,http://data.europa.eu/esco/skill/867137fb-ff1b-4ca3-99f3-cb6969aa2c68,auto-dictionary,none,train,reviewed
+DEMO0065,DEMO-ISHARA,github,SYNTHETIC-NO-CONSENT-NEEDED,ishara-gh-ts-todo,"To-do app in TypeScript
+typescript
+TypeScript
+# To-do
+TypeScript web programming exercise with local storage.",24,34,typescript,http://data.europa.eu/esco/skill/867137fb-ff1b-4ca3-99f3-cb6969aa2c68,auto-dictionary,none,train,reviewed
+DEMO0066,DEMO-ISHARA,github,SYNTHETIC-NO-CONSENT-NEEDED,ishara-gh-ts-todo,"To-do app in TypeScript
+typescript
+TypeScript
+# To-do
+TypeScript web programming exercise with local storage.",35,45,TypeScript,http://data.europa.eu/esco/skill/867137fb-ff1b-4ca3-99f3-cb6969aa2c68,auto-dictionary,none,train,reviewed
+DEMO0067,DEMO-ISHARA,github,SYNTHETIC-NO-CONSENT-NEEDED,ishara-gh-ts-todo,"To-do app in TypeScript
+typescript
+TypeScript
+# To-do
+TypeScript web programming exercise with local storage.",54,64,TypeScript,http://data.europa.eu/esco/skill/867137fb-ff1b-4ca3-99f3-cb6969aa2c68,auto-dictionary,none,train,reviewed
+DEMO0068,DEMO-ISHARA,github,SYNTHETIC-NO-CONSENT-NEEDED,ishara-gh-ts-todo,"To-do app in TypeScript
+typescript
+TypeScript
+# To-do
+TypeScript web programming exercise with local storage.",65,80,web programming,http://data.europa.eu/esco/skill/69bbd53f-fbb0-4476-b4b2-ef7844464e28,auto-dictionary,none,train,reviewed
+DEMO0069,DEMO-SANDUNI,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,sanduni-li,"QA intern. Skills: execute software tests, levels of software testing, perform software unit testing, report test findings, Selenium, Python. Wrote test plans and bug reports for a mobile banking app.",19,41,execute software tests,http://data.europa.eu/esco/skill/913e7e83-b8f8-4574-b1ca-1b38f3fd974a,auto-dictionary,none,dev,reviewed
+DEMO0070,DEMO-SANDUNI,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,sanduni-li,"QA intern. Skills: execute software tests, levels of software testing, perform software unit testing, report test findings, Selenium, Python. Wrote test plans and bug reports for a mobile banking app.",43,69,levels of software testing,http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,auto-dictionary,none,dev,reviewed
+DEMO0071,DEMO-SANDUNI,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,sanduni-li,"QA intern. Skills: execute software tests, levels of software testing, perform software unit testing, report test findings, Selenium, Python. Wrote test plans and bug reports for a mobile banking app.",71,100,perform software unit testing,http://data.europa.eu/esco/skill/7961413f-61d0-4722-9cd9-20a050a29899,auto-dictionary,none,dev,reviewed
+DEMO0072,DEMO-SANDUNI,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,sanduni-li,"QA intern. Skills: execute software tests, levels of software testing, perform software unit testing, report test findings, Selenium, Python. Wrote test plans and bug reports for a mobile banking app.",102,122,report test findings,http://data.europa.eu/esco/skill/561c2525-5bd8-4d86-8f45-820f4be7db93,auto-dictionary,none,dev,reviewed
+DEMO0073,DEMO-SANDUNI,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,sanduni-li,"QA intern. Skills: execute software tests, levels of software testing, perform software unit testing, report test findings, Selenium, Python. Wrote test plans and bug reports for a mobile banking app.",124,132,Selenium,http://data.europa.eu/esco/skill/7557f0f4-b8bc-4ac0-b91e-222ab1ba744f,auto-dictionary,none,dev,reviewed
+DEMO0074,DEMO-SANDUNI,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,sanduni-li,"QA intern. Skills: execute software tests, levels of software testing, perform software unit testing, report test findings, Selenium, Python. Wrote test plans and bug reports for a mobile banking app.",134,141,Python.,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,auto-dictionary,none,dev,reviewed
+DEMO0075,DEMO-SANDUNI,github,SYNTHETIC-NO-CONSENT-NEEDED,sanduni-gh-selenium-tests,"Automated UI tests for a demo shop
+selenium
+testing
+python
+Python
+# UI tests
+Selenium tests in Python. Execute software tests nightly and report test findings as HTML.",35,43,selenium,http://data.europa.eu/esco/skill/7557f0f4-b8bc-4ac0-b91e-222ab1ba744f,auto-dictionary,none,dev,reviewed
+DEMO0076,DEMO-SANDUNI,github,SYNTHETIC-NO-CONSENT-NEEDED,sanduni-gh-selenium-tests,"Automated UI tests for a demo shop
+selenium
+testing
+python
+Python
+# UI tests
+Selenium tests in Python. Execute software tests nightly and report test findings as HTML.",52,58,python,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,auto-dictionary,none,dev,reviewed
+DEMO0077,DEMO-SANDUNI,github,SYNTHETIC-NO-CONSENT-NEEDED,sanduni-gh-selenium-tests,"Automated UI tests for a demo shop
+selenium
+testing
+python
+Python
+# UI tests
+Selenium tests in Python. Execute software tests nightly and report test findings as HTML.",59,65,Python,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,auto-dictionary,none,dev,reviewed
+DEMO0078,DEMO-SANDUNI,github,SYNTHETIC-NO-CONSENT-NEEDED,sanduni-gh-selenium-tests,"Automated UI tests for a demo shop
+selenium
+testing
+python
+Python
+# UI tests
+Selenium tests in Python. Execute software tests nightly and report test findings as HTML.",77,85,Selenium,http://data.europa.eu/esco/skill/7557f0f4-b8bc-4ac0-b91e-222ab1ba744f,auto-dictionary,none,dev,reviewed
+DEMO0079,DEMO-SANDUNI,github,SYNTHETIC-NO-CONSENT-NEEDED,sanduni-gh-selenium-tests,"Automated UI tests for a demo shop
+selenium
+testing
+python
+Python
+# UI tests
+Selenium tests in Python. Execute software tests nightly and report test findings as HTML.",95,102,Python.,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,auto-dictionary,none,dev,reviewed
+DEMO0080,DEMO-SANDUNI,github,SYNTHETIC-NO-CONSENT-NEEDED,sanduni-gh-selenium-tests,"Automated UI tests for a demo shop
+selenium
+testing
+python
+Python
+# UI tests
+Selenium tests in Python. Execute software tests nightly and report test findings as HTML.",103,125,Execute software tests,http://data.europa.eu/esco/skill/913e7e83-b8f8-4574-b1ca-1b38f3fd974a,auto-dictionary,none,dev,reviewed
+DEMO0081,DEMO-SANDUNI,github,SYNTHETIC-NO-CONSENT-NEEDED,sanduni-gh-selenium-tests,"Automated UI tests for a demo shop
+selenium
+testing
+python
+Python
+# UI tests
+Selenium tests in Python. Execute software tests nightly and report test findings as HTML.",138,158,report test findings,http://data.europa.eu/esco/skill/561c2525-5bd8-4d86-8f45-820f4be7db93,auto-dictionary,none,dev,reviewed
+DEMO0082,DEMO-DILAN,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,dilan-li,"Machine learning projects. Skills: Python, algorithms, statistics, artificial neural networks, data mining, R, MATLAB. Final-year research on Sinhala text classification.",0,16,Machine learning,http://data.europa.eu/esco/skill/3a2d5b45-56e4-4f5a-a55a-4a4a65afdc43,auto-dictionary,none,test,reviewed
+DEMO0083,DEMO-DILAN,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,dilan-li,"Machine learning projects. Skills: Python, algorithms, statistics, artificial neural networks, data mining, R, MATLAB. Final-year research on Sinhala text classification.",35,41,Python,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,auto-dictionary,none,test,reviewed
+DEMO0084,DEMO-DILAN,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,dilan-li,"Machine learning projects. Skills: Python, algorithms, statistics, artificial neural networks, data mining, R, MATLAB. Final-year research on Sinhala text classification.",43,53,algorithms,http://data.europa.eu/esco/skill/54924a2c-daca-40d3-9716-4b38ceb04f38,auto-dictionary,none,test,reviewed
+DEMO0085,DEMO-DILAN,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,dilan-li,"Machine learning projects. Skills: Python, algorithms, statistics, artificial neural networks, data mining, R, MATLAB. Final-year research on Sinhala text classification.",55,65,statistics,http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,auto-dictionary,none,test,reviewed
+DEMO0086,DEMO-DILAN,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,dilan-li,"Machine learning projects. Skills: Python, algorithms, statistics, artificial neural networks, data mining, R, MATLAB. Final-year research on Sinhala text classification.",67,93,artificial neural networks,http://data.europa.eu/esco/skill/5608d5a0-6d5e-43b7-be37-616501729bb4,auto-dictionary,none,test,reviewed
+DEMO0087,DEMO-DILAN,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,dilan-li,"Machine learning projects. Skills: Python, algorithms, statistics, artificial neural networks, data mining, R, MATLAB. Final-year research on Sinhala text classification.",95,106,data mining,http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180,auto-dictionary,none,test,reviewed
+DEMO0088,DEMO-DILAN,linkedin,SYNTHETIC-NO-CONSENT-NEEDED,dilan-li,"Machine learning projects. Skills: Python, algorithms, statistics, artificial neural networks, data mining, R, MATLAB. Final-year research on Sinhala text classification.",111,118,MATLAB.,http://data.europa.eu/esco/skill/7b0d5000-00da-4864-b776-6de49a87a669,auto-dictionary,none,test,reviewed
+DEMO0089,DEMO-DILAN,github,SYNTHETIC-NO-CONSENT-NEEDED,dilan-gh-sinhala-text-classifier,"Sinhala news classification
+machine-learning
+nlp
+python
+Python
+Jupyter Notebook
+# Sinhala text classifier
+Artificial neural networks (LSTM) in Python with TensorFlow. Data mining of news articles; statistics for evaluation.",45,48,nlp,http://data.europa.eu/esco/skill/fff0e2cd-d0bd-4b02-9daf-158b79d9688a,auto-dictionary,none,test,reviewed
+DEMO0090,DEMO-DILAN,github,SYNTHETIC-NO-CONSENT-NEEDED,dilan-gh-sinhala-text-classifier,"Sinhala news classification
+machine-learning
+nlp
+python
+Python
+Jupyter Notebook
+# Sinhala text classifier
+Artificial neural networks (LSTM) in Python with TensorFlow. Data mining of news articles; statistics for evaluation.",49,55,python,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,auto-dictionary,none,test,reviewed
+DEMO0091,DEMO-DILAN,github,SYNTHETIC-NO-CONSENT-NEEDED,dilan-gh-sinhala-text-classifier,"Sinhala news classification
+machine-learning
+nlp
+python
+Python
+Jupyter Notebook
+# Sinhala text classifier
+Artificial neural networks (LSTM) in Python with TensorFlow. Data mining of news articles; statistics for evaluation.",56,62,Python,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,auto-dictionary,none,test,reviewed
+DEMO0092,DEMO-DILAN,github,SYNTHETIC-NO-CONSENT-NEEDED,dilan-gh-sinhala-text-classifier,"Sinhala news classification
+machine-learning
+nlp
+python
+Python
+Jupyter Notebook
+# Sinhala text classifier
+Artificial neural networks (LSTM) in Python with TensorFlow. Data mining of news articles; statistics for evaluation.",106,132,Artificial neural networks,http://data.europa.eu/esco/skill/5608d5a0-6d5e-43b7-be37-616501729bb4,auto-dictionary,none,test,reviewed
+DEMO0093,DEMO-DILAN,github,SYNTHETIC-NO-CONSENT-NEEDED,dilan-gh-sinhala-text-classifier,"Sinhala news classification
+machine-learning
+nlp
+python
+Python
+Jupyter Notebook
+# Sinhala text classifier
+Artificial neural networks (LSTM) in Python with TensorFlow. Data mining of news articles; statistics for evaluation.",143,149,Python,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,auto-dictionary,none,test,reviewed
+DEMO0094,DEMO-DILAN,github,SYNTHETIC-NO-CONSENT-NEEDED,dilan-gh-sinhala-text-classifier,"Sinhala news classification
+machine-learning
+nlp
+python
+Python
+Jupyter Notebook
+# Sinhala text classifier
+Artificial neural networks (LSTM) in Python with TensorFlow. Data mining of news articles; statistics for evaluation.",155,166,TensorFlow.,http://data.europa.eu/esco/skill/7b0d5000-00da-4864-b776-6de49a87a669,auto-dictionary,none,test,reviewed
+DEMO0095,DEMO-DILAN,github,SYNTHETIC-NO-CONSENT-NEEDED,dilan-gh-sinhala-text-classifier,"Sinhala news classification
+machine-learning
+nlp
+python
+Python
+Jupyter Notebook
+# Sinhala text classifier
+Artificial neural networks (LSTM) in Python with TensorFlow. Data mining of news articles; statistics for evaluation.",167,178,Data mining,http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180,auto-dictionary,none,test,reviewed
+DEMO0096,DEMO-DILAN,github,SYNTHETIC-NO-CONSENT-NEEDED,dilan-gh-sinhala-text-classifier,"Sinhala news classification
+machine-learning
+nlp
+python
+Python
+Jupyter Notebook
+# Sinhala text classifier
+Artificial neural networks (LSTM) in Python with TensorFlow. Data mining of news articles; statistics for evaluation.",197,207,statistics,http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,auto-dictionary,none,test,reviewed
+DEMO0097,DEMO-DILAN,github,SYNTHETIC-NO-CONSENT-NEEDED,dilan-gh-algorithms-practice,"Competitive programming solutions
+algorithms
+C++
+Python
+# Algorithms
+Graph algorithms, dynamic programming and greedy algorithms in C++.",34,44,algorithms,http://data.europa.eu/esco/skill/54924a2c-daca-40d3-9716-4b38ceb04f38,auto-dictionary,none,test,reviewed
+DEMO0098,DEMO-DILAN,github,SYNTHETIC-NO-CONSENT-NEEDED,dilan-gh-algorithms-practice,"Competitive programming solutions
+algorithms
+C++
+Python
+# Algorithms
+Graph algorithms, dynamic programming and greedy algorithms in C++.",45,48,C++,http://data.europa.eu/esco/skill/b633eb55-8f1f-4ae6-ab4c-2022ffe2cb7f,auto-dictionary,none,test,reviewed
+DEMO0099,DEMO-DILAN,github,SYNTHETIC-NO-CONSENT-NEEDED,dilan-gh-algorithms-practice,"Competitive programming solutions
+algorithms
+C++
+Python
+# Algorithms
+Graph algorithms, dynamic programming and greedy algorithms in C++.",49,55,Python,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,auto-dictionary,none,test,reviewed
+DEMO0100,DEMO-DILAN,github,SYNTHETIC-NO-CONSENT-NEEDED,dilan-gh-algorithms-practice,"Competitive programming solutions
+algorithms
+C++
+Python
+# Algorithms
+Graph algorithms, dynamic programming and greedy algorithms in C++.",58,68,Algorithms,http://data.europa.eu/esco/skill/54924a2c-daca-40d3-9716-4b38ceb04f38,auto-dictionary,none,test,reviewed
+DEMO0101,DEMO-DILAN,github,SYNTHETIC-NO-CONSENT-NEEDED,dilan-gh-algorithms-practice,"Competitive programming solutions
+algorithms
+C++
+Python
+# Algorithms
+Graph algorithms, dynamic programming and greedy algorithms in C++.",75,85,algorithms,http://data.europa.eu/esco/skill/54924a2c-daca-40d3-9716-4b38ceb04f38,auto-dictionary,none,test,reviewed
+DEMO0102,DEMO-DILAN,github,SYNTHETIC-NO-CONSENT-NEEDED,dilan-gh-algorithms-practice,"Competitive programming solutions
+algorithms
+C++
+Python
+# Algorithms
+Graph algorithms, dynamic programming and greedy algorithms in C++.",118,128,algorithms,http://data.europa.eu/esco/skill/54924a2c-daca-40d3-9716-4b38ceb04f38,auto-dictionary,none,test,reviewed
+DEMO0103,DEMO-DILAN,github,SYNTHETIC-NO-CONSENT-NEEDED,dilan-gh-algorithms-practice,"Competitive programming solutions
+algorithms
+C++
+Python
+# Algorithms
+Graph algorithms, dynamic programming and greedy algorithms in C++.",132,136,C++.,http://data.europa.eu/esco/skill/b633eb55-8f1f-4ae6-ab4c-2022ffe2cb7f,auto-dictionary,none,test,reviewed

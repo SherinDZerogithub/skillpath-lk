@@ -1,0 +1,32 @@
+{
+  "login": "demo-dilan",
+  "synthetic": true,
+  "repos": [
+    {
+      "name": "sinhala-text-classifier",
+      "description": "Sinhala news classification",
+      "topics": [
+        "machine-learning",
+        "nlp",
+        "python"
+      ],
+      "languages": [
+        "Python",
+        "Jupyter Notebook"
+      ],
+      "readme": "# Sinhala text classifier\nArtificial neural networks (LSTM) in Python with TensorFlow. Data mining of news articles; statistics for evaluation."
+    },
+    {
+      "name": "algorithms-practice",
+      "description": "Competitive programming solutions",
+      "topics": [
+        "algorithms"
+      ],
+      "languages": [
+        "C++",
+        "Python"
+      ],
+      "readme": "# Algorithms\nGraph algorithms, dynamic programming and greedy algorithms in C++."
+    }
+  ]
+}

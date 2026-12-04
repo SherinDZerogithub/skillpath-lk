@@ -1,0 +1,32 @@
+{
+  "login": "demo-ishara",
+  "synthetic": true,
+  "repos": [
+    {
+      "name": "galle-cafe-site",
+      "description": "Responsive website for a cafe",
+      "topics": [
+        "html",
+        "css",
+        "responsive"
+      ],
+      "languages": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "readme": "# Cafe website\nHTML and CSS with a responsive layout following W3C standards. Contact form in PHP."
+    },
+    {
+      "name": "ts-todo",
+      "description": "To-do app in TypeScript",
+      "topics": [
+        "typescript"
+      ],
+      "languages": [
+        "TypeScript"
+      ],
+      "readme": "# To-do\nTypeScript web programming exercise with local storage."
+    }
+  ]
+}

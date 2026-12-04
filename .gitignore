@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+backend/.env
+node_modules/
+frontend/dist/
+ml/models/
+.pytest_cache/
+# student annotation files hold personal data: keep them out of Git
+data/curated/student_annotations_to_collect.csv
+data/curated/student_annotations.jsonl
+logs.txt
+data/external/

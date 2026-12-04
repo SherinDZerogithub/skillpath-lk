@@ -1,0 +1,15 @@
+skill_label,title,provider,url,is_local,cost_lkr
+Python (computer programming),The Python Tutorial,Python Software Foundation,https://docs.python.org/3/tutorial/,false,0
+Python (computer programming),Python Programmer,University of Moratuwa (Open Learning),https://open.uom.lk/python-programmer.html,true,
+JavaScript,JavaScript Guide,MDN Web Docs,https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide,false,0
+use markup languages,HTML reference and guides,MDN Web Docs,https://developer.mozilla.org/en-US/docs/Web/HTML,false,0
+style sheet languages,CSS reference and guides,MDN Web Docs,https://developer.mozilla.org/en-US/docs/Web/CSS,false,0
+query languages,PostgreSQL Tutorial,PostgreSQL Global Development Group,https://www.postgresql.org/docs/current/tutorial.html,false,0
+tools for software configuration management,Pro Git (book),git-scm.com,https://git-scm.com/book/en/v2,false,0
+Jenkins (tools for software configuration management),Jenkins User Documentation,Jenkins project,https://www.jenkins.io/doc/,false,0
+DevOps,Docker Get Started,Docker,https://docs.docker.com/get-started/,false,0
+statistics,Statistics and probability,Khan Academy,https://www.khanacademy.org/math/statistics-probability,false,0
+principles of artificial intelligence,Elements of AI,University of Helsinki & MinnaLearn,https://www.elementsofai.com/,false,0
+artificial neural networks,Neural Networks and Deep Learning (online book),Michael Nielsen,http://neuralnetworksanddeeplearning.com/,false,0
+levels of software testing,ISTQB Certified Tester Foundation Level,ISTQB,https://www.istqb.org/,false,
+computer programming,CS50x Introduction to Computer Science,Harvard University,https://cs50.harvard.edu/x/,false,0

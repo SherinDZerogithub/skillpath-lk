@@ -1,0 +1,32 @@
+{
+  "login": "demo-kasun",
+  "synthetic": true,
+  "repos": [
+    {
+      "name": "ci-pipeline-demo",
+      "description": "Jenkins pipeline for a Node.js app",
+      "topics": [
+        "jenkins",
+        "docker",
+        "devops"
+      ],
+      "languages": [
+        "JavaScript",
+        "Dockerfile",
+        "Groovy"
+      ],
+      "readme": "# CI pipeline\nJenkins builds a Docker image and deploys it to a cloud VM. Shell scripts automate cloud tasks."
+    },
+    {
+      "name": "linux-notes",
+      "description": "Notes on Linux administration",
+      "topics": [
+        "linux"
+      ],
+      "languages": [
+        "Shell"
+      ],
+      "readme": "# Linux notes\nOperating systems concepts, process management, cron jobs, backups."
+    }
+  ]
+}

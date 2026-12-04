@@ -1,0 +1,1189 @@
+O*NET-SOC Code,Element ID,Element Name,Scale ID,Data Value,N,Standard Error,Lower CI Bound,Upper CI Bound,Recommend Suppress,Not Relevant,Date,Domain Source
+15-1211.00,2.C.1.a,Administration and Management,IM,3.20,20,0.2458,2.6837,3.7127,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.1.a,Administration and Management,LV,3.96,20,0.5489,2.8077,5.1056,N,N,08/2023,Incumbent
+15-1211.00,2.C.1.b,Administrative,IM,2.57,19,0.2238,2.0956,3.0362,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.1.b,Administrative,LV,3.70,20,0.3113,3.0490,4.3520,N,N,08/2023,Incumbent
+15-1211.00,2.C.1.c,Economics and Accounting,IM,2.30,19,0.3009,1.6657,2.9298,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.1.c,Economics and Accounting,LV,2.71,20,0.4807,1.6995,3.7119,N,N,08/2023,Incumbent
+15-1211.00,2.C.1.d,Sales and Marketing,IM,2.08,20,0.2403,1.5729,2.5788,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.1.d,Sales and Marketing,LV,2.13,20,0.4703,1.1473,3.1158,N,N,08/2023,Incumbent
+15-1211.00,2.C.1.e,Customer and Personal Service,IM,3.70,20,0.3056,3.0570,4.3363,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.1.e,Customer and Personal Service,LV,3.92,20,0.5942,2.6736,5.1608,N,N,08/2023,Incumbent
+15-1211.00,2.C.1.f,Personnel and Human Resources,IM,2.42,20,0.3335,1.7222,3.1183,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.1.f,Personnel and Human Resources,LV,2.97,20,0.5500,1.8184,4.1207,N,N,08/2023,Incumbent
+15-1211.00,2.C.2.a,Production and Processing,IM,1.73,20,0.3108,1.0777,2.3787,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.2.a,Production and Processing,LV,1.30,20,0.5952,0.0543,2.5458,N,N,08/2023,Incumbent
+15-1211.00,2.C.2.b,Food Production,IM,1.00,20,0.0000,n/a,n/a,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.2.b,Food Production,LV,0.00,20,0.0000,n/a,n/a,N,Y,08/2023,Incumbent
+15-1211.00,2.C.3.a,Computers and Electronics,IM,4.63,19,0.2001,4.2109,5.0000,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.3.a,Computers and Electronics,LV,6.00,20,0.3610,5.2484,6.7596,N,N,08/2023,Incumbent
+15-1211.00,2.C.3.b,Engineering and Technology,IM,2.70,20,0.5348,1.5778,3.8165,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.3.b,Engineering and Technology,LV,2.91,20,0.9250,0.9763,4.8485,N,N,08/2023,Incumbent
+15-1211.00,2.C.3.c,Design,IM,2.12,20,0.3631,1.3639,2.8837,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.3.c,Design,LV,2.17,20,0.6730,0.7606,3.5777,N,N,08/2023,Incumbent
+15-1211.00,2.C.3.d,Building and Construction,IM,1.13,19,0.0669,1.0000,1.2697,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.3.d,Building and Construction,LV,0.31,20,0.1728,0.0000,0.6713,Y,Y,08/2023,Incumbent
+15-1211.00,2.C.3.e,Mechanical,IM,1.57,20,0.2065,1.1351,1.9996,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.3.e,Mechanical,LV,1.25,20,0.4965,0.2139,2.2921,N,N,08/2023,Incumbent
+15-1211.00,2.C.4.a,Mathematics,IM,3.25,20,0.2207,2.7836,3.7076,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.4.a,Mathematics,LV,3.76,20,0.2243,3.2934,4.2323,N,N,08/2023,Incumbent
+15-1211.00,2.C.4.b,Physics,IM,1.29,20,0.1644,1.0000,1.6343,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.4.b,Physics,LV,0.52,20,0.3209,0.0000,1.1930,Y,N,08/2023,Incumbent
+15-1211.00,2.C.4.c,Chemistry,IM,1.19,20,0.1546,1.0000,1.5155,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.4.c,Chemistry,LV,0.56,20,0.4629,0.0000,1.5247,Y,Y,08/2023,Incumbent
+15-1211.00,2.C.4.d,Biology,IM,1.16,20,0.1540,1.0000,1.4864,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.4.d,Biology,LV,0.33,20,0.3080,0.0000,0.9728,Y,Y,08/2023,Incumbent
+15-1211.00,2.C.4.e,Psychology,IM,1.42,20,0.2062,1.0000,1.8557,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.4.e,Psychology,LV,0.68,20,0.3480,0.0000,1.4071,Y,N,08/2023,Incumbent
+15-1211.00,2.C.4.f,Sociology and Anthropology,IM,1.33,20,0.1919,1.0000,1.7294,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.4.f,Sociology and Anthropology,LV,0.68,20,0.4704,0.0000,1.6664,Y,N,08/2023,Incumbent
+15-1211.00,2.C.4.g,Geography,IM,1.54,19,0.2404,1.0386,2.0489,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.4.g,Geography,LV,1.65,20,0.7461,0.0927,3.2157,N,N,08/2023,Incumbent
+15-1211.00,2.C.5.a,Medicine and Dentistry,IM,1.18,19,0.1599,1.0000,1.5142,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.5.a,Medicine and Dentistry,LV,0.36,19,0.3198,0.0000,1.0284,Y,Y,08/2023,Incumbent
+15-1211.00,2.C.5.b,Therapy and Counseling,IM,1.22,20,0.1594,1.0000,1.5572,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.5.b,Therapy and Counseling,LV,0.42,20,0.3158,0.0000,1.0846,Y,Y,08/2023,Incumbent
+15-1211.00,2.C.6,Education and Training,IM,2.99,20,0.0808,2.8250,3.1631,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.6,Education and Training,LV,4.00,20,0.3830,3.1943,4.7977,N,N,08/2023,Incumbent
+15-1211.00,2.C.7.a,English Language,IM,3.48,20,0.5001,2.4377,4.5310,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.7.a,English Language,LV,4.13,20,0.4110,3.2672,4.9876,N,N,08/2023,Incumbent
+15-1211.00,2.C.7.b,Foreign Language,IM,1.01,20,0.0081,1.0000,1.0248,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.7.b,Foreign Language,LV,0.01,20,0.0081,0.0000,0.0248,Y,Y,08/2023,Incumbent
+15-1211.00,2.C.7.c,Fine Arts,IM,1.00,20,0.0000,n/a,n/a,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.7.c,Fine Arts,LV,0.00,20,0.0000,n/a,n/a,N,Y,08/2023,Incumbent
+15-1211.00,2.C.7.d,History and Archeology,IM,1.20,20,0.1569,1.0000,1.5326,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.7.d,History and Archeology,LV,0.55,20,0.4645,0.0000,1.5248,Y,Y,08/2023,Incumbent
+15-1211.00,2.C.7.e,Philosophy and Theology,IM,1.26,20,0.1705,1.0000,1.6141,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.7.e,Philosophy and Theology,LV,0.64,20,0.4738,0.0000,1.6342,Y,Y,08/2023,Incumbent
+15-1211.00,2.C.8.a,Public Safety and Security,IM,2.24,20,0.4585,1.2841,3.2035,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.8.a,Public Safety and Security,LV,1.71,20,0.5715,0.5131,2.9054,N,N,08/2023,Incumbent
+15-1211.00,2.C.8.b,Law and Government,IM,2.29,20,0.4616,1.3214,3.2536,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.8.b,Law and Government,LV,2.15,20,0.6739,0.7406,3.5615,N,N,08/2023,Incumbent
+15-1211.00,2.C.9.a,Telecommunications,IM,2.97,20,0.4416,2.0472,3.8958,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.9.a,Telecommunications,LV,3.02,20,0.7174,1.5151,4.5182,N,N,08/2023,Incumbent
+15-1211.00,2.C.9.b,Communications and Media,IM,2.36,20,0.1681,2.0072,2.7109,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.9.b,Communications and Media,LV,2.70,20,0.3417,1.9843,3.4148,N,N,08/2023,Incumbent
+15-1211.00,2.C.10,Transportation,IM,1.31,20,0.1750,1.0000,1.6748,N,n/a,08/2023,Incumbent
+15-1211.00,2.C.10,Transportation,LV,0.74,20,0.4785,0.0000,1.7375,Y,N,08/2023,Incumbent
+15-1212.00,2.C.1.a,Administration and Management,IM,3.68,26,0.2895,3.0851,4.2776,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.1.a,Administration and Management,LV,3.79,26,0.3475,3.0719,4.5034,N,N,08/2018,Incumbent
+15-1212.00,2.C.1.b,Administrative,IM,2.69,26,0.2554,2.1607,3.2126,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.1.b,Administrative,LV,3.13,25,0.4298,2.2462,4.0203,N,N,08/2018,Incumbent
+15-1212.00,2.C.1.c,Economics and Accounting,IM,2.29,25,0.2871,1.6974,2.8825,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.1.c,Economics and Accounting,LV,2.17,25,0.5048,1.1236,3.2073,N,N,08/2018,Incumbent
+15-1212.00,2.C.1.d,Sales and Marketing,IM,1.51,26,0.1616,1.1796,1.8453,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.1.d,Sales and Marketing,LV,0.92,26,0.3097,0.2798,1.5555,N,N,08/2018,Incumbent
+15-1212.00,2.C.1.e,Customer and Personal Service,IM,3.42,26,0.3224,2.7538,4.0818,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.1.e,Customer and Personal Service,LV,4.14,25,0.5542,2.9913,5.2789,N,N,08/2018,Incumbent
+15-1212.00,2.C.1.f,Personnel and Human Resources,IM,2.44,25,0.2644,1.8972,2.9888,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.1.f,Personnel and Human Resources,LV,3.02,24,0.4753,2.0409,4.0072,N,N,08/2018,Incumbent
+15-1212.00,2.C.2.a,Production and Processing,IM,2.41,26,0.3490,1.6864,3.1238,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.2.a,Production and Processing,LV,2.24,25,0.5138,1.1787,3.2998,N,N,08/2018,Incumbent
+15-1212.00,2.C.2.b,Food Production,IM,1.02,26,0.0212,1.0000,1.0647,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.2.b,Food Production,LV,0.06,26,0.0635,0.0000,0.1941,Y,Y,08/2018,Incumbent
+15-1212.00,2.C.3.a,Computers and Electronics,IM,4.35,26,0.2014,3.9360,4.7655,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.3.a,Computers and Electronics,LV,5.97,26,0.2882,5.3744,6.5616,N,N,08/2018,Incumbent
+15-1212.00,2.C.3.b,Engineering and Technology,IM,3.64,26,0.3262,2.9687,4.3124,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.3.b,Engineering and Technology,LV,3.88,26,0.5620,2.7206,5.0354,N,N,08/2018,Incumbent
+15-1212.00,2.C.3.c,Design,IM,2.40,26,0.2875,1.8048,2.9890,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.3.c,Design,LV,2.76,26,0.5729,1.5753,3.9353,N,N,08/2018,Incumbent
+15-1212.00,2.C.3.d,Building and Construction,IM,1.34,26,0.1266,1.0825,1.6039,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.3.d,Building and Construction,LV,1.03,26,0.3788,0.2462,1.8064,N,N,08/2018,Incumbent
+15-1212.00,2.C.3.e,Mechanical,IM,1.68,26,0.1716,1.3231,2.0301,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.3.e,Mechanical,LV,1.34,26,0.3418,0.6329,2.0407,N,N,08/2018,Incumbent
+15-1212.00,2.C.4.a,Mathematics,IM,2.87,26,0.2751,2.3064,3.4396,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.4.a,Mathematics,LV,3.53,26,0.4037,2.6947,4.3575,N,N,08/2018,Incumbent
+15-1212.00,2.C.4.b,Physics,IM,1.37,26,0.1323,1.0972,1.6423,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.4.b,Physics,LV,0.82,26,0.2964,0.2110,1.4321,N,N,08/2018,Incumbent
+15-1212.00,2.C.4.c,Chemistry,IM,1.23,26,0.1163,1.0000,1.4725,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.4.c,Chemistry,LV,0.56,26,0.2730,0.0001,1.1248,N,Y,08/2018,Incumbent
+15-1212.00,2.C.4.d,Biology,IM,1.04,26,0.0423,1.0000,1.1294,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.4.d,Biology,LV,0.08,26,0.0847,0.0000,0.2589,Y,Y,08/2018,Incumbent
+15-1212.00,2.C.4.e,Psychology,IM,2.09,26,0.2131,1.6506,2.5285,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.4.e,Psychology,LV,2.44,26,0.4537,1.5024,3.3711,N,N,08/2018,Incumbent
+15-1212.00,2.C.4.f,Sociology and Anthropology,IM,1.71,26,0.2116,1.2777,2.1491,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.4.f,Sociology and Anthropology,LV,1.58,26,0.4795,0.5935,2.5687,N,N,08/2018,Incumbent
+15-1212.00,2.C.4.g,Geography,IM,1.59,26,0.1868,1.2017,1.9710,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.4.g,Geography,LV,1.25,26,0.3748,0.4821,2.0258,N,N,08/2018,Incumbent
+15-1212.00,2.C.5.a,Medicine and Dentistry,IM,1.06,26,0.0465,1.0000,1.1595,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.5.a,Medicine and Dentistry,LV,0.08,26,0.0590,0.0000,0.2063,Y,Y,08/2018,Incumbent
+15-1212.00,2.C.5.b,Therapy and Counseling,IM,1.10,26,0.0707,1.0000,1.2490,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.5.b,Therapy and Counseling,LV,0.29,26,0.2077,0.0000,0.7170,Y,Y,08/2018,Incumbent
+15-1212.00,2.C.6,Education and Training,IM,3.19,26,0.2788,2.6130,3.7612,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.6,Education and Training,LV,4.24,26,0.5333,3.1452,5.3418,N,N,08/2018,Incumbent
+15-1212.00,2.C.7.a,English Language,IM,4.26,26,0.1406,3.9685,4.5476,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.7.a,English Language,LV,4.20,26,0.2972,3.5916,4.8159,N,N,08/2018,Incumbent
+15-1212.00,2.C.7.b,Foreign Language,IM,1.31,26,0.1231,1.0534,1.5603,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.7.b,Foreign Language,LV,0.67,26,0.2936,0.0684,1.2778,N,Y,08/2018,Incumbent
+15-1212.00,2.C.7.c,Fine Arts,IM,1.02,26,0.0212,1.0000,1.0647,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.7.c,Fine Arts,LV,0.04,26,0.0423,0.0000,0.1294,Y,Y,08/2018,Incumbent
+15-1212.00,2.C.7.d,History and Archeology,IM,1.13,26,0.0723,1.0000,1.2746,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.7.d,History and Archeology,LV,0.30,26,0.1746,0.0000,0.6574,Y,Y,08/2018,Incumbent
+15-1212.00,2.C.7.e,Philosophy and Theology,IM,1.19,26,0.0981,1.0000,1.3882,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.7.e,Philosophy and Theology,LV,0.50,26,0.2625,0.0000,1.0397,Y,Y,08/2018,Incumbent
+15-1212.00,2.C.8.a,Public Safety and Security,IM,3.27,26,0.3718,2.5088,4.0404,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.8.a,Public Safety and Security,LV,3.34,26,0.4949,2.3242,4.3626,N,N,08/2018,Incumbent
+15-1212.00,2.C.8.b,Law and Government,IM,2.70,26,0.2782,2.1283,3.2741,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.8.b,Law and Government,LV,2.82,26,0.4380,1.9185,3.7227,N,N,08/2018,Incumbent
+15-1212.00,2.C.9.a,Telecommunications,IM,3.64,26,0.3306,2.9583,4.3200,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.9.a,Telecommunications,LV,3.95,26,0.5214,2.8763,5.0240,N,N,08/2018,Incumbent
+15-1212.00,2.C.9.b,Communications and Media,IM,2.80,26,0.3061,2.1724,3.4331,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.9.b,Communications and Media,LV,2.61,25,0.4017,1.7796,3.4379,N,N,08/2018,Incumbent
+15-1212.00,2.C.10,Transportation,IM,1.61,26,0.2264,1.1436,2.0761,N,n/a,08/2018,Incumbent
+15-1212.00,2.C.10,Transportation,LV,0.86,26,0.3052,0.2336,1.4907,N,N,08/2018,Incumbent
+15-1221.00,2.C.1.a,Administration and Management,IM,3.30,16,0.3843,2.4807,4.1187,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.1.a,Administration and Management,LV,3.76,16,0.5507,2.5885,4.9360,N,N,08/2019,Incumbent
+15-1221.00,2.C.1.b,Administrative,IM,2.59,16,0.2916,1.9636,3.2067,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.1.b,Administrative,LV,2.63,16,0.4551,1.6578,3.5979,N,N,08/2019,Incumbent
+15-1221.00,2.C.1.c,Economics and Accounting,IM,2.17,16,0.4874,1.1305,3.2083,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.1.c,Economics and Accounting,LV,2.13,16,0.8929,0.2316,4.0379,N,N,08/2019,Incumbent
+15-1221.00,2.C.1.d,Sales and Marketing,IM,2.71,16,0.5141,1.6137,3.8053,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.1.d,Sales and Marketing,LV,2.93,16,0.8317,1.1597,4.7051,N,N,08/2019,Incumbent
+15-1221.00,2.C.1.e,Customer and Personal Service,IM,2.71,15,0.4292,1.7936,3.6348,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.1.e,Customer and Personal Service,LV,2.84,15,0.7066,1.3222,4.3531,N,N,08/2019,Incumbent
+15-1221.00,2.C.1.f,Personnel and Human Resources,IM,2.46,15,0.4818,1.4278,3.4947,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.1.f,Personnel and Human Resources,LV,2.70,15,0.7123,1.1700,4.2253,N,N,08/2019,Incumbent
+15-1221.00,2.C.2.a,Production and Processing,IM,2.47,15,0.4134,1.5848,3.3581,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.2.a,Production and Processing,LV,2.47,15,0.7187,0.9273,4.0104,N,N,08/2019,Incumbent
+15-1221.00,2.C.2.b,Food Production,IM,1.05,15,0.0583,1.0000,1.1772,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.2.b,Food Production,LV,0.16,15,0.1748,0.0000,0.5316,Y,Y,08/2019,Incumbent
+15-1221.00,2.C.3.a,Computers and Electronics,IM,4.57,16,0.2191,4.1029,5.0000,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.3.a,Computers and Electronics,LV,6.11,16,0.2230,5.6388,6.5896,N,N,08/2019,Incumbent
+15-1221.00,2.C.3.b,Engineering and Technology,IM,3.95,16,0.3801,3.1402,4.7606,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.3.b,Engineering and Technology,LV,4.84,16,0.6415,3.4729,6.2078,N,N,08/2019,Incumbent
+15-1221.00,2.C.3.c,Design,IM,3.27,16,0.3155,2.5943,3.9394,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.3.c,Design,LV,4.48,16,0.6367,3.1189,5.8332,N,N,08/2019,Incumbent
+15-1221.00,2.C.3.d,Building and Construction,IM,1.56,16,0.2266,1.0769,2.0427,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.3.d,Building and Construction,LV,1.19,16,0.4428,0.2435,2.1311,N,N,08/2019,Incumbent
+15-1221.00,2.C.3.e,Mechanical,IM,2.07,16,0.3150,1.4035,2.7465,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.3.e,Mechanical,LV,2.22,16,0.5297,1.0953,3.3534,N,N,08/2019,Incumbent
+15-1221.00,2.C.4.a,Mathematics,IM,4.06,16,0.1730,3.6922,4.4295,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.4.a,Mathematics,LV,5.43,16,0.3914,4.5959,6.2644,N,N,08/2019,Incumbent
+15-1221.00,2.C.4.b,Physics,IM,2.84,16,0.2587,2.2888,3.3915,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.4.b,Physics,LV,3.53,16,0.6051,2.2439,4.8235,N,N,08/2019,Incumbent
+15-1221.00,2.C.4.c,Chemistry,IM,1.85,16,0.3590,1.0891,2.6197,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.4.c,Chemistry,LV,1.74,16,0.7243,0.1958,3.2834,N,N,08/2019,Incumbent
+15-1221.00,2.C.4.d,Biology,IM,1.90,16,0.3213,1.2181,2.5878,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.4.d,Biology,LV,2.06,16,0.6915,0.5823,3.5302,N,N,08/2019,Incumbent
+15-1221.00,2.C.4.e,Psychology,IM,2.39,16,0.2407,1.8752,2.9014,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.4.e,Psychology,LV,2.36,16,0.4393,1.4275,3.3002,N,N,08/2019,Incumbent
+15-1221.00,2.C.4.f,Sociology and Anthropology,IM,1.89,16,0.2788,1.2951,2.4838,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.4.f,Sociology and Anthropology,LV,1.91,16,0.6064,0.6193,3.2044,N,N,08/2019,Incumbent
+15-1221.00,2.C.4.g,Geography,IM,1.85,16,0.2736,1.2678,2.4342,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.4.g,Geography,LV,1.94,16,0.6061,0.6496,3.2332,N,N,08/2019,Incumbent
+15-1221.00,2.C.5.a,Medicine and Dentistry,IM,1.38,16,0.1968,1.0000,1.7958,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.5.a,Medicine and Dentistry,LV,1.03,16,0.5939,0.0000,2.2964,Y,N,08/2019,Incumbent
+15-1221.00,2.C.5.b,Therapy and Counseling,IM,1.31,16,0.1350,1.0254,1.6011,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.5.b,Therapy and Counseling,LV,0.81,16,0.3437,0.0779,1.5431,N,N,08/2019,Incumbent
+15-1221.00,2.C.6,Education and Training,IM,2.66,16,0.2728,2.0781,3.2410,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.6,Education and Training,LV,3.68,16,0.6241,2.3455,5.0059,N,N,08/2019,Incumbent
+15-1221.00,2.C.7.a,English Language,IM,3.89,16,0.2246,3.4123,4.3699,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.7.a,English Language,LV,4.47,16,0.2920,3.8489,5.0938,N,N,08/2019,Incumbent
+15-1221.00,2.C.7.b,Foreign Language,IM,1.28,16,0.1425,1.0000,1.5832,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.7.b,Foreign Language,LV,0.57,16,0.2895,0.0000,1.1859,Y,N,08/2019,Incumbent
+15-1221.00,2.C.7.c,Fine Arts,IM,1.32,16,0.1596,1.0000,1.6602,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.7.c,Fine Arts,LV,0.70,16,0.3273,0.0001,1.3953,N,N,08/2019,Incumbent
+15-1221.00,2.C.7.d,History and Archeology,IM,1.43,16,0.1928,1.0222,1.8440,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.7.d,History and Archeology,LV,1.01,16,0.4760,0.0000,2.0198,N,N,08/2019,Incumbent
+15-1221.00,2.C.7.e,Philosophy and Theology,IM,1.41,16,0.1586,1.0711,1.7471,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.7.e,Philosophy and Theology,LV,1.21,16,0.4398,0.2720,2.1469,N,N,08/2019,Incumbent
+15-1221.00,2.C.8.a,Public Safety and Security,IM,2.41,16,0.2404,1.8927,2.9174,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.8.a,Public Safety and Security,LV,2.73,16,0.4702,1.7298,3.7342,N,N,08/2019,Incumbent
+15-1221.00,2.C.8.b,Law and Government,IM,2.01,16,0.1680,1.6505,2.3667,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.8.b,Law and Government,LV,2.38,16,0.4247,1.4757,3.2860,N,N,08/2019,Incumbent
+15-1221.00,2.C.9.a,Telecommunications,IM,3.09,15,0.3830,2.2713,3.9144,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.9.a,Telecommunications,LV,3.89,15,0.6392,2.5227,5.2648,N,N,08/2019,Incumbent
+15-1221.00,2.C.9.b,Communications and Media,IM,2.28,16,0.3011,1.6380,2.9214,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.9.b,Communications and Media,LV,2.12,16,0.3255,1.4230,2.8105,N,N,08/2019,Incumbent
+15-1221.00,2.C.10,Transportation,IM,1.28,16,0.2100,1.0000,1.7326,N,n/a,08/2019,Incumbent
+15-1221.00,2.C.10,Transportation,LV,0.99,16,0.7369,0.0000,2.5573,Y,N,08/2019,Incumbent
+15-1231.00,2.C.1.a,Administration and Management,IM,3.12,38,0.2788,2.5586,3.6885,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.1.a,Administration and Management,LV,3.72,38,0.3821,2.9411,4.4896,N,N,07/2014,Incumbent
+15-1231.00,2.C.1.b,Administrative,IM,2.91,38,0.3198,2.2616,3.5577,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.1.b,Administrative,LV,3.71,38,0.5343,2.6271,4.7923,N,N,07/2014,Incumbent
+15-1231.00,2.C.1.c,Economics and Accounting,IM,1.78,37,0.1908,1.3975,2.1716,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.1.c,Economics and Accounting,LV,1.03,37,0.2626,0.4930,1.5583,N,N,07/2014,Incumbent
+15-1231.00,2.C.1.d,Sales and Marketing,IM,1.34,37,0.1309,1.0700,1.6012,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.1.d,Sales and Marketing,LV,0.54,37,0.1854,0.1620,0.9141,N,N,07/2014,Incumbent
+15-1231.00,2.C.1.e,Customer and Personal Service,IM,3.45,38,0.4924,2.4488,4.4444,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.1.e,Customer and Personal Service,LV,3.78,38,0.7546,2.2474,5.3052,N,N,07/2014,Incumbent
+15-1231.00,2.C.1.f,Personnel and Human Resources,IM,1.96,38,0.2330,1.4834,2.4274,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.1.f,Personnel and Human Resources,LV,1.93,38,0.4709,0.9786,2.8869,N,N,07/2014,Incumbent
+15-1231.00,2.C.2.a,Production and Processing,IM,2.61,37,0.4109,1.7769,3.4437,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.2.a,Production and Processing,LV,2.68,38,0.5215,1.6200,3.7333,N,N,07/2014,Incumbent
+15-1231.00,2.C.2.b,Food Production,IM,1.00,38,0.0000,n/a,n/a,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.2.b,Food Production,LV,0.00,38,0.0000,n/a,n/a,N,Y,07/2014,Incumbent
+15-1231.00,2.C.3.a,Computers and Electronics,IM,4.96,38,0.0368,4.8818,5.0000,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.3.a,Computers and Electronics,LV,6.58,38,0.1557,6.2630,6.8940,N,N,07/2014,Incumbent
+15-1231.00,2.C.3.b,Engineering and Technology,IM,3.40,38,0.3277,2.7334,4.0615,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.3.b,Engineering and Technology,LV,4.12,37,0.5047,3.0994,5.1465,N,N,07/2014,Incumbent
+15-1231.00,2.C.3.c,Design,IM,2.63,38,0.4139,1.7951,3.4723,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.3.c,Design,LV,3.09,37,0.7513,1.5629,4.6105,N,N,07/2014,Incumbent
+15-1231.00,2.C.3.d,Building and Construction,IM,1.65,38,0.1543,1.3411,1.9665,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.3.d,Building and Construction,LV,1.45,38,0.3599,0.7186,2.1770,N,N,07/2014,Incumbent
+15-1231.00,2.C.3.e,Mechanical,IM,2.18,38,0.3416,1.4915,2.8759,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.3.e,Mechanical,LV,2.23,37,0.5180,1.1746,3.2758,N,N,07/2014,Incumbent
+15-1231.00,2.C.4.a,Mathematics,IM,2.45,38,0.2204,2.0043,2.8975,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.4.a,Mathematics,LV,3.08,37,0.4655,2.1328,4.0211,N,N,07/2014,Incumbent
+15-1231.00,2.C.4.b,Physics,IM,1.27,38,0.1101,1.0426,1.4888,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.4.b,Physics,LV,0.49,38,0.2193,0.0503,0.9392,N,Y,07/2014,Incumbent
+15-1231.00,2.C.4.c,Chemistry,IM,1.17,38,0.0991,1.0000,1.3685,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.4.c,Chemistry,LV,0.45,38,0.2870,0.0000,1.0282,Y,Y,07/2014,Incumbent
+15-1231.00,2.C.4.d,Biology,IM,1.00,38,0.0000,n/a,n/a,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.4.d,Biology,LV,0.00,38,0.0000,n/a,n/a,N,Y,07/2014,Incumbent
+15-1231.00,2.C.4.e,Psychology,IM,1.85,38,0.3771,1.0900,2.6181,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.4.e,Psychology,LV,1.36,38,0.4979,0.3552,2.3729,N,N,07/2014,Incumbent
+15-1231.00,2.C.4.f,Sociology and Anthropology,IM,1.23,38,0.1172,1.0000,1.4695,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.4.f,Sociology and Anthropology,LV,0.48,38,0.2378,0.0000,0.9631,N,Y,07/2014,Incumbent
+15-1231.00,2.C.4.g,Geography,IM,1.35,38,0.1892,1.0000,1.7312,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.4.g,Geography,LV,0.95,37,0.4862,0.0000,1.9368,Y,Y,07/2014,Incumbent
+15-1231.00,2.C.5.a,Medicine and Dentistry,IM,1.01,38,0.0053,1.0000,1.0158,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.5.a,Medicine and Dentistry,LV,0.01,38,0.0106,0.0000,0.0316,Y,Y,07/2014,Incumbent
+15-1231.00,2.C.5.b,Therapy and Counseling,IM,1.13,38,0.0685,1.0000,1.2701,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.5.b,Therapy and Counseling,LV,0.34,38,0.1848,0.0000,0.7132,Y,Y,07/2014,Incumbent
+15-1231.00,2.C.6,Education and Training,IM,2.95,38,0.3291,2.2861,3.6196,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.6,Education and Training,LV,3.42,38,0.4918,2.4254,4.4184,N,N,07/2014,Incumbent
+15-1231.00,2.C.7.a,English Language,IM,3.31,38,0.3549,2.5894,4.0275,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.7.a,English Language,LV,3.35,37,0.4077,2.5270,4.1806,N,N,07/2014,Incumbent
+15-1231.00,2.C.7.b,Foreign Language,IM,1.27,38,0.2096,1.0000,1.6921,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.7.b,Foreign Language,LV,0.52,37,0.4204,0.0000,1.3713,Y,Y,07/2014,Incumbent
+15-1231.00,2.C.7.c,Fine Arts,IM,1.05,38,0.0472,1.0000,1.1414,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.7.c,Fine Arts,LV,0.09,38,0.0943,0.0000,0.2827,Y,Y,07/2014,Incumbent
+15-1231.00,2.C.7.d,History and Archeology,IM,1.12,38,0.0644,1.0000,1.2520,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.7.d,History and Archeology,LV,0.23,38,0.1192,0.0000,0.4671,Y,Y,07/2014,Incumbent
+15-1231.00,2.C.7.e,Philosophy and Theology,IM,1.05,38,0.0398,1.0000,1.1321,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.7.e,Philosophy and Theology,LV,0.10,38,0.0796,0.0000,0.2642,Y,Y,07/2014,Incumbent
+15-1231.00,2.C.8.a,Public Safety and Security,IM,2.51,37,0.3658,1.7672,3.2511,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.8.a,Public Safety and Security,LV,2.38,36,0.4837,1.4005,3.3644,N,N,07/2014,Incumbent
+15-1231.00,2.C.8.b,Law and Government,IM,1.90,37,0.2123,1.4693,2.3303,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.8.b,Law and Government,LV,1.45,35,0.3643,0.7126,2.1934,N,N,07/2014,Incumbent
+15-1231.00,2.C.9.a,Telecommunications,IM,3.79,37,0.3133,3.1589,4.4299,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.9.a,Telecommunications,LV,4.69,38,0.4406,3.7970,5.5825,N,N,07/2014,Incumbent
+15-1231.00,2.C.9.b,Communications and Media,IM,2.99,38,0.3268,2.3315,3.6559,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.9.b,Communications and Media,LV,3.45,37,0.5706,2.2933,4.6079,N,N,07/2014,Incumbent
+15-1231.00,2.C.10,Transportation,IM,1.16,38,0.0825,1.0000,1.3288,N,n/a,07/2014,Incumbent
+15-1231.00,2.C.10,Transportation,LV,0.24,38,0.1152,0.0068,0.4737,N,Y,07/2014,Incumbent
+15-1232.00,2.C.1.a,Administration and Management,IM,3.60,21,0.4644,2.6278,4.5651,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.1.a,Administration and Management,LV,4.34,21,0.3630,3.5799,5.0943,N,N,08/2023,Incumbent
+15-1232.00,2.C.1.b,Administrative,IM,3.45,21,0.3111,2.7964,4.0941,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.1.b,Administrative,LV,5.19,20,0.4856,4.1785,6.2113,N,N,08/2023,Incumbent
+15-1232.00,2.C.1.c,Economics and Accounting,IM,2.49,21,0.5018,1.4458,3.5393,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.1.c,Economics and Accounting,LV,2.22,21,0.6216,0.9192,3.5123,N,N,08/2023,Incumbent
+15-1232.00,2.C.1.d,Sales and Marketing,IM,2.07,21,0.3086,1.4248,2.7124,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.1.d,Sales and Marketing,LV,2.40,21,0.5973,1.1584,3.6505,N,N,08/2023,Incumbent
+15-1232.00,2.C.1.e,Customer and Personal Service,IM,4.12,21,0.4220,3.2353,4.9958,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.1.e,Customer and Personal Service,LV,5.62,21,0.5269,4.5167,6.7149,N,N,08/2023,Incumbent
+15-1232.00,2.C.1.f,Personnel and Human Resources,IM,2.63,21,0.1874,2.2424,3.0241,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.1.f,Personnel and Human Resources,LV,3.44,21,0.5011,2.3996,4.4903,N,N,08/2023,Incumbent
+15-1232.00,2.C.2.a,Production and Processing,IM,2.83,21,0.3825,2.0352,3.6312,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.2.a,Production and Processing,LV,3.14,21,0.6249,1.8413,4.4485,N,N,08/2023,Incumbent
+15-1232.00,2.C.2.b,Food Production,IM,1.01,20,0.0077,1.0000,1.0235,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.2.b,Food Production,LV,0.01,20,0.0077,0.0000,0.0235,Y,Y,08/2023,Incumbent
+15-1232.00,2.C.3.a,Computers and Electronics,IM,4.93,21,0.0635,4.7951,5.0000,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.3.a,Computers and Electronics,LV,5.89,21,0.4115,5.0277,6.7446,N,N,08/2023,Incumbent
+15-1232.00,2.C.3.b,Engineering and Technology,IM,3.62,21,0.3279,2.9319,4.3000,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.3.b,Engineering and Technology,LV,4.14,21,0.7947,2.4860,5.8015,N,N,08/2023,Incumbent
+15-1232.00,2.C.3.c,Design,IM,3.09,21,0.6044,1.8254,4.3467,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.3.c,Design,LV,3.26,21,0.8990,1.3809,5.1315,N,N,08/2023,Incumbent
+15-1232.00,2.C.3.d,Building and Construction,IM,2.38,21,0.6414,1.0378,3.7137,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.3.d,Building and Construction,LV,2.47,21,1.2380,0.0000,5.0516,Y,N,08/2023,Incumbent
+15-1232.00,2.C.3.e,Mechanical,IM,3.66,21,0.4830,2.6529,4.6678,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.3.e,Mechanical,LV,4.42,21,0.8134,2.7208,6.1143,N,N,08/2023,Incumbent
+15-1232.00,2.C.4.a,Mathematics,IM,2.13,21,0.4212,1.2493,3.0065,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.4.a,Mathematics,LV,2.28,21,1.0317,0.1267,4.4308,N,N,08/2023,Incumbent
+15-1232.00,2.C.4.b,Physics,IM,1.67,20,0.4332,1.0000,2.5752,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.4.b,Physics,LV,1.34,21,0.8499,0.0000,3.1095,Y,N,08/2023,Incumbent
+15-1232.00,2.C.4.c,Chemistry,IM,1.32,21,0.2148,1.0000,1.7684,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.4.c,Chemistry,LV,1.15,21,0.8612,0.0000,2.9441,Y,N,08/2023,Incumbent
+15-1232.00,2.C.4.d,Biology,IM,1.07,21,0.0586,1.0000,1.1965,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.4.d,Biology,LV,0.14,21,0.1105,0.0000,0.3700,Y,Y,08/2023,Incumbent
+15-1232.00,2.C.4.e,Psychology,IM,1.62,21,0.2481,1.1068,2.1420,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.4.e,Psychology,LV,1.53,20,0.6531,0.1616,2.8953,N,N,08/2023,Incumbent
+15-1232.00,2.C.4.f,Sociology and Anthropology,IM,1.26,21,0.1340,1.0000,1.5345,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.4.f,Sociology and Anthropology,LV,0.70,21,0.3831,0.0000,1.5013,Y,Y,08/2023,Incumbent
+15-1232.00,2.C.4.g,Geography,IM,1.54,21,0.2464,1.0217,2.0495,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.4.g,Geography,LV,1.29,20,0.6622,0.0000,2.6761,Y,N,08/2023,Incumbent
+15-1232.00,2.C.5.a,Medicine and Dentistry,IM,1.08,21,0.0668,1.0000,1.2222,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.5.a,Medicine and Dentistry,LV,0.12,21,0.0942,0.0000,0.3164,Y,Y,08/2023,Incumbent
+15-1232.00,2.C.5.b,Therapy and Counseling,IM,1.21,21,0.1491,1.0000,1.5184,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.5.b,Therapy and Counseling,LV,0.38,20,0.2641,0.0000,0.9310,Y,Y,08/2023,Incumbent
+15-1232.00,2.C.6,Education and Training,IM,3.72,21,0.1484,3.4117,4.0309,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.6,Education and Training,LV,4.54,20,0.5232,3.4460,5.6362,N,N,08/2023,Incumbent
+15-1232.00,2.C.7.a,English Language,IM,3.79,21,0.2311,3.3095,4.2734,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.7.a,English Language,LV,4.42,20,0.2379,3.9188,4.9148,N,N,08/2023,Incumbent
+15-1232.00,2.C.7.b,Foreign Language,IM,1.27,21,0.1598,1.0000,1.6055,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.7.b,Foreign Language,LV,0.42,21,0.2371,0.0000,0.9176,Y,Y,08/2023,Incumbent
+15-1232.00,2.C.7.c,Fine Arts,IM,1.03,21,0.0298,1.0000,1.0941,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.7.c,Fine Arts,LV,0.06,21,0.0595,0.0000,0.1882,Y,Y,08/2023,Incumbent
+15-1232.00,2.C.7.d,History and Archeology,IM,1.34,21,0.2146,1.0000,1.7875,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.7.d,History and Archeology,LV,0.39,21,0.2204,0.0000,0.8509,Y,N,08/2023,Incumbent
+15-1232.00,2.C.7.e,Philosophy and Theology,IM,1.80,21,0.4048,1.0000,2.6475,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.7.e,Philosophy and Theology,LV,2.01,21,1.0058,0.0000,4.1089,Y,N,08/2023,Incumbent
+15-1232.00,2.C.8.a,Public Safety and Security,IM,2.44,21,0.4090,1.5843,3.2908,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.8.a,Public Safety and Security,LV,2.69,20,0.7536,1.1127,4.2671,N,N,08/2023,Incumbent
+15-1232.00,2.C.8.b,Law and Government,IM,2.03,21,0.3163,1.3724,2.6919,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.8.b,Law and Government,LV,1.95,20,0.6506,0.5863,3.3098,N,N,08/2023,Incumbent
+15-1232.00,2.C.9.a,Telecommunications,IM,3.85,21,0.4134,2.9837,4.7083,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.9.a,Telecommunications,LV,4.64,20,0.7538,3.0582,6.2137,N,N,08/2023,Incumbent
+15-1232.00,2.C.9.b,Communications and Media,IM,3.16,21,0.3595,2.4111,3.9111,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.9.b,Communications and Media,LV,3.77,20,0.7880,2.1243,5.4231,N,N,08/2023,Incumbent
+15-1232.00,2.C.10,Transportation,IM,1.26,21,0.1334,1.0000,1.5339,N,n/a,08/2023,Incumbent
+15-1232.00,2.C.10,Transportation,LV,0.36,20,0.1849,0.0000,0.7485,Y,Y,08/2023,Incumbent
+15-1241.00,2.C.1.a,Administration and Management,IM,2.79,19,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.1.a,Administration and Management,LV,4.10,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.1.b,Administrative,IM,2.30,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.1.b,Administrative,LV,3.10,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.1.c,Economics and Accounting,IM,1.90,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.1.c,Economics and Accounting,LV,1.65,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.1.d,Sales and Marketing,IM,1.80,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.1.d,Sales and Marketing,LV,1.90,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.1.e,Customer and Personal Service,IM,3.15,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.1.e,Customer and Personal Service,LV,4.35,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.1.f,Personnel and Human Resources,IM,2.10,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.1.f,Personnel and Human Resources,LV,2.60,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.2.a,Production and Processing,IM,2.25,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.2.a,Production and Processing,LV,2.80,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.2.b,Food Production,IM,1.00,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.2.b,Food Production,LV,0.00,20,n/a,n/a,n/a,n/a,Y,08/2024,Occupational Expert
+15-1241.00,2.C.3.a,Computers and Electronics,IM,4.68,19,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.3.a,Computers and Electronics,LV,6.05,19,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.3.b,Engineering and Technology,IM,4.25,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.3.b,Engineering and Technology,LV,5.00,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.3.c,Design,IM,3.20,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.3.c,Design,LV,3.85,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.3.d,Building and Construction,IM,1.65,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.3.d,Building and Construction,LV,1.70,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.3.e,Mechanical,IM,1.95,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.3.e,Mechanical,LV,2.35,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.4.a,Mathematics,IM,3.05,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.4.a,Mathematics,LV,3.70,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.4.b,Physics,IM,1.63,19,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.4.b,Physics,LV,1.35,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.4.c,Chemistry,IM,1.45,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.4.c,Chemistry,LV,1.30,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.4.d,Biology,IM,1.15,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.4.d,Biology,LV,0.45,20,n/a,n/a,n/a,n/a,Y,08/2024,Occupational Expert
+15-1241.00,2.C.4.e,Psychology,IM,1.60,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.4.e,Psychology,LV,1.35,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.4.f,Sociology and Anthropology,IM,1.70,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.4.f,Sociology and Anthropology,LV,1.50,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.4.g,Geography,IM,1.95,19,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.4.g,Geography,LV,2.25,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.5.a,Medicine and Dentistry,IM,1.10,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.5.a,Medicine and Dentistry,LV,0.20,20,n/a,n/a,n/a,n/a,Y,08/2024,Occupational Expert
+15-1241.00,2.C.5.b,Therapy and Counseling,IM,1.21,19,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.5.b,Therapy and Counseling,LV,0.37,19,n/a,n/a,n/a,n/a,Y,08/2024,Occupational Expert
+15-1241.00,2.C.6,Education and Training,IM,3.30,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.6,Education and Training,LV,4.30,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.7.a,English Language,IM,3.80,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.7.a,English Language,LV,4.05,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.7.b,Foreign Language,IM,1.37,19,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.7.b,Foreign Language,LV,0.80,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.7.c,Fine Arts,IM,1.05,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.7.c,Fine Arts,LV,0.10,20,n/a,n/a,n/a,n/a,Y,08/2024,Occupational Expert
+15-1241.00,2.C.7.d,History and Archeology,IM,1.35,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.7.d,History and Archeology,LV,0.55,20,n/a,n/a,n/a,n/a,Y,08/2024,Occupational Expert
+15-1241.00,2.C.7.e,Philosophy and Theology,IM,1.30,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.7.e,Philosophy and Theology,LV,0.65,20,n/a,n/a,n/a,n/a,Y,08/2024,Occupational Expert
+15-1241.00,2.C.8.a,Public Safety and Security,IM,2.95,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.8.a,Public Safety and Security,LV,3.25,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.8.b,Law and Government,IM,2.70,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.8.b,Law and Government,LV,2.74,19,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.9.a,Telecommunications,IM,4.25,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.9.a,Telecommunications,LV,5.00,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.9.b,Communications and Media,IM,2.55,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.9.b,Communications and Media,LV,2.85,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1241.00,2.C.10,Transportation,IM,1.70,20,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1241.00,2.C.10,Transportation,LV,1.10,20,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1242.00,2.C.1.a,Administration and Management,IM,3.10,26,0.1723,2.7464,3.4563,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.1.a,Administration and Management,LV,3.99,26,0.3130,3.3504,4.6395,N,N,08/2023,Incumbent
+15-1242.00,2.C.1.b,Administrative,IM,2.34,26,0.1847,1.9555,2.7162,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.1.b,Administrative,LV,3.53,26,0.5689,2.3565,4.6998,N,N,08/2023,Incumbent
+15-1242.00,2.C.1.c,Economics and Accounting,IM,2.70,26,0.6224,1.4133,3.9771,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.1.c,Economics and Accounting,LV,2.53,26,0.7899,0.8985,4.1523,N,N,08/2023,Incumbent
+15-1242.00,2.C.1.d,Sales and Marketing,IM,1.71,26,0.2783,1.1361,2.2826,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.1.d,Sales and Marketing,LV,1.77,26,0.6824,0.3694,3.1805,N,N,08/2023,Incumbent
+15-1242.00,2.C.1.e,Customer and Personal Service,IM,3.93,26,0.0846,3.7536,4.1019,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.1.e,Customer and Personal Service,LV,4.75,25,0.2786,4.1732,5.3233,N,N,08/2023,Incumbent
+15-1242.00,2.C.1.f,Personnel and Human Resources,IM,2.50,26,0.2345,2.0133,2.9791,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.1.f,Personnel and Human Resources,LV,3.17,26,0.3247,2.5000,3.8376,N,N,08/2023,Incumbent
+15-1242.00,2.C.2.a,Production and Processing,IM,2.12,26,0.1352,1.8370,2.3939,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.2.a,Production and Processing,LV,2.45,26,0.2847,1.8667,3.0394,N,N,08/2023,Incumbent
+15-1242.00,2.C.2.b,Food Production,IM,1.03,26,0.0172,1.0000,1.0639,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.2.b,Food Production,LV,0.06,26,0.0344,0.0000,0.1278,Y,Y,08/2023,Incumbent
+15-1242.00,2.C.3.a,Computers and Electronics,IM,4.79,25,0.1054,4.5747,5.0000,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.3.a,Computers and Electronics,LV,6.11,26,0.4024,5.2813,6.9388,N,N,08/2023,Incumbent
+15-1242.00,2.C.3.b,Engineering and Technology,IM,3.51,26,0.3032,2.8887,4.1377,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.3.b,Engineering and Technology,LV,4.31,26,0.3693,3.5506,5.0717,N,N,08/2023,Incumbent
+15-1242.00,2.C.3.c,Design,IM,2.80,26,0.4275,1.9174,3.6783,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.3.c,Design,LV,3.51,26,0.4946,2.4895,4.5267,N,N,08/2023,Incumbent
+15-1242.00,2.C.3.d,Building and Construction,IM,1.30,26,0.2161,1.0000,1.7402,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.3.d,Building and Construction,LV,0.37,26,0.2208,0.0000,0.8217,Y,N,08/2023,Incumbent
+15-1242.00,2.C.3.e,Mechanical,IM,1.67,26,0.4264,1.0000,2.5471,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.3.e,Mechanical,LV,1.32,26,0.8531,0.0000,3.0795,Y,N,08/2023,Incumbent
+15-1242.00,2.C.4.a,Mathematics,IM,3.55,26,0.2879,2.9582,4.1443,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.4.a,Mathematics,LV,4.63,26,0.4605,3.6804,5.5771,N,N,08/2023,Incumbent
+15-1242.00,2.C.4.b,Physics,IM,1.58,26,0.2687,1.0286,2.1355,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.4.b,Physics,LV,1.06,26,0.4705,0.0959,2.0338,N,N,08/2023,Incumbent
+15-1242.00,2.C.4.c,Chemistry,IM,1.27,26,0.2167,1.0000,1.7139,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.4.c,Chemistry,LV,0.78,26,0.6505,0.0000,2.1193,Y,N,08/2023,Incumbent
+15-1242.00,2.C.4.d,Biology,IM,1.15,26,0.0944,1.0000,1.3404,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.4.d,Biology,LV,0.25,26,0.1552,0.0000,0.5727,Y,Y,08/2023,Incumbent
+15-1242.00,2.C.4.e,Psychology,IM,1.86,26,0.1570,1.5406,2.1872,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.4.e,Psychology,LV,1.66,26,0.4932,0.6396,2.6713,N,N,08/2023,Incumbent
+15-1242.00,2.C.4.f,Sociology and Anthropology,IM,1.21,26,0.0914,1.0256,1.4022,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.4.f,Sociology and Anthropology,LV,0.41,26,0.1760,0.0454,0.7703,N,Y,08/2023,Incumbent
+15-1242.00,2.C.4.g,Geography,IM,1.50,26,0.2130,1.0613,1.9386,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.4.g,Geography,LV,1.56,26,0.8138,0.0000,3.2352,Y,N,08/2023,Incumbent
+15-1242.00,2.C.5.a,Medicine and Dentistry,IM,1.66,26,0.4344,1.0000,2.5575,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.5.a,Medicine and Dentistry,LV,1.01,26,0.6459,0.0000,2.3373,Y,N,08/2023,Incumbent
+15-1242.00,2.C.5.b,Therapy and Counseling,IM,1.06,26,0.0349,1.0000,1.1272,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.5.b,Therapy and Counseling,LV,0.10,26,0.0602,0.0000,0.2281,Y,Y,08/2023,Incumbent
+15-1242.00,2.C.6,Education and Training,IM,3.09,26,0.3018,2.4675,3.7105,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.6,Education and Training,LV,4.09,26,0.3331,3.4045,4.7768,N,N,08/2023,Incumbent
+15-1242.00,2.C.7.a,English Language,IM,3.96,26,0.2766,3.3897,4.5291,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.7.a,English Language,LV,4.15,26,0.2573,3.6172,4.6771,N,N,08/2023,Incumbent
+15-1242.00,2.C.7.b,Foreign Language,IM,1.35,26,0.2169,1.0000,1.7964,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.7.b,Foreign Language,LV,0.39,26,0.2188,0.0000,0.8376,Y,N,08/2023,Incumbent
+15-1242.00,2.C.7.c,Fine Arts,IM,1.03,25,0.0167,1.0000,1.0600,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.7.c,Fine Arts,LV,0.05,25,0.0334,0.0000,0.1200,Y,Y,08/2023,Incumbent
+15-1242.00,2.C.7.d,History and Archeology,IM,1.27,26,0.2167,1.0000,1.7153,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.7.d,History and Archeology,LV,0.55,26,0.4331,0.0000,1.4419,Y,N,08/2023,Incumbent
+15-1242.00,2.C.7.e,Philosophy and Theology,IM,1.10,26,0.0497,1.0000,1.2026,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.7.e,Philosophy and Theology,LV,0.24,26,0.1414,0.0000,0.5335,Y,Y,08/2023,Incumbent
+15-1242.00,2.C.8.a,Public Safety and Security,IM,2.55,26,0.4998,1.5216,3.5804,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.8.a,Public Safety and Security,LV,2.38,25,0.7837,0.7633,3.9982,N,N,08/2023,Incumbent
+15-1242.00,2.C.8.b,Law and Government,IM,2.44,26,0.4850,1.4425,3.4401,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.8.b,Law and Government,LV,2.21,26,0.7591,0.6420,3.7690,N,N,08/2023,Incumbent
+15-1242.00,2.C.9.a,Telecommunications,IM,3.54,26,0.4222,2.6669,4.4062,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.9.a,Telecommunications,LV,3.33,26,0.8369,1.6041,5.0515,N,N,08/2023,Incumbent
+15-1242.00,2.C.9.b,Communications and Media,IM,2.57,25,0.2253,2.1099,3.0397,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.9.b,Communications and Media,LV,2.73,25,0.3117,2.0882,3.3748,N,N,08/2023,Incumbent
+15-1242.00,2.C.10,Transportation,IM,2.01,26,0.8681,1.0000,3.7938,N,n/a,08/2023,Incumbent
+15-1242.00,2.C.10,Transportation,LV,0.84,26,0.6483,0.0000,2.1705,Y,N,08/2023,Incumbent
+15-1243.00,2.C.1.a,Administration and Management,IM,2.86,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.1.a,Administration and Management,LV,4.10,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.1.b,Administrative,IM,1.81,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.1.b,Administrative,LV,2.29,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.1.c,Economics and Accounting,IM,1.86,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.1.c,Economics and Accounting,LV,1.81,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.1.d,Sales and Marketing,IM,1.62,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.1.d,Sales and Marketing,LV,1.67,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.1.e,Customer and Personal Service,IM,2.33,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.1.e,Customer and Personal Service,LV,3.10,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.1.f,Personnel and Human Resources,IM,1.76,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.1.f,Personnel and Human Resources,LV,2.29,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.2.a,Production and Processing,IM,2.00,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.2.a,Production and Processing,LV,2.05,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.2.b,Food Production,IM,1.05,20,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.2.b,Food Production,LV,0.20,20,n/a,n/a,n/a,n/a,Y,08/2023,Occupational Expert
+15-1243.00,2.C.3.a,Computers and Electronics,IM,4.30,20,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.3.a,Computers and Electronics,LV,6.00,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.3.b,Engineering and Technology,IM,3.95,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.3.b,Engineering and Technology,LV,5.19,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.3.c,Design,IM,3.71,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.3.c,Design,LV,4.67,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.3.d,Building and Construction,IM,1.10,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.3.d,Building and Construction,LV,0.19,21,n/a,n/a,n/a,n/a,Y,08/2023,Occupational Expert
+15-1243.00,2.C.3.e,Mechanical,IM,1.19,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.3.e,Mechanical,LV,0.52,21,n/a,n/a,n/a,n/a,Y,08/2023,Occupational Expert
+15-1243.00,2.C.4.a,Mathematics,IM,3.67,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.4.a,Mathematics,LV,4.81,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.4.b,Physics,IM,1.25,20,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.4.b,Physics,LV,0.90,21,n/a,n/a,n/a,n/a,Y,08/2023,Occupational Expert
+15-1243.00,2.C.4.c,Chemistry,IM,1.19,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.4.c,Chemistry,LV,0.57,21,n/a,n/a,n/a,n/a,Y,08/2023,Occupational Expert
+15-1243.00,2.C.4.d,Biology,IM,1.10,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.4.d,Biology,LV,0.33,21,n/a,n/a,n/a,n/a,Y,08/2023,Occupational Expert
+15-1243.00,2.C.4.e,Psychology,IM,1.67,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.4.e,Psychology,LV,1.57,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.4.f,Sociology and Anthropology,IM,1.33,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.4.f,Sociology and Anthropology,LV,0.95,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.4.g,Geography,IM,1.65,20,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.4.g,Geography,LV,1.80,20,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.5.a,Medicine and Dentistry,IM,1.14,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.5.a,Medicine and Dentistry,LV,0.43,21,n/a,n/a,n/a,n/a,Y,08/2023,Occupational Expert
+15-1243.00,2.C.5.b,Therapy and Counseling,IM,1.15,20,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.5.b,Therapy and Counseling,LV,0.40,20,n/a,n/a,n/a,n/a,Y,08/2023,Occupational Expert
+15-1243.00,2.C.6,Education and Training,IM,2.62,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.6,Education and Training,LV,4.19,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.7.a,English Language,IM,3.14,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.7.a,English Language,LV,4.00,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.7.b,Foreign Language,IM,1.38,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.7.b,Foreign Language,LV,0.75,20,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.7.c,Fine Arts,IM,1.14,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.7.c,Fine Arts,LV,0.29,21,n/a,n/a,n/a,n/a,Y,08/2023,Occupational Expert
+15-1243.00,2.C.7.d,History and Archeology,IM,1.14,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.7.d,History and Archeology,LV,0.38,21,n/a,n/a,n/a,n/a,Y,08/2023,Occupational Expert
+15-1243.00,2.C.7.e,Philosophy and Theology,IM,1.10,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.7.e,Philosophy and Theology,LV,0.33,21,n/a,n/a,n/a,n/a,Y,08/2023,Occupational Expert
+15-1243.00,2.C.8.a,Public Safety and Security,IM,1.95,20,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.8.a,Public Safety and Security,LV,2.24,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.8.b,Law and Government,IM,2.24,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.8.b,Law and Government,LV,2.67,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.9.a,Telecommunications,IM,2.05,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.9.a,Telecommunications,LV,2.24,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.9.b,Communications and Media,IM,2.00,20,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.9.b,Communications and Media,LV,2.14,21,n/a,n/a,n/a,n/a,N,08/2023,Occupational Expert
+15-1243.00,2.C.10,Transportation,IM,1.24,21,n/a,n/a,n/a,n/a,n/a,08/2023,Occupational Expert
+15-1243.00,2.C.10,Transportation,LV,0.48,21,n/a,n/a,n/a,n/a,Y,08/2023,Occupational Expert
+15-1243.01,2.C.1.a,Administration and Management,IM,2.61,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.1.a,Administration and Management,LV,3.48,23,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1243.01,2.C.1.b,Administrative,IM,1.91,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.1.b,Administrative,LV,2.26,23,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1243.01,2.C.1.c,Economics and Accounting,IM,2.22,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.1.c,Economics and Accounting,LV,2.43,23,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1243.01,2.C.1.d,Sales and Marketing,IM,1.74,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.1.d,Sales and Marketing,LV,1.91,23,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1243.01,2.C.1.e,Customer and Personal Service,IM,2.43,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.1.e,Customer and Personal Service,LV,2.61,23,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1243.01,2.C.1.f,Personnel and Human Resources,IM,2.00,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.1.f,Personnel and Human Resources,LV,2.61,23,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1243.01,2.C.2.a,Production and Processing,IM,2.13,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.2.a,Production and Processing,LV,2.17,23,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1243.01,2.C.2.b,Food Production,IM,1.00,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.2.b,Food Production,LV,0.00,23,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1243.01,2.C.3.a,Computers and Electronics,IM,4.26,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.3.a,Computers and Electronics,LV,5.61,23,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1243.01,2.C.3.b,Engineering and Technology,IM,2.87,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.3.b,Engineering and Technology,LV,3.00,23,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1243.01,2.C.3.c,Design,IM,3.04,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.3.c,Design,LV,3.35,23,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1243.01,2.C.3.d,Building and Construction,IM,1.09,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.3.d,Building and Construction,LV,0.22,23,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1243.01,2.C.3.e,Mechanical,IM,1.05,22,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.3.e,Mechanical,LV,0.09,22,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1243.01,2.C.4.a,Mathematics,IM,3.23,22,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.4.a,Mathematics,LV,4.55,22,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1243.01,2.C.4.b,Physics,IM,1.18,22,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.4.b,Physics,LV,0.45,22,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1243.01,2.C.4.c,Chemistry,IM,1.00,22,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.4.c,Chemistry,LV,0.00,22,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1243.01,2.C.4.d,Biology,IM,1.00,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.4.d,Biology,LV,0.00,23,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1243.01,2.C.4.e,Psychology,IM,1.52,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.4.e,Psychology,LV,1.26,23,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1243.01,2.C.4.f,Sociology and Anthropology,IM,1.26,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.4.f,Sociology and Anthropology,LV,0.70,23,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1243.01,2.C.4.g,Geography,IM,1.35,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.4.g,Geography,LV,0.91,23,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1243.01,2.C.5.a,Medicine and Dentistry,IM,1.13,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.5.a,Medicine and Dentistry,LV,0.22,23,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1243.01,2.C.5.b,Therapy and Counseling,IM,1.00,22,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.5.b,Therapy and Counseling,LV,0.00,22,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1243.01,2.C.6,Education and Training,IM,2.22,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.6,Education and Training,LV,3.00,23,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1243.01,2.C.7.a,English Language,IM,3.18,22,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.7.a,English Language,LV,3.36,22,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1243.01,2.C.7.b,Foreign Language,IM,1.13,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.7.b,Foreign Language,LV,0.26,23,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1243.01,2.C.7.c,Fine Arts,IM,1.09,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.7.c,Fine Arts,LV,0.26,23,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1243.01,2.C.7.d,History and Archeology,IM,1.05,22,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.7.d,History and Archeology,LV,0.14,22,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1243.01,2.C.7.e,Philosophy and Theology,IM,1.09,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.7.e,Philosophy and Theology,LV,0.26,23,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1243.01,2.C.8.a,Public Safety and Security,IM,1.17,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.8.a,Public Safety and Security,LV,0.35,23,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1243.01,2.C.8.b,Law and Government,IM,1.61,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.8.b,Law and Government,LV,1.43,23,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1243.01,2.C.9.a,Telecommunications,IM,2.04,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.9.a,Telecommunications,LV,2.04,23,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1243.01,2.C.9.b,Communications and Media,IM,1.61,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.9.b,Communications and Media,LV,1.39,23,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1243.01,2.C.10,Transportation,IM,1.17,23,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1243.01,2.C.10,Transportation,LV,0.30,23,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1244.00,2.C.1.a,Administration and Management,IM,2.97,40,0.1928,2.5844,3.3642,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.1.a,Administration and Management,LV,3.64,40,0.2869,3.0553,4.2159,N,N,07/2017,Incumbent
+15-1244.00,2.C.1.b,Administrative,IM,3.13,39,0.2899,2.5408,3.7146,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.1.b,Administrative,LV,3.55,40,0.5294,2.4779,4.6197,N,N,07/2017,Incumbent
+15-1244.00,2.C.1.c,Economics and Accounting,IM,2.07,40,0.2138,1.6333,2.4982,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.1.c,Economics and Accounting,LV,1.69,40,0.3463,0.9913,2.3921,N,N,07/2017,Incumbent
+15-1244.00,2.C.1.d,Sales and Marketing,IM,1.69,40,0.2241,1.2407,2.1473,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.1.d,Sales and Marketing,LV,1.47,40,0.5108,0.4397,2.5063,N,N,07/2017,Incumbent
+15-1244.00,2.C.1.e,Customer and Personal Service,IM,3.63,40,0.1909,3.2467,4.0188,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.1.e,Customer and Personal Service,LV,4.69,40,0.3666,3.9516,5.4347,N,N,07/2017,Incumbent
+15-1244.00,2.C.1.f,Personnel and Human Resources,IM,2.19,40,0.2990,1.5814,2.7908,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.1.f,Personnel and Human Resources,LV,2.15,40,0.5853,0.9663,3.3343,N,N,07/2017,Incumbent
+15-1244.00,2.C.2.a,Production and Processing,IM,2.26,37,0.3213,1.6102,2.9133,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.2.a,Production and Processing,LV,2.25,38,0.4828,1.2763,3.2327,N,N,07/2017,Incumbent
+15-1244.00,2.C.2.b,Food Production,IM,1.21,40,0.1791,1.0000,1.5687,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.2.b,Food Production,LV,0.35,40,0.2983,0.0000,0.9541,Y,Y,07/2017,Incumbent
+15-1244.00,2.C.3.a,Computers and Electronics,IM,4.92,40,0.0460,4.8278,5.0000,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.3.a,Computers and Electronics,LV,6.74,40,0.1048,6.5319,6.9560,N,N,07/2017,Incumbent
+15-1244.00,2.C.3.b,Engineering and Technology,IM,3.60,40,0.2611,3.0705,4.1268,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.3.b,Engineering and Technology,LV,4.53,39,0.3623,3.8005,5.2674,N,N,07/2017,Incumbent
+15-1244.00,2.C.3.c,Design,IM,2.79,40,0.3246,2.1378,3.4509,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.3.c,Design,LV,3.46,39,0.4292,2.5892,4.3268,N,N,07/2017,Incumbent
+15-1244.00,2.C.3.d,Building and Construction,IM,1.65,40,0.2356,1.1733,2.1263,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.3.d,Building and Construction,LV,1.38,40,0.4386,0.4928,2.2670,N,N,07/2017,Incumbent
+15-1244.00,2.C.3.e,Mechanical,IM,2.34,40,0.3386,1.6564,3.0262,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.3.e,Mechanical,LV,2.54,40,0.3939,1.7418,3.3351,N,N,07/2017,Incumbent
+15-1244.00,2.C.4.a,Mathematics,IM,3.19,39,0.3484,2.4812,3.8916,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.4.a,Mathematics,LV,3.77,40,0.5532,2.6488,4.8867,N,N,07/2017,Incumbent
+15-1244.00,2.C.4.b,Physics,IM,1.61,40,0.1175,1.3711,1.8464,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.4.b,Physics,LV,1.30,40,0.2620,0.7740,1.8340,N,N,07/2017,Incumbent
+15-1244.00,2.C.4.c,Chemistry,IM,1.35,40,0.1760,1.0000,1.7067,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.4.c,Chemistry,LV,0.70,40,0.3520,0.0000,1.4138,Y,N,07/2017,Incumbent
+15-1244.00,2.C.4.d,Biology,IM,1.13,40,0.0686,1.0000,1.2670,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.4.d,Biology,LV,0.32,40,0.1874,0.0000,0.7027,Y,Y,07/2017,Incumbent
+15-1244.00,2.C.4.e,Psychology,IM,1.68,39,0.2021,1.2746,2.0927,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.4.e,Psychology,LV,1.18,40,0.3249,0.5231,1.8374,N,N,07/2017,Incumbent
+15-1244.00,2.C.4.f,Sociology and Anthropology,IM,1.43,40,0.1319,1.1650,1.6985,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.4.f,Sociology and Anthropology,LV,0.83,40,0.2442,0.3365,1.3244,N,N,07/2017,Incumbent
+15-1244.00,2.C.4.g,Geography,IM,1.63,39,0.1403,1.3421,1.9099,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.4.g,Geography,LV,1.42,39,0.3662,0.6773,2.1601,N,N,07/2017,Incumbent
+15-1244.00,2.C.5.a,Medicine and Dentistry,IM,1.33,40,0.1824,1.0000,1.6970,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.5.a,Medicine and Dentistry,LV,0.65,40,0.3648,0.0000,1.3877,Y,Y,07/2017,Incumbent
+15-1244.00,2.C.5.b,Therapy and Counseling,IM,1.22,40,0.1021,1.0145,1.4275,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.5.b,Therapy and Counseling,LV,0.50,40,0.2171,0.0602,0.9383,N,Y,07/2017,Incumbent
+15-1244.00,2.C.6,Education and Training,IM,2.82,40,0.1886,2.4357,3.1987,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.6,Education and Training,LV,3.76,39,0.2798,3.1982,4.3311,N,N,07/2017,Incumbent
+15-1244.00,2.C.7.a,English Language,IM,3.83,40,0.2302,3.3686,4.2999,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.7.a,English Language,LV,3.90,40,0.2065,3.4799,4.3154,N,N,07/2017,Incumbent
+15-1244.00,2.C.7.b,Foreign Language,IM,1.53,40,0.1339,1.2546,1.7965,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.7.b,Foreign Language,LV,0.78,39,0.2713,0.2312,1.3298,N,N,07/2017,Incumbent
+15-1244.00,2.C.7.c,Fine Arts,IM,1.08,40,0.0605,1.0000,1.2046,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.7.c,Fine Arts,LV,0.16,40,0.1209,0.0000,0.4093,Y,Y,07/2017,Incumbent
+15-1244.00,2.C.7.d,History and Archeology,IM,1.20,39,0.0895,1.0167,1.3792,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.7.d,History and Archeology,LV,0.30,39,0.1326,0.0288,0.5658,N,Y,07/2017,Incumbent
+15-1244.00,2.C.7.e,Philosophy and Theology,IM,1.28,40,0.0911,1.0926,1.4614,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.7.e,Philosophy and Theology,LV,0.77,40,0.2903,0.1866,1.3611,N,N,07/2017,Incumbent
+15-1244.00,2.C.8.a,Public Safety and Security,IM,2.48,40,0.2579,1.9590,3.0023,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.8.a,Public Safety and Security,LV,2.21,40,0.4341,1.3324,3.0885,N,N,07/2017,Incumbent
+15-1244.00,2.C.8.b,Law and Government,IM,2.13,40,0.1473,1.8285,2.4244,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.8.b,Law and Government,LV,2.02,40,0.2354,1.5434,2.4957,N,N,07/2017,Incumbent
+15-1244.00,2.C.9.a,Telecommunications,IM,3.21,40,0.3234,2.5579,3.8663,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.9.a,Telecommunications,LV,3.88,40,0.5485,2.7712,4.9899,N,N,07/2017,Incumbent
+15-1244.00,2.C.9.b,Communications and Media,IM,2.78,40,0.2307,2.3173,3.2505,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.9.b,Communications and Media,LV,2.63,40,0.3525,1.9155,3.3414,N,N,07/2017,Incumbent
+15-1244.00,2.C.10,Transportation,IM,1.49,40,0.1527,1.1796,1.7973,N,n/a,07/2017,Incumbent
+15-1244.00,2.C.10,Transportation,LV,0.85,40,0.2713,0.3048,1.4024,N,N,07/2017,Incumbent
+15-1251.00,2.C.1.a,Administration and Management,IM,3.26,21,0.6200,1.9621,4.5487,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.1.a,Administration and Management,LV,2.63,22,0.6320,1.3191,3.9478,N,N,08/2018,Incumbent
+15-1251.00,2.C.1.b,Administrative,IM,2.74,22,0.3205,2.0691,3.4019,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.1.b,Administrative,LV,3.22,22,0.7613,1.6417,4.8081,N,N,08/2018,Incumbent
+15-1251.00,2.C.1.c,Economics and Accounting,IM,2.47,22,0.6084,1.2025,3.7328,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.1.c,Economics and Accounting,LV,2.13,22,0.8171,0.4298,3.8284,N,N,08/2018,Incumbent
+15-1251.00,2.C.1.d,Sales and Marketing,IM,2.07,22,0.6158,1.0000,3.3473,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.1.d,Sales and Marketing,LV,2.25,22,1.2250,0.0000,4.7955,Y,N,08/2018,Incumbent
+15-1251.00,2.C.1.e,Customer and Personal Service,IM,3.30,22,0.6327,1.9793,4.6109,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.1.e,Customer and Personal Service,LV,3.08,22,0.8455,1.3206,4.8371,N,N,08/2018,Incumbent
+15-1251.00,2.C.1.f,Personnel and Human Resources,IM,2.00,22,0.4080,1.1478,2.8450,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.1.f,Personnel and Human Resources,LV,2.12,22,0.8214,0.4152,3.8316,N,N,08/2018,Incumbent
+15-1251.00,2.C.2.a,Production and Processing,IM,2.55,22,0.6055,1.2862,3.8045,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.2.a,Production and Processing,LV,2.56,22,1.0069,0.4642,4.6521,N,N,08/2018,Incumbent
+15-1251.00,2.C.2.b,Food Production,IM,1.00,22,0.0048,1.0000,1.0145,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.2.b,Food Production,LV,0.01,22,0.0145,0.0000,0.0436,Y,Y,08/2018,Incumbent
+15-1251.00,2.C.3.a,Computers and Electronics,IM,4.87,22,0.0907,4.6840,5.0000,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.3.a,Computers and Electronics,LV,6.16,22,0.4037,5.3207,6.9996,N,N,08/2018,Incumbent
+15-1251.00,2.C.3.b,Engineering and Technology,IM,3.47,22,0.4753,2.4826,4.4594,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.3.b,Engineering and Technology,LV,4.15,21,1.0429,1.9723,6.3234,N,N,08/2018,Incumbent
+15-1251.00,2.C.3.c,Design,IM,2.88,22,0.6544,1.5174,4.2392,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.3.c,Design,LV,3.29,21,1.2086,0.7705,5.8127,N,N,08/2018,Incumbent
+15-1251.00,2.C.3.d,Building and Construction,IM,1.00,22,0.0048,1.0000,1.0145,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.3.d,Building and Construction,LV,0.01,22,0.0145,0.0000,0.0436,Y,Y,08/2018,Incumbent
+15-1251.00,2.C.3.e,Mechanical,IM,1.53,22,0.2133,1.0829,1.9699,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.3.e,Mechanical,LV,0.93,22,0.3737,0.1542,1.7084,N,N,08/2018,Incumbent
+15-1251.00,2.C.4.a,Mathematics,IM,3.53,22,0.2402,3.0321,4.0310,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.4.a,Mathematics,LV,4.54,22,0.2885,3.9438,5.1436,N,N,08/2018,Incumbent
+15-1251.00,2.C.4.b,Physics,IM,2.11,22,0.6105,1.0000,3.3834,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.4.b,Physics,LV,2.07,22,1.0112,0.0000,4.1704,N,N,08/2018,Incumbent
+15-1251.00,2.C.4.c,Chemistry,IM,1.15,22,0.1066,1.0000,1.3684,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.4.c,Chemistry,LV,0.29,22,0.2131,0.0000,0.7369,Y,Y,08/2018,Incumbent
+15-1251.00,2.C.4.d,Biology,IM,1.00,22,0.0050,1.0000,1.0151,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.4.d,Biology,LV,0.01,22,0.0150,0.0000,0.0452,Y,Y,08/2018,Incumbent
+15-1251.00,2.C.4.e,Psychology,IM,2.04,22,0.4446,1.1197,2.9687,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.4.e,Psychology,LV,1.76,22,0.7008,0.3076,3.2222,N,N,08/2018,Incumbent
+15-1251.00,2.C.4.f,Sociology and Anthropology,IM,2.00,21,0.4465,1.0642,2.9269,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.4.f,Sociology and Anthropology,LV,1.84,22,0.8291,0.1182,3.5668,N,N,08/2018,Incumbent
+15-1251.00,2.C.4.g,Geography,IM,2.75,21,0.4036,1.9102,3.5941,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.4.g,Geography,LV,3.74,21,0.8303,2.0112,5.4750,N,N,08/2018,Incumbent
+15-1251.00,2.C.5.a,Medicine and Dentistry,IM,1.46,22,0.3237,1.0000,2.1346,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.5.a,Medicine and Dentistry,LV,0.65,22,0.4325,0.0000,1.5542,Y,Y,08/2018,Incumbent
+15-1251.00,2.C.5.b,Therapy and Counseling,IM,1.09,22,0.0654,1.0000,1.2284,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.5.b,Therapy and Counseling,LV,0.16,22,0.1171,0.0000,0.4040,Y,Y,08/2018,Incumbent
+15-1251.00,2.C.6,Education and Training,IM,2.79,21,0.8240,1.0746,4.5120,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.6,Education and Training,LV,2.93,22,1.2124,0.4094,5.4519,N,N,08/2018,Incumbent
+15-1251.00,2.C.7.a,English Language,IM,3.41,22,0.2736,2.8370,3.9750,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.7.a,English Language,LV,3.78,22,0.4504,2.8422,4.7155,N,N,08/2018,Incumbent
+15-1251.00,2.C.7.b,Foreign Language,IM,1.64,22,0.1615,1.3074,1.9792,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.7.b,Foreign Language,LV,1.20,22,0.5185,0.1178,2.2745,N,N,08/2018,Incumbent
+15-1251.00,2.C.7.c,Fine Arts,IM,1.55,22,0.4319,1.0000,2.4511,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.7.c,Fine Arts,LV,1.37,22,1.0808,0.0000,3.6209,Y,N,08/2018,Incumbent
+15-1251.00,2.C.7.d,History and Archeology,IM,1.06,22,0.0477,1.0000,1.1558,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.7.d,History and Archeology,LV,0.16,22,0.1394,0.0000,0.4458,Y,Y,08/2018,Incumbent
+15-1251.00,2.C.7.e,Philosophy and Theology,IM,1.05,22,0.0466,1.0000,1.1488,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.7.e,Philosophy and Theology,LV,0.16,22,0.1409,0.0000,0.4533,Y,Y,08/2018,Incumbent
+15-1251.00,2.C.8.a,Public Safety and Security,IM,1.45,22,0.2338,1.0000,1.9360,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.8.a,Public Safety and Security,LV,0.72,22,0.3763,0.0000,1.5006,Y,Y,08/2018,Incumbent
+15-1251.00,2.C.8.b,Law and Government,IM,1.39,22,0.1945,1.0000,1.7977,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.8.b,Law and Government,LV,0.80,22,0.4058,0.0000,1.6432,Y,Y,08/2018,Incumbent
+15-1251.00,2.C.9.a,Telecommunications,IM,2.40,22,0.2871,1.8016,2.9955,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.9.a,Telecommunications,LV,2.07,22,0.6461,0.7223,3.4097,N,N,08/2018,Incumbent
+15-1251.00,2.C.9.b,Communications and Media,IM,2.43,22,0.6185,1.1452,3.7175,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.9.b,Communications and Media,LV,2.57,21,1.2181,0.0302,5.1122,N,N,08/2018,Incumbent
+15-1251.00,2.C.10,Transportation,IM,1.69,22,0.4099,1.0000,2.5418,N,n/a,08/2018,Incumbent
+15-1251.00,2.C.10,Transportation,LV,0.82,22,0.4159,0.0000,1.6812,Y,N,08/2018,Incumbent
+15-1252.00,2.C.1.a,Administration and Management,IM,2.25,22,0.2992,1.6258,2.8703,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.1.a,Administration and Management,LV,2.68,22,0.6230,1.3796,3.9710,N,N,08/2025,Incumbent
+15-1252.00,2.C.1.b,Administrative,IM,2.12,22,0.2981,1.5051,2.7449,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.1.b,Administrative,LV,2.33,22,0.5444,1.1945,3.4587,N,N,08/2025,Incumbent
+15-1252.00,2.C.1.c,Economics and Accounting,IM,2.47,22,0.2757,1.9005,3.0472,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.1.c,Economics and Accounting,LV,2.65,22,0.4091,1.8041,3.5055,N,N,08/2025,Incumbent
+15-1252.00,2.C.1.d,Sales and Marketing,IM,2.19,22,0.4300,1.2930,3.0814,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.1.d,Sales and Marketing,LV,2.05,22,0.7163,0.5608,3.5401,N,N,08/2025,Incumbent
+15-1252.00,2.C.1.e,Customer and Personal Service,IM,3.56,22,0.2114,3.1155,3.9948,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.1.e,Customer and Personal Service,LV,4.12,22,0.3400,3.4176,4.8316,N,N,08/2025,Incumbent
+15-1252.00,2.C.1.f,Personnel and Human Resources,IM,2.36,22,0.3430,1.6438,3.0705,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.1.f,Personnel and Human Resources,LV,2.55,22,0.5993,1.3071,3.7998,N,N,08/2025,Incumbent
+15-1252.00,2.C.2.a,Production and Processing,IM,2.54,22,0.4313,1.6445,3.4385,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.2.a,Production and Processing,LV,2.10,22,0.6366,0.7743,3.4221,N,N,08/2025,Incumbent
+15-1252.00,2.C.2.b,Food Production,IM,1.12,22,0.1244,1.0000,1.3800,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.2.b,Food Production,LV,0.20,22,0.2073,0.0000,0.6334,Y,Y,08/2025,Incumbent
+15-1252.00,2.C.3.a,Computers and Electronics,IM,4.75,22,0.1045,4.5368,4.9715,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.3.a,Computers and Electronics,LV,6.23,22,0.2131,5.7858,6.6722,N,N,08/2025,Incumbent
+15-1252.00,2.C.3.b,Engineering and Technology,IM,2.80,21,0.4641,1.8367,3.7730,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.3.b,Engineering and Technology,LV,3.17,22,0.8153,1.4741,4.8653,N,N,08/2025,Incumbent
+15-1252.00,2.C.3.c,Design,IM,2.70,22,0.4402,1.7879,3.6188,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.3.c,Design,LV,3.07,22,0.8014,1.3988,4.7320,N,N,08/2025,Incumbent
+15-1252.00,2.C.3.d,Building and Construction,IM,1.11,22,0.0685,1.0000,1.2510,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.3.d,Building and Construction,LV,0.20,22,0.1296,0.0000,0.4668,Y,Y,08/2025,Incumbent
+15-1252.00,2.C.3.e,Mechanical,IM,1.41,22,0.3193,1.0000,2.0700,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.3.e,Mechanical,LV,0.68,22,0.5304,0.0000,1.7802,Y,Y,08/2025,Incumbent
+15-1252.00,2.C.4.a,Mathematics,IM,3.57,22,0.3834,2.7771,4.3716,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.4.a,Mathematics,LV,4.55,22,0.4723,3.5676,5.5321,N,N,08/2025,Incumbent
+15-1252.00,2.C.4.b,Physics,IM,1.28,22,0.2130,1.0000,1.7242,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.4.b,Physics,LV,0.44,22,0.3240,0.0000,1.1109,Y,Y,08/2025,Incumbent
+15-1252.00,2.C.4.c,Chemistry,IM,1.24,22,0.2067,1.0000,1.6718,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.4.c,Chemistry,LV,0.35,22,0.2478,0.0000,0.8659,Y,Y,08/2025,Incumbent
+15-1252.00,2.C.4.d,Biology,IM,1.14,22,0.1100,1.0000,1.3647,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.4.d,Biology,LV,0.18,22,0.1335,0.0000,0.4549,Y,Y,08/2025,Incumbent
+15-1252.00,2.C.4.e,Psychology,IM,1.60,21,0.3171,1.0000,2.2594,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.4.e,Psychology,LV,1.09,21,0.5865,0.0000,2.3093,Y,N,08/2025,Incumbent
+15-1252.00,2.C.4.f,Sociology and Anthropology,IM,1.33,22,0.2053,1.0000,1.7544,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.4.f,Sociology and Anthropology,LV,0.55,22,0.3574,0.0000,1.2980,Y,Y,08/2025,Incumbent
+15-1252.00,2.C.4.g,Geography,IM,1.27,22,0.1432,1.0000,1.5659,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.4.g,Geography,LV,0.48,22,0.2719,0.0000,1.0447,Y,Y,08/2025,Incumbent
+15-1252.00,2.C.5.a,Medicine and Dentistry,IM,1.00,22,0.0000,n/a,n/a,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.5.a,Medicine and Dentistry,LV,0.00,22,0.0000,n/a,n/a,N,Y,08/2025,Incumbent
+15-1252.00,2.C.5.b,Therapy and Counseling,IM,1.04,22,0.0415,1.0000,1.1267,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.5.b,Therapy and Counseling,LV,0.16,22,0.1659,0.0000,0.5067,Y,Y,08/2025,Incumbent
+15-1252.00,2.C.6,Education and Training,IM,2.84,22,0.2482,2.3265,3.3587,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.6,Education and Training,LV,3.74,22,0.4847,2.7340,4.7502,N,N,08/2025,Incumbent
+15-1252.00,2.C.7.a,English Language,IM,3.27,22,0.5377,2.1500,4.3865,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.7.a,English Language,LV,3.63,22,1.0107,1.5304,5.7341,N,N,08/2025,Incumbent
+15-1252.00,2.C.7.b,Foreign Language,IM,1.14,22,0.0956,1.0000,1.3403,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.7.b,Foreign Language,LV,0.29,22,0.2026,0.0000,0.7087,Y,Y,08/2025,Incumbent
+15-1252.00,2.C.7.c,Fine Arts,IM,1.00,22,0.0000,n/a,n/a,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.7.c,Fine Arts,LV,0.00,22,0.0000,n/a,n/a,N,Y,08/2025,Incumbent
+15-1252.00,2.C.7.d,History and Archeology,IM,1.05,22,0.0429,1.0000,1.1378,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.7.d,History and Archeology,LV,0.15,22,0.1313,0.0000,0.4266,Y,Y,08/2025,Incumbent
+15-1252.00,2.C.7.e,Philosophy and Theology,IM,1.16,22,0.1010,1.0000,1.3721,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.7.e,Philosophy and Theology,LV,0.41,22,0.2552,0.0000,0.9374,Y,Y,08/2025,Incumbent
+15-1252.00,2.C.8.a,Public Safety and Security,IM,2.57,22,0.3997,1.7374,3.3998,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.8.a,Public Safety and Security,LV,1.80,22,0.5903,0.5734,3.0285,N,N,08/2025,Incumbent
+15-1252.00,2.C.8.b,Law and Government,IM,1.74,22,0.3961,1.0000,2.5661,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.8.b,Law and Government,LV,1.14,22,0.5058,0.0909,2.1946,N,N,08/2025,Incumbent
+15-1252.00,2.C.9.a,Telecommunications,IM,2.62,22,0.4008,1.7891,3.4562,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.9.a,Telecommunications,LV,2.91,22,0.7031,1.4459,4.3704,N,N,08/2025,Incumbent
+15-1252.00,2.C.9.b,Communications and Media,IM,1.74,22,0.2361,1.2454,2.2273,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.9.b,Communications and Media,LV,1.11,22,0.3336,0.4143,1.8016,N,N,08/2025,Incumbent
+15-1252.00,2.C.10,Transportation,IM,1.72,22,0.2580,1.1877,2.2609,N,n/a,08/2025,Incumbent
+15-1252.00,2.C.10,Transportation,LV,1.11,22,0.4560,0.1609,2.0576,N,N,08/2025,Incumbent
+15-1253.00,2.C.1.a,Administration and Management,IM,2.45,33,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.1.a,Administration and Management,LV,3.09,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.1.b,Administrative,IM,2.41,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.1.b,Administrative,LV,3.00,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.1.c,Economics and Accounting,IM,1.65,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.1.c,Economics and Accounting,LV,1.09,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.1.d,Sales and Marketing,IM,1.41,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.1.d,Sales and Marketing,LV,0.97,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.1.e,Customer and Personal Service,IM,2.67,33,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.1.e,Customer and Personal Service,LV,2.85,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.1.f,Personnel and Human Resources,IM,1.91,33,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.1.f,Personnel and Human Resources,LV,2.18,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.2.a,Production and Processing,IM,2.00,33,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.2.a,Production and Processing,LV,1.71,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.2.b,Food Production,IM,1.03,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.2.b,Food Production,LV,0.09,34,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1253.00,2.C.3.a,Computers and Electronics,IM,4.41,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.3.a,Computers and Electronics,LV,5.47,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.3.b,Engineering and Technology,IM,3.27,33,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.3.b,Engineering and Technology,LV,3.94,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.3.c,Design,IM,3.00,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.3.c,Design,LV,3.68,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.3.d,Building and Construction,IM,1.18,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.3.d,Building and Construction,LV,0.35,34,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1253.00,2.C.3.e,Mechanical,IM,1.24,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.3.e,Mechanical,LV,0.53,34,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1253.00,2.C.4.a,Mathematics,IM,3.29,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.4.a,Mathematics,LV,4.24,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.4.b,Physics,IM,1.44,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.4.b,Physics,LV,0.85,34,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1253.00,2.C.4.c,Chemistry,IM,1.18,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.4.c,Chemistry,LV,0.44,34,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1253.00,2.C.4.d,Biology,IM,1.15,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.4.d,Biology,LV,0.35,34,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1253.00,2.C.4.e,Psychology,IM,1.94,33,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.4.e,Psychology,LV,1.91,33,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.4.f,Sociology and Anthropology,IM,1.65,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.4.f,Sociology and Anthropology,LV,1.56,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.4.g,Geography,IM,1.47,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.4.g,Geography,LV,1.00,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.5.a,Medicine and Dentistry,IM,1.09,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.5.a,Medicine and Dentistry,LV,0.24,34,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1253.00,2.C.5.b,Therapy and Counseling,IM,1.26,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.5.b,Therapy and Counseling,LV,0.68,34,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1253.00,2.C.6,Education and Training,IM,2.88,33,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.6,Education and Training,LV,3.74,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.7.a,English Language,IM,3.79,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.7.a,English Language,LV,4.09,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.7.b,Foreign Language,IM,1.29,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.7.b,Foreign Language,LV,0.56,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.7.c,Fine Arts,IM,1.15,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.7.c,Fine Arts,LV,0.35,34,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1253.00,2.C.7.d,History and Archeology,IM,1.09,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.7.d,History and Archeology,LV,0.18,34,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1253.00,2.C.7.e,Philosophy and Theology,IM,1.19,32,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.7.e,Philosophy and Theology,LV,0.58,33,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1253.00,2.C.8.a,Public Safety and Security,IM,1.76,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.8.a,Public Safety and Security,LV,1.47,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.8.b,Law and Government,IM,1.59,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.8.b,Law and Government,LV,1.29,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.9.a,Telecommunications,IM,2.21,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.9.a,Telecommunications,LV,1.88,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.9.b,Communications and Media,IM,1.97,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.9.b,Communications and Media,LV,1.74,34,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1253.00,2.C.10,Transportation,IM,1.26,34,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1253.00,2.C.10,Transportation,LV,0.50,34,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1254.00,2.C.1.a,Administration and Management,IM,2.38,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.1.a,Administration and Management,LV,2.92,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.1.b,Administrative,IM,2.38,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.1.b,Administrative,LV,3.25,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.1.c,Economics and Accounting,IM,1.75,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.1.c,Economics and Accounting,LV,1.75,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.1.d,Sales and Marketing,IM,2.25,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.1.d,Sales and Marketing,LV,2.33,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.1.e,Customer and Personal Service,IM,2.96,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.1.e,Customer and Personal Service,LV,3.25,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.1.f,Personnel and Human Resources,IM,1.54,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.1.f,Personnel and Human Resources,LV,1.33,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.2.a,Production and Processing,IM,1.75,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.2.a,Production and Processing,LV,1.33,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.2.b,Food Production,IM,1.04,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.2.b,Food Production,LV,0.12,24,n/a,n/a,n/a,n/a,Y,07/2017,Occupational Expert
+15-1254.00,2.C.3.a,Computers and Electronics,IM,4.38,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.3.a,Computers and Electronics,LV,5.75,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.3.b,Engineering and Technology,IM,2.58,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.3.b,Engineering and Technology,LV,2.91,23,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.3.c,Design,IM,2.96,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.3.c,Design,LV,3.22,23,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.3.d,Building and Construction,IM,1.00,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.3.d,Building and Construction,LV,0.00,24,n/a,n/a,n/a,n/a,Y,07/2017,Occupational Expert
+15-1254.00,2.C.3.e,Mechanical,IM,1.08,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.3.e,Mechanical,LV,0.21,24,n/a,n/a,n/a,n/a,Y,07/2017,Occupational Expert
+15-1254.00,2.C.4.a,Mathematics,IM,3.35,23,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.4.a,Mathematics,LV,3.91,23,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.4.b,Physics,IM,1.29,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.4.b,Physics,LV,0.62,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.4.c,Chemistry,IM,1.00,23,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.4.c,Chemistry,LV,0.00,23,n/a,n/a,n/a,n/a,Y,07/2017,Occupational Expert
+15-1254.00,2.C.4.d,Biology,IM,1.08,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.4.d,Biology,LV,0.21,24,n/a,n/a,n/a,n/a,Y,07/2017,Occupational Expert
+15-1254.00,2.C.4.e,Psychology,IM,1.92,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.4.e,Psychology,LV,1.62,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.4.f,Sociology and Anthropology,IM,1.75,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.4.f,Sociology and Anthropology,LV,1.58,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.4.g,Geography,IM,1.42,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.4.g,Geography,LV,1.12,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.5.a,Medicine and Dentistry,IM,1.04,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.5.a,Medicine and Dentistry,LV,0.08,24,n/a,n/a,n/a,n/a,Y,07/2017,Occupational Expert
+15-1254.00,2.C.5.b,Therapy and Counseling,IM,1.08,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.5.b,Therapy and Counseling,LV,0.25,24,n/a,n/a,n/a,n/a,Y,07/2017,Occupational Expert
+15-1254.00,2.C.6,Education and Training,IM,2.25,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.6,Education and Training,LV,2.83,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.7.a,English Language,IM,3.54,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.7.a,English Language,LV,4.00,23,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.7.b,Foreign Language,IM,1.33,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.7.b,Foreign Language,LV,0.58,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.7.c,Fine Arts,IM,2.04,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.7.c,Fine Arts,LV,1.83,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.7.d,History and Archeology,IM,1.17,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.7.d,History and Archeology,LV,0.46,24,n/a,n/a,n/a,n/a,Y,07/2017,Occupational Expert
+15-1254.00,2.C.7.e,Philosophy and Theology,IM,1.58,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.7.e,Philosophy and Theology,LV,1.21,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.8.a,Public Safety and Security,IM,1.96,23,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.8.a,Public Safety and Security,LV,1.17,23,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.8.b,Law and Government,IM,1.79,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.8.b,Law and Government,LV,1.46,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.9.a,Telecommunications,IM,2.46,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.9.a,Telecommunications,LV,2.12,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.9.b,Communications and Media,IM,3.21,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.9.b,Communications and Media,LV,3.12,24,n/a,n/a,n/a,n/a,N,07/2017,Occupational Expert
+15-1254.00,2.C.10,Transportation,IM,1.12,24,n/a,n/a,n/a,n/a,n/a,07/2017,Occupational Expert
+15-1254.00,2.C.10,Transportation,LV,0.25,24,n/a,n/a,n/a,n/a,Y,07/2017,Occupational Expert
+15-1255.01,2.C.1.a,Administration and Management,IM,2.55,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.1.a,Administration and Management,LV,3.25,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.1.b,Administrative,IM,2.35,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.1.b,Administrative,LV,3.00,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.1.c,Economics and Accounting,IM,1.90,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.1.c,Economics and Accounting,LV,1.45,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.1.d,Sales and Marketing,IM,2.05,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.1.d,Sales and Marketing,LV,2.10,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.1.e,Customer and Personal Service,IM,1.90,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.1.e,Customer and Personal Service,LV,1.65,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.1.f,Personnel and Human Resources,IM,1.75,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.1.f,Personnel and Human Resources,LV,1.40,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.2.a,Production and Processing,IM,1.65,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.2.a,Production and Processing,LV,1.35,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.2.b,Food Production,IM,1.00,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.2.b,Food Production,LV,0.00,20,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1255.01,2.C.3.a,Computers and Electronics,IM,4.15,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.3.a,Computers and Electronics,LV,5.15,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.3.b,Engineering and Technology,IM,2.80,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.3.b,Engineering and Technology,LV,2.95,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.3.c,Design,IM,4.26,19,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.3.c,Design,LV,5.25,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.3.d,Building and Construction,IM,1.20,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.3.d,Building and Construction,LV,0.35,20,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1255.01,2.C.3.e,Mechanical,IM,1.25,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.3.e,Mechanical,LV,0.50,20,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1255.01,2.C.4.a,Mathematics,IM,3.30,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.4.a,Mathematics,LV,4.80,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.4.b,Physics,IM,2.10,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.4.b,Physics,LV,2.25,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.4.c,Chemistry,IM,1.00,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.4.c,Chemistry,LV,0.00,20,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1255.01,2.C.4.d,Biology,IM,1.25,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.4.d,Biology,LV,0.50,20,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1255.01,2.C.4.e,Psychology,IM,3.30,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.4.e,Psychology,LV,3.85,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.4.f,Sociology and Anthropology,IM,2.79,19,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.4.f,Sociology and Anthropology,LV,3.80,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.4.g,Geography,IM,1.60,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.4.g,Geography,LV,1.65,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.5.a,Medicine and Dentistry,IM,1.05,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.5.a,Medicine and Dentistry,LV,0.10,20,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1255.01,2.C.5.b,Therapy and Counseling,IM,1.20,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.5.b,Therapy and Counseling,LV,0.25,20,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1255.01,2.C.6,Education and Training,IM,2.65,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.6,Education and Training,LV,3.05,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.7.a,English Language,IM,3.25,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.7.a,English Language,LV,3.95,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.7.b,Foreign Language,IM,1.40,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.7.b,Foreign Language,LV,0.65,20,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1255.01,2.C.7.c,Fine Arts,IM,2.65,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.7.c,Fine Arts,LV,3.05,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.7.d,History and Archeology,IM,2.00,19,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.7.d,History and Archeology,LV,1.90,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.7.e,Philosophy and Theology,IM,1.83,18,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.7.e,Philosophy and Theology,LV,2.00,19,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.8.a,Public Safety and Security,IM,1.30,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.8.a,Public Safety and Security,LV,0.45,20,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1255.01,2.C.8.b,Law and Government,IM,1.65,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.8.b,Law and Government,LV,1.25,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.9.a,Telecommunications,IM,2.05,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.9.a,Telecommunications,LV,1.65,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.9.b,Communications and Media,IM,3.47,19,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.9.b,Communications and Media,LV,4.35,20,n/a,n/a,n/a,n/a,N,08/2022,Occupational Expert
+15-1255.01,2.C.10,Transportation,IM,1.25,20,n/a,n/a,n/a,n/a,n/a,08/2022,Occupational Expert
+15-1255.01,2.C.10,Transportation,LV,0.35,20,n/a,n/a,n/a,n/a,Y,08/2022,Occupational Expert
+15-1299.01,2.C.1.a,Administration and Management,IM,3.20,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.1.a,Administration and Management,LV,4.05,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.1.b,Administrative,IM,2.68,19,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.1.b,Administrative,LV,3.75,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.1.c,Economics and Accounting,IM,1.90,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.1.c,Economics and Accounting,LV,1.60,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.1.d,Sales and Marketing,IM,3.00,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.1.d,Sales and Marketing,LV,4.20,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.1.e,Customer and Personal Service,IM,3.55,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.1.e,Customer and Personal Service,LV,4.40,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.1.f,Personnel and Human Resources,IM,2.26,19,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.1.f,Personnel and Human Resources,LV,2.40,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.2.a,Production and Processing,IM,2.25,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.2.a,Production and Processing,LV,1.90,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.2.b,Food Production,IM,1.15,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.2.b,Food Production,LV,0.30,20,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1299.01,2.C.3.a,Computers and Electronics,IM,4.15,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.3.a,Computers and Electronics,LV,5.35,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.3.b,Engineering and Technology,IM,3.20,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.3.b,Engineering and Technology,LV,3.55,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.3.c,Design,IM,3.15,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.3.c,Design,LV,3.80,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.3.d,Building and Construction,IM,1.25,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.3.d,Building and Construction,LV,0.40,20,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1299.01,2.C.3.e,Mechanical,IM,1.45,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.3.e,Mechanical,LV,0.85,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.4.a,Mathematics,IM,2.65,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.4.a,Mathematics,LV,3.65,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.4.b,Physics,IM,1.25,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.4.b,Physics,LV,0.75,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.4.c,Chemistry,IM,1.15,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.4.c,Chemistry,LV,0.45,20,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1299.01,2.C.4.d,Biology,IM,1.20,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.4.d,Biology,LV,0.35,20,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1299.01,2.C.4.e,Psychology,IM,1.95,19,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.4.e,Psychology,LV,1.90,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.4.f,Sociology and Anthropology,IM,1.85,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.4.f,Sociology and Anthropology,LV,1.75,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.4.g,Geography,IM,1.75,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.4.g,Geography,LV,1.60,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.5.a,Medicine and Dentistry,IM,1.15,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.5.a,Medicine and Dentistry,LV,0.25,20,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1299.01,2.C.5.b,Therapy and Counseling,IM,1.10,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.5.b,Therapy and Counseling,LV,0.25,20,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1299.01,2.C.6,Education and Training,IM,2.90,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.6,Education and Training,LV,3.95,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.7.a,English Language,IM,4.10,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.7.a,English Language,LV,4.60,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.7.b,Foreign Language,IM,1.35,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.7.b,Foreign Language,LV,0.60,20,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1299.01,2.C.7.c,Fine Arts,IM,1.60,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.7.c,Fine Arts,LV,1.50,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.7.d,History and Archeology,IM,1.50,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.7.d,History and Archeology,LV,1.00,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.7.e,Philosophy and Theology,IM,1.20,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.7.e,Philosophy and Theology,LV,0.50,20,n/a,n/a,n/a,n/a,Y,08/2018,Occupational Expert
+15-1299.01,2.C.8.a,Public Safety and Security,IM,2.30,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.8.a,Public Safety and Security,LV,2.15,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.8.b,Law and Government,IM,2.47,19,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.8.b,Law and Government,LV,2.50,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.9.a,Telecommunications,IM,2.70,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.9.a,Telecommunications,LV,2.80,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.9.b,Communications and Media,IM,4.10,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.9.b,Communications and Media,LV,4.20,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.01,2.C.10,Transportation,IM,1.40,20,n/a,n/a,n/a,n/a,n/a,08/2018,Occupational Expert
+15-1299.01,2.C.10,Transportation,LV,0.90,20,n/a,n/a,n/a,n/a,N,08/2018,Occupational Expert
+15-1299.05,2.C.1.a,Administration and Management,IM,2.78,18,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.1.a,Administration and Management,LV,3.68,19,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.1.b,Administrative,IM,2.37,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.1.b,Administrative,LV,3.42,19,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.1.c,Economics and Accounting,IM,1.79,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.1.c,Economics and Accounting,LV,1.53,19,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.1.d,Sales and Marketing,IM,1.26,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.1.d,Sales and Marketing,LV,0.68,19,n/a,n/a,n/a,n/a,Y,08/2025,Occupational Expert
+15-1299.05,2.C.1.e,Customer and Personal Service,IM,3.00,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.1.e,Customer and Personal Service,LV,3.63,19,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.1.f,Personnel and Human Resources,IM,1.74,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.1.f,Personnel and Human Resources,LV,1.68,19,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.2.a,Production and Processing,IM,1.95,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.2.a,Production and Processing,LV,1.83,18,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.2.b,Food Production,IM,1.16,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.2.b,Food Production,LV,0.32,19,n/a,n/a,n/a,n/a,Y,08/2025,Occupational Expert
+15-1299.05,2.C.3.a,Computers and Electronics,IM,4.63,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.3.a,Computers and Electronics,LV,5.94,18,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.3.b,Engineering and Technology,IM,4.00,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.3.b,Engineering and Technology,LV,4.56,18,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.3.c,Design,IM,2.89,18,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.3.c,Design,LV,3.42,19,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.3.d,Building and Construction,IM,1.53,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.3.d,Building and Construction,LV,1.00,19,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.3.e,Mechanical,IM,1.74,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.3.e,Mechanical,LV,1.21,19,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.4.a,Mathematics,IM,2.84,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.4.a,Mathematics,LV,3.26,19,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.4.b,Physics,IM,1.21,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.4.b,Physics,LV,0.47,19,n/a,n/a,n/a,n/a,Y,08/2025,Occupational Expert
+15-1299.05,2.C.4.c,Chemistry,IM,1.21,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.4.c,Chemistry,LV,0.42,19,n/a,n/a,n/a,n/a,Y,08/2025,Occupational Expert
+15-1299.05,2.C.4.d,Biology,IM,1.05,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.4.d,Biology,LV,0.11,19,n/a,n/a,n/a,n/a,Y,08/2025,Occupational Expert
+15-1299.05,2.C.4.e,Psychology,IM,1.89,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.4.e,Psychology,LV,1.53,19,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.4.f,Sociology and Anthropology,IM,1.53,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.4.f,Sociology and Anthropology,LV,1.05,19,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.4.g,Geography,IM,1.32,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.4.g,Geography,LV,0.84,19,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.5.a,Medicine and Dentistry,IM,1.05,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.5.a,Medicine and Dentistry,LV,0.11,19,n/a,n/a,n/a,n/a,Y,08/2025,Occupational Expert
+15-1299.05,2.C.5.b,Therapy and Counseling,IM,1.26,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.5.b,Therapy and Counseling,LV,0.37,19,n/a,n/a,n/a,n/a,Y,08/2025,Occupational Expert
+15-1299.05,2.C.6,Education and Training,IM,2.79,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.6,Education and Training,LV,3.53,19,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.7.a,English Language,IM,3.53,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.7.a,English Language,LV,3.63,19,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.7.b,Foreign Language,IM,1.39,18,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.7.b,Foreign Language,LV,0.68,19,n/a,n/a,n/a,n/a,Y,08/2025,Occupational Expert
+15-1299.05,2.C.7.c,Fine Arts,IM,1.05,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.7.c,Fine Arts,LV,0.05,19,n/a,n/a,n/a,n/a,Y,08/2025,Occupational Expert
+15-1299.05,2.C.7.d,History and Archeology,IM,1.26,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.7.d,History and Archeology,LV,0.37,19,n/a,n/a,n/a,n/a,Y,08/2025,Occupational Expert
+15-1299.05,2.C.7.e,Philosophy and Theology,IM,1.37,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.7.e,Philosophy and Theology,LV,0.58,19,n/a,n/a,n/a,n/a,Y,08/2025,Occupational Expert
+15-1299.05,2.C.8.a,Public Safety and Security,IM,2.16,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.8.a,Public Safety and Security,LV,1.79,19,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.8.b,Law and Government,IM,2.47,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.8.b,Law and Government,LV,2.32,19,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.9.a,Telecommunications,IM,3.37,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.9.a,Telecommunications,LV,3.68,19,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.9.b,Communications and Media,IM,2.50,18,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.9.b,Communications and Media,LV,2.06,18,n/a,n/a,n/a,n/a,N,08/2025,Occupational Expert
+15-1299.05,2.C.10,Transportation,IM,1.32,19,n/a,n/a,n/a,n/a,n/a,08/2025,Occupational Expert
+15-1299.05,2.C.10,Transportation,LV,0.63,19,n/a,n/a,n/a,n/a,Y,08/2025,Occupational Expert
+15-1299.08,2.C.1.a,Administration and Management,IM,3.29,21,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.1.a,Administration and Management,LV,3.91,22,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.1.b,Administrative,IM,2.64,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.1.b,Administrative,LV,3.73,22,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.1.c,Economics and Accounting,IM,2.14,21,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.1.c,Economics and Accounting,LV,2.18,22,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.1.d,Sales and Marketing,IM,1.95,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.1.d,Sales and Marketing,LV,1.82,22,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.1.e,Customer and Personal Service,IM,3.86,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.1.e,Customer and Personal Service,LV,4.55,22,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.1.f,Personnel and Human Resources,IM,2.32,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.1.f,Personnel and Human Resources,LV,2.86,22,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.2.a,Production and Processing,IM,2.64,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.2.a,Production and Processing,LV,3.05,22,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.2.b,Food Production,IM,1.23,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.2.b,Food Production,LV,0.55,22,n/a,n/a,n/a,n/a,Y,08/2024,Occupational Expert
+15-1299.08,2.C.3.a,Computers and Electronics,IM,4.91,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.3.a,Computers and Electronics,LV,6.32,22,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.3.b,Engineering and Technology,IM,3.77,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.3.b,Engineering and Technology,LV,4.45,22,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.3.c,Design,IM,2.91,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.3.c,Design,LV,3.71,21,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.3.d,Building and Construction,IM,1.81,21,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.3.d,Building and Construction,LV,1.57,21,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.3.e,Mechanical,IM,2.36,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.3.e,Mechanical,LV,2.52,21,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.4.a,Mathematics,IM,2.91,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.4.a,Mathematics,LV,3.71,21,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.4.b,Physics,IM,1.91,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.4.b,Physics,LV,1.90,21,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.4.c,Chemistry,IM,1.36,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.4.c,Chemistry,LV,0.86,22,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.4.d,Biology,IM,1.18,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.4.d,Biology,LV,0.41,22,n/a,n/a,n/a,n/a,Y,08/2024,Occupational Expert
+15-1299.08,2.C.4.e,Psychology,IM,1.82,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.4.e,Psychology,LV,1.57,21,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.4.f,Sociology and Anthropology,IM,1.41,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.4.f,Sociology and Anthropology,LV,0.82,22,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.4.g,Geography,IM,1.59,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.4.g,Geography,LV,1.14,21,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.5.a,Medicine and Dentistry,IM,1.36,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.5.a,Medicine and Dentistry,LV,0.59,22,n/a,n/a,n/a,n/a,Y,08/2024,Occupational Expert
+15-1299.08,2.C.5.b,Therapy and Counseling,IM,1.23,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.5.b,Therapy and Counseling,LV,0.55,22,n/a,n/a,n/a,n/a,Y,08/2024,Occupational Expert
+15-1299.08,2.C.6,Education and Training,IM,2.55,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.6,Education and Training,LV,3.19,21,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.7.a,English Language,IM,4.09,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.7.a,English Language,LV,3.38,21,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.7.b,Foreign Language,IM,1.41,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.7.b,Foreign Language,LV,0.64,22,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.7.c,Fine Arts,IM,1.14,21,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.7.c,Fine Arts,LV,0.24,21,n/a,n/a,n/a,n/a,Y,08/2024,Occupational Expert
+15-1299.08,2.C.7.d,History and Archeology,IM,1.32,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.7.d,History and Archeology,LV,0.68,22,n/a,n/a,n/a,n/a,Y,08/2024,Occupational Expert
+15-1299.08,2.C.7.e,Philosophy and Theology,IM,1.36,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.7.e,Philosophy and Theology,LV,0.77,22,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.8.a,Public Safety and Security,IM,2.55,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.8.a,Public Safety and Security,LV,2.32,22,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.8.b,Law and Government,IM,2.09,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.8.b,Law and Government,LV,2.33,21,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.9.a,Telecommunications,IM,3.95,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.9.a,Telecommunications,LV,4.41,22,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.9.b,Communications and Media,IM,2.45,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.9.b,Communications and Media,LV,2.33,21,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert
+15-1299.08,2.C.10,Transportation,IM,1.59,22,n/a,n/a,n/a,n/a,n/a,08/2024,Occupational Expert
+15-1299.08,2.C.10,Transportation,LV,1.19,21,n/a,n/a,n/a,n/a,N,08/2024,Occupational Expert

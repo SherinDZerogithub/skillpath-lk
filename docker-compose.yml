@@ -1,0 +1,83 @@
+# SkillPath LK - full stack.  Windows: double-click start.bat   |   Mac/Linux: ./start.sh
+name: skillpath-lk
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: skillpath
+      POSTGRES_PASSWORD: skillpath
+      POSTGRES_DB: skillpath
+    ports: ["5433:5432"]          # 5433 on your PC, so it never clashes with a PostgreSQL you installed yourself
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skillpath"]
+      interval: 5s
+      retries: 30
+
+  neo4j:
+    image: neo4j:5-community
+    environment:
+      NEO4J_AUTH: neo4j/skillpath-dev
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 512M
+    ports: ["7474:7474", "7687:7687"]   # 7474 = Neo4j Browser (graph pictures for the thesis)
+    volumes: [neo4jdata:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p skillpath-dev 'RETURN 1' || exit 1"]
+      interval: 10s
+      start_period: 30s
+      retries: 30
+
+  mailpit:   # catches every e-mail the app sends (OTP codes): http://localhost:8025
+    image: axllent/mailpit:latest
+    ports: ["8025:8025", "1025:1025"]
+
+  backend:
+    build: ./backend
+    env_file: ./backend/.env.example
+    environment:
+      DATABASE_URL: postgresql+psycopg://skillpath:skillpath@postgres:5432/skillpath
+      NEO4J_URI: bolt://neo4j:7687
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_STARTTLS: "false"
+      SEED_DEMO: ${SEED_DEMO:-true}        # SEED_DEMO=false -> start without demo data
+      WATCHFILES_FORCE_POLLING: "true"     # code reload works on Windows bind mounts
+    volumes:
+      - ./backend:/app     # edit code on your PC, the API reloads by itself
+      - ./data:/data
+      - ./ml:/ml
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      neo4j: { condition: service_healthy }
+      mailpit: { condition: service_started }
+    command: ["sh", "-c", "tr -d '\\r' < /app/scripts/start-backend.sh | sh"]
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules   # keeps Linux packages out of your Windows folder
+    environment:
+      VITE_API_PROXY: http://backend:8000
+      CHOKIDAR_USEPOLLING: "true"
+    ports: ["5173:5173"]
+    command: sh -c "npm install --no-audit --no-fund && npm run dev -- --host 0.0.0.0"
+    depends_on: [backend]
+
+  # One-off tool, not started by default:  docker compose run --rm fetch-data
+  fetch-data:
+    profiles: ["tools"]
+    build: ./backend
+    volumes:
+      - ./backend:/app
+      - ./data:/data
+    command: ["python", "-m", "scripts.fetch_open_datasets"]
+
+volumes:
+  pgdata:
+  neo4jdata:
+  frontend_node_modules:

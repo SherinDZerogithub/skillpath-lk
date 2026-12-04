@@ -1,0 +1,32 @@
+{
+  "login": "demo-nimal",
+  "synthetic": true,
+  "repos": [
+    {
+      "name": "library-api",
+      "description": "REST API for a library system built with Spring Boot",
+      "topics": [
+        "java",
+        "spring-boot",
+        "rest-api"
+      ],
+      "languages": [
+        "Java"
+      ],
+      "readme": "# Library API\nA REST API in Java with Spring Boot. Uses software design patterns (repository, factory). Unit tests with JUnit; debugged in IntelliJ IDEA."
+    },
+    {
+      "name": "react-dashboard",
+      "description": "Admin dashboard for the library API",
+      "topics": [
+        "react",
+        "javascript"
+      ],
+      "languages": [
+        "JavaScript",
+        "CSS"
+      ],
+      "readme": "# Dashboard\nReact and JavaScript front end. Uses software libraries such as axios and chart.js."
+    }
+  ]
+}

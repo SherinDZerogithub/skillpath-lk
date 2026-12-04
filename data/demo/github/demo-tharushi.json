@@ -1,0 +1,32 @@
+{
+  "login": "demo-tharushi",
+  "synthetic": true,
+  "repos": [
+    {
+      "name": "survey-analysis",
+      "description": "Analysis of a student wellbeing survey",
+      "topics": [
+        "python",
+        "pandas",
+        "data-analysis"
+      ],
+      "languages": [
+        "Python",
+        "Jupyter Notebook"
+      ],
+      "readme": "# Survey analysis\nData cleansing with pandas, statistics with scipy, data mining with scikit-learn. Visualised in Power BI."
+    },
+    {
+      "name": "sql-practice",
+      "description": "SQL exercises",
+      "topics": [
+        "sql",
+        "postgresql"
+      ],
+      "languages": [
+        "PLpgSQL"
+      ],
+      "readme": "# SQL practice\nQueries against a PostgreSQL database: joins, window functions, normalise data to 3NF."
+    }
+  ]
+}

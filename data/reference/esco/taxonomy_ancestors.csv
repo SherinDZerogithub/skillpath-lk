@@ -1,0 +1,386 @@
+conceptUri,preferredLabel,conceptType
+http://data.europa.eu/esco/isced-f/00,generic programmes and qualifications,SkillGroup
+http://data.europa.eu/esco/isced-f/003,personal skills and development,SkillGroup
+http://data.europa.eu/esco/isced-f/0031,personal skills and development,SkillGroup
+http://data.europa.eu/esco/isced-f/009,generic programmes and qualifications not elsewhere classified,SkillGroup
+http://data.europa.eu/esco/isced-f/0099,generic programmes and qualifications not elsewhere classified,SkillGroup
+http://data.europa.eu/esco/isced-f/01,education,SkillGroup
+http://data.europa.eu/esco/isced-f/011,education,SkillGroup
+http://data.europa.eu/esco/isced-f/0111,education science,SkillGroup
+http://data.europa.eu/esco/isced-f/02,arts and humanities,SkillGroup
+http://data.europa.eu/esco/isced-f/021,arts,SkillGroup
+http://data.europa.eu/esco/isced-f/0211,audio-visual techniques and media production,SkillGroup
+http://data.europa.eu/esco/isced-f/022,humanities (except languages),SkillGroup
+http://data.europa.eu/esco/isced-f/0223,philosophy and ethics,SkillGroup
+http://data.europa.eu/esco/isced-f/023,languages,SkillGroup
+http://data.europa.eu/esco/isced-f/0231,language acquisition,SkillGroup
+http://data.europa.eu/esco/isced-f/03,"social sciences, journalism and information",SkillGroup
+http://data.europa.eu/esco/isced-f/031,social and behavioural sciences,SkillGroup
+http://data.europa.eu/esco/isced-f/0313,psychology,SkillGroup
+http://data.europa.eu/esco/isced-f/032,journalism and information,SkillGroup
+http://data.europa.eu/esco/isced-f/0321,journalism and reporting,SkillGroup
+http://data.europa.eu/esco/isced-f/0322,"library, information and archival studies",SkillGroup
+http://data.europa.eu/esco/isced-f/038,"inter-disciplinary programmes and qualifications involving social sciences, journalism and information",SkillGroup
+http://data.europa.eu/esco/isced-f/0388,"inter-disciplinary programmes and qualifications involving social sciences, journalism and information",SkillGroup
+http://data.europa.eu/esco/isced-f/04,"business, administration and law",SkillGroup
+http://data.europa.eu/esco/isced-f/041,business and administration,SkillGroup
+http://data.europa.eu/esco/isced-f/0410,business and administration not further defined,SkillGroup
+http://data.europa.eu/esco/isced-f/0411,accounting and taxation,SkillGroup
+http://data.europa.eu/esco/isced-f/0412,"finance, banking and insurance",SkillGroup
+http://data.europa.eu/esco/isced-f/0413,management and administration,SkillGroup
+http://data.europa.eu/esco/isced-f/0414,marketing and advertising,SkillGroup
+http://data.europa.eu/esco/isced-f/0416,wholesale and retail sales,SkillGroup
+http://data.europa.eu/esco/isced-f/0417,work skills,SkillGroup
+http://data.europa.eu/esco/isced-f/0419,business and administration not elsewhere classified,SkillGroup
+http://data.europa.eu/esco/isced-f/042,law,SkillGroup
+http://data.europa.eu/esco/isced-f/0421,law,SkillGroup
+http://data.europa.eu/esco/isced-f/05,"natural sciences, mathematics and statistics",SkillGroup
+http://data.europa.eu/esco/isced-f/054,mathematics and statistics,SkillGroup
+http://data.europa.eu/esco/isced-f/0541,mathematics,SkillGroup
+http://data.europa.eu/esco/isced-f/0542,statistics,SkillGroup
+http://data.europa.eu/esco/isced-f/058,"inter-disciplinary programmes and qualifications involving natural sciences, mathematics and statistics",SkillGroup
+http://data.europa.eu/esco/isced-f/0588,"inter-disciplinary programmes and qualifications involving natural sciences, mathematics and statistics",SkillGroup
+http://data.europa.eu/esco/isced-f/06,information and communication technologies (icts),SkillGroup
+http://data.europa.eu/esco/isced-f/061,information and communication technologies (icts),SkillGroup
+http://data.europa.eu/esco/isced-f/0611,computer use,SkillGroup
+http://data.europa.eu/esco/isced-f/0612,database and network design and administration,SkillGroup
+http://data.europa.eu/esco/isced-f/0613,software and applications development and analysis,SkillGroup
+http://data.europa.eu/esco/isced-f/0619,information and communication technologies not elsewhere classified,SkillGroup
+http://data.europa.eu/esco/isced-f/068,inter-disciplinary programmes and qualifications involving information and communication technologies (icts),SkillGroup
+http://data.europa.eu/esco/isced-f/0688,inter-disciplinary programmes and qualifications involving information and communication technologies (icts),SkillGroup
+http://data.europa.eu/esco/isced-f/07,"engineering, manufacturing and construction",SkillGroup
+http://data.europa.eu/esco/isced-f/071,engineering and engineering trades,SkillGroup
+http://data.europa.eu/esco/isced-f/0710,engineering and engineering trades not further defined,SkillGroup
+http://data.europa.eu/esco/isced-f/0711,chemical engineering and processes,SkillGroup
+http://data.europa.eu/esco/isced-f/0712,environmental protection technology,SkillGroup
+http://data.europa.eu/esco/isced-f/0713,electricity and energy,SkillGroup
+http://data.europa.eu/esco/isced-f/0714,electronics and automation,SkillGroup
+http://data.europa.eu/esco/isced-f/0715,mechanics and metal trades,SkillGroup
+http://data.europa.eu/esco/isced-f/0719,engineering and engineering trades not elsewhere classified,SkillGroup
+http://data.europa.eu/esco/isced-f/072,manufacturing and processing,SkillGroup
+http://data.europa.eu/esco/isced-f/0722,"materials (glass, paper, plastic and wood)",SkillGroup
+http://data.europa.eu/esco/isced-f/0729,manufacturing and processing not elsewhere classified,SkillGroup
+http://data.europa.eu/esco/isced-f/073,architecture and construction,SkillGroup
+http://data.europa.eu/esco/isced-f/0732,building and civil engineering,SkillGroup
+http://data.europa.eu/esco/isced-f/09,health and welfare,SkillGroup
+http://data.europa.eu/esco/isced-f/091,health,SkillGroup
+http://data.europa.eu/esco/isced-f/0914,medical diagnostic and treatment technology,SkillGroup
+http://data.europa.eu/esco/isced-f/098,inter-disciplinary programmes and qualifications involving health and welfare,SkillGroup
+http://data.europa.eu/esco/isced-f/0988,inter-disciplinary programmes and qualifications involving health and welfare,SkillGroup
+http://data.europa.eu/esco/isced-f/10,services,SkillGroup
+http://data.europa.eu/esco/isced-f/102,hygiene and occupational health services,SkillGroup
+http://data.europa.eu/esco/isced-f/1022,occupational health and safety,SkillGroup
+http://data.europa.eu/esco/isced-f/103,security services,SkillGroup
+http://data.europa.eu/esco/isced-f/1031,military and defence,SkillGroup
+http://data.europa.eu/esco/isced-f/1032,protection of persons and property,SkillGroup
+http://data.europa.eu/esco/skill/00d5d1d2-c521-4c58-9df5-2939c0ce9adb,accompanying and welcoming people,SkillGroup
+http://data.europa.eu/esco/skill/0101f8a4-4243-4e67-813b-3e2a6274f7e2,monitoring developments in area of expertise,SkillGroup
+http://data.europa.eu/esco/skill/021a23e1-907e-4627-b05a-555f889cbb65,self-management skills and competences,SkillGroup
+http://data.europa.eu/esco/skill/036afa6e-cdde-4b38-a53a-8e7910a840e1,collaborating in teams and networks,SkillGroup
+http://data.europa.eu/esco/skill/03961960-e729-4768-ab0a-49886132f17a,using foreign languages,SkillGroup
+http://data.europa.eu/esco/skill/045f71e6-0699-4169-8a54-9c6b96f3174d,advise others,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/048812ba-45ff-4801-b04f-b20c03432809,protecting and enforcing,SkillGroup
+http://data.europa.eu/esco/skill/04a13491-b58c-4d33-8b59-8fad0d55fe9e,transversal skills and competences,SkillGroup
+http://data.europa.eu/esco/skill/05aa7c09-46e7-433f-a81b-92841f4551e7,accept criticism and guidance,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/062a9fde-cd91-44f9-9a2f-9e2bc3b281fd,advising on environmental issues,SkillGroup
+http://data.europa.eu/esco/skill/06fdd94c-292d-49e3-9c78-bbcbc2088232,maintaining operational records,SkillGroup
+http://data.europa.eu/esco/skill/07f47dea-587c-40c0-990a-6c092cc3e6a4,interviewing,SkillGroup
+http://data.europa.eu/esco/skill/08104c27-d4b2-4d40-ae97-dde65e71712f,advising on workplace health and safety issues,SkillGroup
+http://data.europa.eu/esco/skill/08e2ff26-88ff-47b5-9d37-d19ace01b075,manage feedback,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/095fdace-1cc3-4e80-b37b-268fe297904a,prepare audit activities,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/0a295163-3e17-47ad-99ac-2b507ce30adb,designing systems and products,SkillGroup
+http://data.europa.eu/esco/skill/0a2d70ee-d435-4965-9e96-702b2fb65740,information skills,SkillGroup
+http://data.europa.eu/esco/skill/0a4c5823-8b09-4e6b-95b4-8036ef3b9c4c,advocating for individual or community needs,SkillGroup
+http://data.europa.eu/esco/skill/0b709c64-a57a-4976-86bd-34d2cf34fa4f,"apply knowledge of philosophy, ethics and religion",KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/0b9968af-72de-470a-98e1-2d19577443fb,resolving computer problems,SkillGroup
+http://data.europa.eu/esco/skill/0d6714c6-720e-4985-9791-5ab85d28da79,gather data,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/0d80a782-99ff-4f49-abbe-c72524c6f390,negotiating and managing contracts and agreements,SkillGroup
+http://data.europa.eu/esco/skill/0df2e216-68ae-4952-b9dc-3c2f2bc04fe3,maintain freelance database,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/0e0a44a8-654c-4e85-986a-fb4386114838,monitoring safety or security,SkillGroup
+http://data.europa.eu/esco/skill/0efbe2dc-2770-47ec-b8f4-d1bdff6ac0a4,advise on risk management,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/0f2eee6f-2203-4cc8-9d79-854d2d5d8131,use questioning techniques,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/0ffce932-cec4-4fec-87e6-df23fb6bdc12,find grants,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/1034004c-0347-4765-8794-b65d2c92b379,documenting and recording information,SkillGroup
+http://data.europa.eu/esco/skill/103af23e-d56c-47ab-b991-55c94dcdef50,advising and consulting,SkillGroup
+http://data.europa.eu/esco/skill/1072f444-8a7d-41c1-aa6f-d536f20d94bf,artistic and creative writing,SkillGroup
+http://data.europa.eu/esco/skill/114a5cda-0ef1-4065-a064-755260aaa77e,perform forensic examinations,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/12022223-8c30-418a-8f83-658396c9fec2,physical and manual skills and competences,SkillGroup
+http://data.europa.eu/esco/skill/13d301d0-98cb-414f-a8f9-a3f059228133,dealing with problems,SkillGroup
+http://data.europa.eu/esco/skill/14832d87-2f2f-4895-b290-e4760ebae42a,solve technical problems,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/14c41899-0224-4cbc-bd8c-e946ada2da87,working efficiently,SkillGroup
+http://data.europa.eu/esco/skill/15fa3879-ac0e-46e6-ae36-609bae9c19c3,monitoring operational activities,SkillGroup
+http://data.europa.eu/esco/skill/164510d1-1216-4dc0-b9d1-a7f6af19e469,developing contingency and emergency response plans,SkillGroup
+http://data.europa.eu/esco/skill/185c56ee-098f-46a1-af87-56337085da6f,protecting ict devices,SkillGroup
+http://data.europa.eu/esco/skill/18da3b88-1cd5-4ef3-83d6-664e52afdaba,building and repairing structures,SkillGroup
+http://data.europa.eu/esco/skill/190f64e1-b7b6-4c53-b20b-80f9215ef6ca,"directing, supervising and coordinating projects",SkillGroup
+http://data.europa.eu/esco/skill/193af349-b20e-4277-94bf-b184e92b8d6a,managing budgets or finances,SkillGroup
+http://data.europa.eu/esco/skill/19ba11f3-9c99-41fd-a7c9-f77e6a026186,carry out calculations,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/1af2db15-2af9-44dd-9639-bf1fc69d4c34,manage relationships with stakeholders,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/1bc1cf2a-a7f6-4769-a13b-cc26a2214498,"preparing documentation for contracts, applications, or permits",SkillGroup
+http://data.europa.eu/esco/skill/1d4be2e3-ac64-426f-838d-1e7cb8600927,management skills,SkillGroup
+http://data.europa.eu/esco/skill/1d6c7de4-350e-4868-a47b-333b4b0d9650,"evaluate data, information and digital content",KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/1dabb413-18e8-48ed-a963-44978e67ad32,calculate probabilities,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/1e95cef2-9c35-4f9f-b6a9-cb458c3e5379,"monitoring, inspecting and testing",SkillGroup
+http://data.europa.eu/esco/skill/1f1d2ff8-c4c1-45cc-9812-6a7ee84a73cb,lead a team,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/1f2950c0-ef1e-44b4-9a55-125ccd7b78af,analysing and evaluating information and data,SkillGroup
+http://data.europa.eu/esco/skill/20012caa-b63c-4cb9-b2b8-01a1cfdfc1d1,think quickly,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/20136935-e6a1-417b-81df-9b94d4c2c371,reporting incidents and defects,SkillGroup
+http://data.europa.eu/esco/skill/22c45bf7-e52b-475f-847b-c32a87f65a5d,circular economy,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/23cfb269-eec1-4011-8e57-c86203ce9fd7,giving feedback,SkillGroup
+http://data.europa.eu/esco/skill/243eb885-07c7-4b77-ab9c-827551d83dc4,working with computers,SkillGroup
+http://data.europa.eu/esco/skill/24ad2ffb-dece-4704-8155-63ea9428d038,advising and consulting,SkillGroup
+http://data.europa.eu/esco/skill/258fea29-09db-4918-8235-0d7d529cd31c,"browsing, searching and filtering digital data",SkillGroup
+http://data.europa.eu/esco/skill/2636b3d3-843e-46a9-8b4c-a9d6ca3f5a2d,provide technical documentation,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/28d2ab6c-38a2-476e-85fe-7982fd242943,accessing and analysing digital data,SkillGroup
+http://data.europa.eu/esco/skill/29dcc31e-a8d6-4a62-b3c1-2de81e966e39,gathering information from physical or electronic sources,SkillGroup
+http://data.europa.eu/esco/skill/2ae39fc8-0f1b-4284-9e73-3f2739471f63,constructing,SkillGroup
+http://data.europa.eu/esco/skill/2b2c3254-7f6c-47e2-84f1-aece946fbfae,maintaining a positive attitude,SkillGroup
+http://data.europa.eu/esco/skill/2b6e15f5-dfa0-4e7c-9687-5665b07e56a4,protecting privacy and personal data,SkillGroup
+http://data.europa.eu/esco/skill/2b8a86c4-d063-44d5-863f-a9659024cefe,operating machinery for the manufacture of products,SkillGroup
+http://data.europa.eu/esco/skill/2c5cbddf-3393-452f-abb0-8e734d1b61be,plan future capacity requirements,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/2f661409-3e56-46ab-95d7-6ec7786fc1c0,writing and composing,SkillGroup
+http://data.europa.eu/esco/skill/316df5b7-31c4-4f4e-ae69-aad1b873b995,interpreting technical documentation and diagrams,SkillGroup
+http://data.europa.eu/esco/skill/31c83903-8fc8-4bd8-9ca4-7a98a9c31eae,perform customers’ needs analysis,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/31d35d3d-2bf2-49aa-9c20-92566ef80277,use ICT systems,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/323b3684-86ec-40fa-81b4-bc52694ef168,negotiating,SkillGroup
+http://data.europa.eu/esco/skill/325a3d29-a235-4182-9128-782c0f4b2dcc,documenting and recording information,SkillGroup
+http://data.europa.eu/esco/skill/32c017fd-28ab-4051-bf68-74de952c2f77,managing information,SkillGroup
+http://data.europa.eu/esco/skill/335228d2-297d-4e0e-a6ee-bc6a8dc110d9,skills,SkillGroup
+http://data.europa.eu/esco/skill/335be43a-3267-400e-b5cb-c9e234dc7544,teaching academic or vocational subjects,SkillGroup
+http://data.europa.eu/esco/skill/3399045f-8078-4066-8b46-475b49b260ab,working with digital devices and applications,SkillGroup
+http://data.europa.eu/esco/skill/347aa7ee-b640-41cc-ae7c-3c5eafda9fda,measuring physical properties,SkillGroup
+http://data.europa.eu/esco/skill/35dc2a23-cdc3-4291-930f-927ba2911949,ensuring compliance with legislation,SkillGroup
+http://data.europa.eu/esco/skill/35ebe444-9ece-4fbc-a55d-e99ea37267ae,manage quality,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/37272760-957a-4c34-b4f3-780ee285334d,"developing financial, business or marketing plans",SkillGroup
+http://data.europa.eu/esco/skill/3753e796-121e-46a3-9c27-dee31ce92c80,analysing and evaluating information and data,SkillGroup
+http://data.europa.eu/esco/skill/39499028-35bf-4d69-9275-fb98902ed88b,working with computers,SkillGroup
+http://data.europa.eu/esco/skill/3d54fec5-d9cb-45a0-bf8d-ffaf3790a5bb,applying health-related skills and competences,SkillGroup
+http://data.europa.eu/esco/skill/3f641516-9846-4a7f-a7f4-e1274eef6688,presenting information,SkillGroup
+http://data.europa.eu/esco/skill/445b65c5-5b16-4f66-94ce-f2a7f49f9ee7,manage emergency procedures,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/446a36a5-2376-439f-b46b-4a214ba0acdf,"using word processing, publishing and presentation software",SkillGroup
+http://data.europa.eu/esco/skill/44ff6716-7d71-4a16-821b-61d10e9e290d,applying general knowledge,SkillGroup
+http://data.europa.eu/esco/skill/465ff64a-1271-4064-8ed1-e969cb68d8b4,perform test run,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/468135b7-5757-48c3-9509-fde0e13ec5be,manage personal progression,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/4707da90-9cfc-46ca-8de0-38a0b7bfb137,think analytically,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/47b0d855-ea3c-45e9-8dcf-0e12e62261c4,calculating and estimating,SkillGroup
+http://data.europa.eu/esco/skill/494b8057-daf5-46a0-b33b-416e0115c30a,using digital tools to control machinery,SkillGroup
+http://data.europa.eu/esco/skill/49de9958-2aa4-4eef-a89d-fe5d5bcd28c4,adapt to change,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/4b95c7bb-5672-4e4a-88ea-ba96c12e8ca2,manage the customer experience,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/4c3ab565-747c-4db3-8c47-79e8d6f98cf4,adopt ways to reduce negative impact of consumption,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/4d6a48ae-352e-4823-bc3a-3f3e9e2cae86,accessing and analysing digital data,SkillGroup
+http://data.europa.eu/esco/skill/4d7fb3eb-554a-4cf1-a576-bf6e153bdba2,using precision instrumentation and equipment,SkillGroup
+http://data.europa.eu/esco/skill/4ef78abc-e983-4cc7-84a1-52532a0159dc,life skills and competences,SkillGroup
+http://data.europa.eu/esco/skill/4f418fd8-2509-46b2-a5b1-722a4d2a382a,demonstrate games,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/4fb7c7aa-9f19-4cc3-9e19-64ce564f22f5,handle incidents,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/50373f03-3e81-4d2e-99c6-d0f2ff42b138,create sketches,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/52797dce-911c-4e6d-b0cb-491f6469014f,install electrical and electronic equipment,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/548c3fbe-9eb1-4035-bc54-027fd5bc5315,working with others,SkillGroup
+http://data.europa.eu/esco/skill/552c4f35-a2d1-49c2-8fda-afe26695c44a,social and communication skills and competences,SkillGroup
+http://data.europa.eu/esco/skill/556be6f4-225f-46a2-a795-d3d54d98c3f7,conduct workplace audits,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/5770f630-9b25-49f3-9d37-e93ec1799749,teaching and training,SkillGroup
+http://data.europa.eu/esco/skill/587e1cd6-a376-4c8f-8369-187c128d72a3,processing information,SkillGroup
+http://data.europa.eu/esco/skill/58bd927f-e4cc-4b61-a679-cb91b3f8075a,following instructions and procedures,SkillGroup
+http://data.europa.eu/esco/skill/5af49836-2269-46d9-87b9-0d3140c6c22e,integrate and re-elaborate digital content,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/5b46f572-7ced-4efd-b270-a81a164d521c,moderate a discussion,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/5bcec244-3efe-45ac-8891-0ab4a91e9c48,complying with health and safety procedures,SkillGroup
+http://data.europa.eu/esco/skill/5c26881e-2759-4a38-b136-5e0f6071b524,"organising, planning and scheduling work and activities",SkillGroup
+http://data.europa.eu/esco/skill/5c2d5780-23ed-4372-bb8d-c1846ee404ae,monitoring financial and economic resources and activity,SkillGroup
+http://data.europa.eu/esco/skill/5c3ab99d-a3f1-4620-9602-d12d2151a03d,"apply knowledge of science, technology and engineering",KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/5cd1930c-278d-4929-b413-27352f5b3687,cope with uncertainty,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/5f782745-6382-4873-b415-8fb91c705b03,create digital images,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/5fc0d7d8-bb81-4c1e-b420-e0f1ef8c2743,set equipment controls,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/60c78287-22eb-4103-9c8c-28deaa460da0,work in teams,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/646d871b-4503-4dc8-a076-06d7085e4cde,promote human rights,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/64aeee4d-3791-4448-8ed8-9b49ad04f2fb,translating and interpreting,SkillGroup
+http://data.europa.eu/esco/skill/651675ef-d203-4ba9-bde0-c4fb8a2f3ef3,read technical datasheet,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/663e753c-2fc4-4bf6-9a06-a6ab2d705238,purchasing goods or services,SkillGroup
+http://data.europa.eu/esco/skill/66fdc34c-2326-4baa-b8ff-7a1d1015fe3a,planning and organising,SkillGroup
+http://data.europa.eu/esco/skill/6889a21c-837b-49a2-be61-bb6010ab63f4,obtaining information verbally,SkillGroup
+http://data.europa.eu/esco/skill/699e7c26-6502-4e78-a823-3656ff5a5b8b,instruct others,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/6a7fc30d-af16-4cc5-a957-29d174bdb61c,"managing, gathering and storing digital data",SkillGroup
+http://data.europa.eu/esco/skill/6b305973-8993-475f-bd8a-daf037c61401,"organise information, objects and resources",KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/6c4fa8c8-e9e1-49b5-897f-6b61fe649488,training on operational procedures,SkillGroup
+http://data.europa.eu/esco/skill/6c6957bf-cf1f-4483-9c7e-1655f251b01a,applying entrepreneurial and financial skills and competences,SkillGroup
+http://data.europa.eu/esco/skill/6c870993-9341-438b-91c0-c7fe4f96d8f5,apply strategic thinking,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/6d0cad66-82dd-4854-a03a-68232942c68d,installing wooden and metal components,SkillGroup
+http://data.europa.eu/esco/skill/6dc2dfac-3e21-44dd-a71c-9a1c8fe2514c,make independent operating decisions,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/6e62e776-fbfa-486c-a6df-58cd239c86fe,technical or academic writing,SkillGroup
+http://data.europa.eu/esco/skill/6ee936b0-4e0c-4e04-97c7-1f4ee9230d67,developing objectives and strategies,SkillGroup
+http://data.europa.eu/esco/skill/6f142deb-03a9-4cd7-94ce-e0f023ae2169,communicating,SkillGroup
+http://data.europa.eu/esco/skill/6f89dcbe-4315-4533-8801-3aadf9190b86,developing objectives and strategies,SkillGroup
+http://data.europa.eu/esco/skill/6fc6f757-6baa-49fe-9a82-6ba6a52f2e13,interpret mathematical information,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/72d1fa5d-1b7f-48e7-84e3-6e779841ddf1,demonstrate loyalty,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/75c1ab73-5b00-48a0-818e-93487ebdd7e1,setting up and protecting computer systems,SkillGroup
+http://data.europa.eu/esco/skill/75d8e5d9-bef3-418b-9011-01bff9f27207,lead others,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/7a00c77c-4a1c-4fd6-a83f-004bda65d81a,supervising people,SkillGroup
+http://data.europa.eu/esco/skill/7a34b3d9-bd3b-4f4e-a0f6-f97439901cb7,apply scientific methods,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/7add3681-17b6-4027-8a9d-ee92d2b96a42,manage workflow processes,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/7b942071-f688-4600-8d9f-ad4c0306abc7,"installing, maintaining and repairing electrical, electronic and precision equipment",SkillGroup
+http://data.europa.eu/esco/skill/7ca69606-5ffc-4668-ae53-713c1f1612e6,operating scientific and laboratory equipment,SkillGroup
+http://data.europa.eu/esco/skill/7d9bace0-63d0-4848-ac87-350a98082c12,participate actively in civic life,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/7dd94ad3-13d6-43fe-8b94-51fcbf67ced9,think critically,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/7de7e3f6-d222-4f08-b3f0-e2deff7ef798,providing information and support to the public and clients,SkillGroup
+http://data.europa.eu/esco/skill/7e0b93e0-0de7-4607-b07f-27a6828d3ff0,developing educational programmes,SkillGroup
+http://data.europa.eu/esco/skill/7e153e1d-2b12-43ad-89f3-0cf82ebc4a30,performing risk analysis and management,SkillGroup
+http://data.europa.eu/esco/skill/7e5147d1-60b1-4a68-804b-1f5cb0396b91,problem-solving with digital tools,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/7eafec38-621a-4b6e-9298-bfe70ec0b253,conducting academic or market research,SkillGroup
+http://data.europa.eu/esco/skill/802deca0-b880-4d1a-b366-e13b27621baf,complying with operational procedures,SkillGroup
+http://data.europa.eu/esco/skill/8064ae65-5d1b-44e1-9aaf-246a4285a9a6,complying with environmental protection laws and standards,SkillGroup
+http://data.europa.eu/esco/skill/80cf002a-6586-4db7-9c9a-88325a9a5e1b,applying environmental skills and competences,SkillGroup
+http://data.europa.eu/esco/skill/81a2db2c-7e55-44d0-9cd9-74c25147d7cd,analyse test data,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/82463bb1-85d1-4e99-a4ce-08508fc3b2a3,supporting others,SkillGroup
+http://data.europa.eu/esco/skill/8267ecb5-c976-4b6a-809b-4ceecb954967,thinking skills and competences,SkillGroup
+http://data.europa.eu/esco/skill/82c084ea-15e9-4d55-98dc-ede0f767baee,information skills,SkillGroup
+http://data.europa.eu/esco/skill/83e6510b-ffeb-4aec-959c-4265fd0ff7b7,attend to detail,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/842ebeb2-d252-4bde-98fe-e0463f7009db,using digital tools to control machinery,SkillGroup
+http://data.europa.eu/esco/skill/85b379e7-e0b7-48b8-baa7-631f50a7cdd5,"communication, collaboration and creativity",SkillGroup
+http://data.europa.eu/esco/skill/869fc2ce-478f-4420-8766-e1f02cec4fb2,management skills,SkillGroup
+http://data.europa.eu/esco/skill/87dff904-fb74-4d59-972e-1c2387579d94,directing operational activities,SkillGroup
+http://data.europa.eu/esco/skill/883eab8c-d8a6-4e8b-9b11-7d9001e172ab,designing systems and products,SkillGroup
+http://data.europa.eu/esco/skill/896a5e0c-7ac9-4e59-a9bf-17fdca6b1c37,promote the principles of democracy and rule of law,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/89ff28d6-342c-435d-83aa-83e71dbbbc96,conduct financial audits,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/8a3b45dc-8299-4b67-99db-6542daf79ac3,developing professional relationships or networks,SkillGroup
+http://data.europa.eu/esco/skill/8a57f720-70b3-41de-877c-7d723977dc88,measuring physical properties,SkillGroup
+http://data.europa.eu/esco/skill/8add048c-4d51-41c5-8aa2-f57412c4a637,enhance production workflow,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/8bbdf1f1-e943-45fc-af2f-1446cbd88245,using more than one language,SkillGroup
+http://data.europa.eu/esco/skill/8d202e22-85e9-47b1-a1e0-3296d17244cd,observe confidentiality,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/8ddcb295-707e-459c-ba6a-66ffb37835c5,operating audio-visual equipment,SkillGroup
+http://data.europa.eu/esco/skill/8f9f8b20-ff26-4392-b04f-695dcde5b90a,presenting research or technical information,SkillGroup
+http://data.europa.eu/esco/skill/8fde007e-ea4c-48c2-84c5-752834acd31d,"conducting studies, investigations and examinations",SkillGroup
+http://data.europa.eu/esco/skill/906211b3-afed-4a2b-b5e1-33f2885fee85,performing general clerical and administrative tasks,SkillGroup
+http://data.europa.eu/esco/skill/91860993-1a8b-4473-91f3-600aa1924bd0,taking a proactive approach,SkillGroup
+http://data.europa.eu/esco/skill/91b0b918-942e-4661-b88c-70b9396529e5,working with others,SkillGroup
+http://data.europa.eu/esco/skill/925af2b5-2f4d-4cce-92cc-79e1ff887c7d,following ethical code of conduct,SkillGroup
+http://data.europa.eu/esco/skill/925cb6fb-9506-48a5-9106-400088a4a436,arrange audit,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/92fc9726-5b5e-439e-a33c-06a8c63fbb9a,allocating and controlling resources,SkillGroup
+http://data.europa.eu/esco/skill/940a70fa-7c58-423b-8d03-34920b59f0f7,manage processes,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/953445c0-4770-4be0-91cf-270a64c0e297,implement strategic management,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/95bf4552-6d5b-41dc-b990-53ace372f705,"documenting technical designs, procedures, problems or activities",SkillGroup
+http://data.europa.eu/esco/skill/967b60c2-4657-4ffc-bcaf-aab565793f97,philosophy,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/96a67da1-881f-4d09-927e-ac75fcff4d93,compile content,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/96de2e86-e287-41f2-88ab-15a2343afc6f,resolve conflicts,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/97e077b3-c517-4cd9-9486-0818b1da6a90,experimental psychology,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/9827c329-3492-4e8d-852c-da0894228ff6,allocating and controlling resources,SkillGroup
+http://data.europa.eu/esco/skill/98fb499f-9155-412d-a8a0-95ba97126fec,using digital tools for collaboration and productivity,SkillGroup
+http://data.europa.eu/esco/skill/9979e727-3104-42e0-8f41-4af2578111ea,perform PESTEL analysis,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/9af1bd12-01bd-4d6a-947b-69e64f23150a,process qualitative information,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/9b8bb484-dcba-49af-8ae0-cfe8b6e9ed45,working with machinery and specialised equipment,SkillGroup
+http://data.europa.eu/esco/skill/9bdf8a77-8524-43da-bac6-d15d22e1b7ed,entering and transforming information,SkillGroup
+http://data.europa.eu/esco/skill/9bf266a6-188b-4d17-a22f-2f266d76832b,demonstrate willingness to learn,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/9c0f93f7-2592-4d4d-9673-fd640502345f,"use equipment, tools or technology with precision",KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/9c17f73f-345c-4c55-8b59-47b445941b7b,mediating and resolving disputes,SkillGroup
+http://data.europa.eu/esco/skill/a19c5139-1250-4a60-9c31-a3243cca06cc,communicating with colleagues and clients,SkillGroup
+http://data.europa.eu/esco/skill/a556a3db-cd48-42a5-825c-f95f6f5ccbfe,creating visual displays and decorations,SkillGroup
+http://data.europa.eu/esco/skill/a571ae14-3e16-4fd3-a615-5646e0b0b696,inspect data,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/a628d2d1-f40a-4c37-a357-2801726f2996,identify problems,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/a6c3bda0-c759-495e-b2c5-062b3abe2097,implementing new procedures or processes,SkillGroup
+http://data.europa.eu/esco/skill/a7065828-10aa-4aba-b7d4-f23a30df5060,"installing and repairing electrical, electronic and precision equipment",SkillGroup
+http://data.europa.eu/esco/skill/a7956044-f468-4bc1-a83c-a8821b903a09,"operating cutting, grinding and smoothing machinery",SkillGroup
+http://data.europa.eu/esco/skill/a8c3186b-c791-4d57-8f4f-4d12c7a5c6a7,programming computer systems,SkillGroup
+http://data.europa.eu/esco/skill/a9dc9e40-14a6-4899-93ec-29d5c79c2ebd,manage procurement planning,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/aab9f44d-fe0e-46d8-a470-11ce82a64846,supervising a team or group,SkillGroup
+http://data.europa.eu/esco/skill/ab75d510-ac75-482d-b671-bb3bad741f07,carry out work-related measurements,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/ab877a24-335d-4676-b366-c5c06651481a,"communication, collaboration and creativity",SkillGroup
+http://data.europa.eu/esco/skill/ab99d9a7-62eb-407b-92f2-bf7992a82004,creating artistic designs or performances,SkillGroup
+http://data.europa.eu/esco/skill/aca5081a-ceb0-4028-9cc5-1daafd4f86f9,developing solutions,SkillGroup
+http://data.europa.eu/esco/skill/ad326fa7-f2e9-4421-8426-bc0c2e167143,presenting information in legal proceedings,SkillGroup
+http://data.europa.eu/esco/skill/adc6dc11-3376-467b-96c5-9b0a21edc869,solve problems,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/af84405b-896d-4ed3-9462-077ea9a2a188,collaborating and liaising,SkillGroup
+http://data.europa.eu/esco/skill/afe3d82e-4a40-4aa4-a4e9-a6097c4a391e,writing and composing,SkillGroup
+http://data.europa.eu/esco/skill/b080a008-a35d-4bd0-92e9-edf3773bb2b7,use communication and collaboration software,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/b1115b14-fa16-4c1e-be6c-91fd49a1808b,using computer aided design and drawing tools,SkillGroup
+http://data.europa.eu/esco/skill/b32ef8a5-e3f7-40ef-8b40-913c003e1f4e,"preparing financial documents, records, reports, or budgets",SkillGroup
+http://data.europa.eu/esco/skill/b590d4e5-7c62-4b4a-abc2-c270b482e0ce,designing ict systems or applications,SkillGroup
+http://data.europa.eu/esco/skill/b618584f-6bdf-4d8f-89a7-f28c2c95afc2,comply with regulations,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/b76cd1e5-d5e7-464a-b7bb-4164d3616452,liaising and networking,SkillGroup
+http://data.europa.eu/esco/skill/b7b381f5-7de2-4f91-9a8f-524041cb47d9,instrumentation engineering,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/b7e752ec-7b2e-46e6-ac24-8b1233609c31,leading and motivating,SkillGroup
+http://data.europa.eu/esco/skill/b917784a-d7c9-437c-be6e-0de41067fa62,estimating resource needs,SkillGroup
+http://data.europa.eu/esco/skill/b94686e3-cce5-47a2-a8d8-402a0d0ed44e,core skills and competences,SkillGroup
+http://data.europa.eu/esco/skill/b99283cd-b908-4100-baa5-112692ac22b8,"promoting, selling and purchasing",SkillGroup
+http://data.europa.eu/esco/skill/ba1f6201-b206-4459-b178-706db34a851d,analysing scientific and medical data,SkillGroup
+http://data.europa.eu/esco/skill/bb99a123-88be-42a2-8758-f5a18e06ccc6,making decisions,SkillGroup
+http://data.europa.eu/esco/skill/bdcf429c-5ccf-4c3d-bb61-4c987573a35e,show entrepreneurial spirit,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/be6ab363-3de1-427f-a8ef-85d5b0250822,report facts,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/be7443ff-0747-43b8-8720-8e87fd34e692,solving problems,SkillGroup
+http://data.europa.eu/esco/skill/bf4d884f-c848-402a-b130-69c266b04164,apply basic programming skills,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/bfe4f330-d595-48c7-ab3c-f309471d6953,psychology,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/c1a13ee0-b00d-4cfa-a22c-20d284e398b0,management skills,SkillGroup
+http://data.europa.eu/esco/skill/c1b0bfc2-4932-4e03-9077-92bc56042511,manage emergency evacuation plans,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/c206d301-14b0-4bea-8028-a3749303a512,monitoring and evaluating the performance of individuals,SkillGroup
+http://data.europa.eu/esco/skill/c23e0a2f-f04b-45bc-b0dd-20571f6b502c,developing operational policies and procedures,SkillGroup
+http://data.europa.eu/esco/skill/c2a0c52c-0b4b-4180-a918-92650ea3b458,think innovatively,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/c34b06c4-d164-4e49-a784-89d47de42ec2,"designing industrial materials, systems or products",SkillGroup
+http://data.europa.eu/esco/skill/c4180af3-befd-4bd8-9a65-6a496f9d9f15,demonstrate awareness of health risks ,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/c4376e35-add7-43a0-8b2e-f5741f0df8fe,carrying out forensic and police investigations,SkillGroup
+http://data.europa.eu/esco/skill/c46fcb45-5c14-4ffa-abed-5a43f104bb22,knowledge,SkillGroup
+http://data.europa.eu/esco/skill/c53a55a1-8b2b-4d2c-b12d-626742a3833a,using digital tools for processing sound and images,SkillGroup
+http://data.europa.eu/esco/skill/c5b71c57-6f78-4c54-b332-ec75848f1095,"conducting studies, investigations and examinations",SkillGroup
+http://data.europa.eu/esco/skill/c5ff50d7-97d3-401e-90ac-e5ae756a52de,monitoring health conditions of humans and animals ,SkillGroup
+http://data.europa.eu/esco/skill/c624c6a3-b0ba-4a31-a296-0d433fe47e41,think creatively,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/c73521be-c039-4e22-b037-3b01b3f6f9d9,assisting and caring,SkillGroup
+http://data.europa.eu/esco/skill/c77db25e-bb51-4a10-b2ad-99b48b1b4a37,maintain computer hardware,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/c7f96545-46c4-451a-b284-014f4baed5ed,making decisions,SkillGroup
+http://data.europa.eu/esco/skill/c85f95ae-34fb-487b-b3d5-10803eee619d,"creating artistic, visual or instructive materials",SkillGroup
+http://data.europa.eu/esco/skill/c8f4aad2-ea23-49a2-9708-a6049c2d28ce,using precision measuring equipment,SkillGroup
+http://data.europa.eu/esco/skill/c95c29fe-3971-46b7-80e9-1f7e75ba99b3,use specific data analysis software,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/cacc62f3-2df4-4cc3-9d5d-0d014db56bd9,"using digital tools for collaboration, content creation and problem solving",SkillGroup
+http://data.europa.eu/esco/skill/caede8f1-6658-4d78-9eb4-2ad2c7ebf09b,teaching and training,SkillGroup
+http://data.europa.eu/esco/skill/cbe1b24e-00f3-4b17-94e9-1fcd34a11c3e,identifying opportunities,SkillGroup
+http://data.europa.eu/esco/skill/ccb6db6a-8538-431c-b740-5f241bdb71cf,manipulating and controlling objects and equipment,SkillGroup
+http://data.europa.eu/esco/skill/ccfbdaad-b91d-4bfe-bd0e-d30b33587f19,keep records of work progress,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/cd990eab-c6a9-4c11-b17d-b12a98f6573b,establish customer rapport,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/cd9c487e-09ad-4b82-854b-118feb01f2ed,information skills,SkillGroup
+http://data.europa.eu/esco/skill/cdb2aecd-9dca-48fd-8d56-f0aace3ab5a9,presenting general information,SkillGroup
+http://data.europa.eu/esco/skill/ce17a874-b476-491d-a7a7-5f05d32ad542,leading and motivating,SkillGroup
+http://data.europa.eu/esco/skill/cfd5ab8f-ef8a-4877-8243-ddf17ac74604,planning events and programmes,SkillGroup
+http://data.europa.eu/esco/skill/d1815c8a-7755-4fe3-bacf-68bb0b6a0b55,developing instructive or promotional materials,SkillGroup
+http://data.europa.eu/esco/skill/d2d9051a-10e1-41c5-9cfb-bbdc58016176,follow safety precautions in work practices,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/d46193e0-be7d-4a90-91cc-4caba78e19d0,engaging with others to identify needs,SkillGroup
+http://data.europa.eu/esco/skill/d62d2b4c-a6f8-439e-8a1b-4f29ab5f2c47,make decisions,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/d63f49de-cb72-4ce3-9553-a374a4f32f52,analyse data about clients,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/d6e4373a-ef2c-4b64-9dc6-4140846f6609,programming computer systems,SkillGroup
+http://data.europa.eu/esco/skill/d6e97b91-b75d-45f5-8566-667798957b0f,applying civic skills and competences,SkillGroup
+http://data.europa.eu/esco/skill/d700aa7a-0ed8-4967-a32c-4cb6075ab3b9,diagnosing health conditions,SkillGroup
+http://data.europa.eu/esco/skill/d7d2a468-587b-4a03-a305-e0a399ba69e6,listening and asking questions,SkillGroup
+http://data.europa.eu/esco/skill/d822b4b2-26c7-4bd9-970d-229c6504f615,create digital content,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/d9013e0e-e937-43d5-ab71-0e917ee882b8,manage time,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/d94e1143-3a3a-4f6a-a881-df93bf56cf23,analysing financial and economic data,SkillGroup
+http://data.europa.eu/esco/skill/dc06de9f-dd3a-4f28-b58f-b01b5ae72ab8,"communication, collaboration and creativity",SkillGroup
+http://data.europa.eu/esco/skill/dddd229b-61e1-480d-80d6-d9d9ee9b5f54,managing information,SkillGroup
+http://data.europa.eu/esco/skill/e173eaf8-c99b-405a-b0ac-0e02ce3c268d,calculating and estimating,SkillGroup
+http://data.europa.eu/esco/skill/e1746275-6d4e-4b02-b526-eeebf3052b6d,providing information and support to the public and clients,SkillGroup
+http://data.europa.eu/esco/skill/e2a5e046-3357-493e-bbdc-8d0ef82005cc,monitoring developments in area of expertise,SkillGroup
+http://data.europa.eu/esco/skill/e2bdf081-333a-414f-b8ac-93c76290f167,coaching and mentoring,SkillGroup
+http://data.europa.eu/esco/skill/e37d64dc-0f05-4ee8-b065-bf76f70d8f5c,respect confidentiality obligations,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/e4da156d-a6c4-4b29-935b-eff9c9553cf1,working in teams,SkillGroup
+http://data.europa.eu/esco/skill/e67fd42d-25f1-4124-b0be-3b1e3bfdd70c,verifying identities and documentation,SkillGroup
+http://data.europa.eu/esco/skill/e6eeb84c-ad99-42e2-b883-e6ce338aef59,planning production processes,SkillGroup
+http://data.europa.eu/esco/skill/e7219848-a27a-4bf4-8775-d367707be7c9,sales strategies,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/e84d080a-ff6d-41a7-b7b9-133e97c7bf00,thinking creatively and innovatively,SkillGroup
+http://data.europa.eu/esco/skill/eb6cc4ba-4bb8-4348-9a3b-dc419558f66a,advising on design or use of technologies,SkillGroup
+http://data.europa.eu/esco/skill/ec0401f1-f690-46be-934b-f6f5611085f5,"maintaining electrical, electronic and precision equipment",SkillGroup
+http://data.europa.eu/esco/skill/ec528c47-65f4-4187-9dc1-5a8889f84a06,analysing business operations,SkillGroup
+http://data.europa.eu/esco/skill/ecf7869e-7d87-478d-9d80-edfdcd39ec52,manage emergency care situations,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/eda8a126-08bf-4fb1-8442-fa9febabb75f,psychological theories,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/edc72cfe-78a8-4531-b00f-92992a0bb8cb,working with numbers and measures,SkillGroup
+http://data.europa.eu/esco/skill/efbb3d3b-a41c-4e0a-90a8-8e611eb1db9f,"advising on legal, regulatory or procedural matters",SkillGroup
+http://data.europa.eu/esco/skill/f08e2bd6-0366-4948-a670-1f03f130126f,create new concepts,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/f2cf57fe-d4cb-4b4a-831d-73171cc73909,"evaluating systems, programmes, equipment and products",SkillGroup
+http://data.europa.eu/esco/skill/f306bf2a-271d-4059-ba7b-e83849cb8960,performing administrative activities,SkillGroup
+http://data.europa.eu/esco/skill/f41d4cd2-58ed-4ad6-b9c1-a5175c88d392,manage facilities services,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/f4346299-e22a-4686-8e61-2c9b0cd51c7d,apply digital security measures,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/f4bcdb75-df28-441d-a52b-9730904f36a1,exercise rights and responsibilities,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/f5328159-dfe9-4f25-b8e7-a03fb0d3a991,working with computers,SkillGroup
+http://data.europa.eu/esco/skill/f5369f2f-e52b-43d8-8d31-79a6c11188d8,digital content creation,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/f5b33464-4df9-4cf3-b468-b0a2d6b3ee85,operate 3D computer graphics software,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/f5c9eef3-0495-4747-9519-d71a58d252bd,demonstrating willingness to learn,SkillGroup
+http://data.europa.eu/esco/skill/f5f15f9c-6334-4728-8dc5-3a20a00dfc37,performing calculations,SkillGroup
+http://data.europa.eu/esco/skill/f73c2c9e-b097-4fcb-95d1-659ea0bd54a3,allocating and controlling physical resources,SkillGroup
+http://data.europa.eu/esco/skill/f7fc7bf8-f41d-44af-81e3-09b88e9779e6,testing electrical and mechanical systems or equipment ,SkillGroup
+http://data.europa.eu/esco/skill/f839b1da-78b6-4466-86f4-a5798821ea20,setting up computer systems,SkillGroup
+http://data.europa.eu/esco/skill/f914df1a-c9fd-47ab-b1ec-bc7c6f572640,influence policy makers on social service issues,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/f975091a-e5a5-4472-ac17-11680e53e98f,seek innovation in current practices,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/fbf53f87-9192-4a7f-b3c9-92a8c395c719,EU law,KnowledgeSkillCompetence
+http://data.europa.eu/esco/skill/fe5eabaa-63f6-4c44-b405-fc3ded8d56cb,leading others,SkillGroup
+http://data.europa.eu/esco/skill/fff1d675-c36a-4c12-9cd4-407f21ccd06a,"processing information, ideas and concepts",SkillGroup

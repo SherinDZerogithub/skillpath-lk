@@ -1,0 +1,158 @@
+O*NET-SOC Code,Reported Job Title,Shown in My Next Move
+15-1211.00,Applications Analyst,N
+15-1211.00,Business Systems Analyst,Y
+15-1211.00,Computer Analyst,N
+15-1211.00,Computer Systems Analyst,Y
+15-1211.00,Computer Systems Consultant,N
+15-1211.00,Information Systems Analyst (ISA),N
+15-1211.00,IT Analyst (Information Technology Analyst),N
+15-1211.00,IT Systems Analyst (Information Technology Systems Analyst),N
+15-1211.00,Programmer Analyst,Y
+15-1211.00,Systems Analyst,Y
+15-1212.00,Information Security Officer,Y
+15-1212.00,Information Security Specialist,N
+15-1212.00,Information Systems Security Analyst,N
+15-1212.00,Information Systems Security Officer (ISSO),Y
+15-1212.00,Information Technology Security Analyst (IT Security Analyst),Y
+15-1212.00,Network Security Analyst,Y
+15-1212.00,Security Analyst,N
+15-1212.00,Systems Analyst,N
+15-1221.00,Computer Scientist,Y
+15-1221.00,Computer Specialist,Y
+15-1221.00,Control System Computer Scientist,Y
+15-1221.00,Research Scientist,Y
+15-1221.00,Scientific Programmer Analyst,N
+15-1231.00,Computer Network Specialist,N
+15-1231.00,IT Consultant (Information Technology Consultant),N
+15-1231.00,Network Specialist,Y
+15-1231.00,Network Support Specialist,N
+15-1231.00,Network Technical Analyst,Y
+15-1231.00,Network Technician,Y
+15-1231.00,Personal Computer Network Analyst,N
+15-1231.00,Systems Specialist,Y
+15-1232.00,Computer Support Specialist,Y
+15-1232.00,Computer Tech (Computer Technician),Y
+15-1232.00,Desktop Support Technician (Desktop Support Tech),N
+15-1232.00,Help Desk Analyst,N
+15-1232.00,Help Desk Tech (Help Desk Technician),N
+15-1232.00,IS Tech (Information Systems Technician),Y
+15-1232.00,IT Specialist (Information Technology Specialist),Y
+15-1232.00,IT Support Specialist (Information Technology Support Specialist),N
+15-1232.00,IT Tech (Information Technology Technician),N
+15-1232.00,Technical Support Specialist,N
+15-1241.00,Computer Network Technologist,Y
+15-1241.00,Network Analyst,Y
+15-1241.00,Network Consultant,N
+15-1241.00,Network Systems Consultant,N
+15-1241.00,Networking Systems Engineer,N
+15-1241.00,Solutions Architect,Y
+15-1241.00,System Programmer,N
+15-1241.00,Systems Engineer,Y
+15-1241.00,WAN Engineer (Wide Area Network Engineer),N
+15-1241.00,Wireless Network Engineer,N
+15-1242.00,Database Administration Manager,Y
+15-1242.00,Database Administrator (DBA),Y
+15-1242.00,Database Analyst,Y
+15-1242.00,Database Coordinator,N
+15-1242.00,Database Engineer,N
+15-1242.00,Database Manager,N
+15-1242.00,Development and Database Administration Manager,N
+15-1242.00,IS Admin (Information Systems Administrator),N
+15-1242.00,Systems Administrator (Systems Admin),Y
+15-1243.00,Data Architect,N
+15-1243.00,Data Engineer,N
+15-1243.00,Data Officer,N
+15-1243.00,Database Analyst,Y
+15-1243.00,Database Architect,N
+15-1243.00,Database Consultant,N
+15-1243.00,Database Developer,Y
+15-1243.00,Database Programmer,Y
+15-1243.00,Enterprise Architect,N
+15-1243.00,Information Architect,Y
+15-1243.01,Data Warehouse Analyst,Y
+15-1243.01,Data Warehouse Solution Architect,Y
+15-1244.00,Information Analyst,N
+15-1244.00,Information Technology Specialist (IT Specialist),Y
+15-1244.00,LAN Specialist (Local Area Network Specialist),N
+15-1244.00,Local Area Network Administrator (LAN Administrator),Y
+15-1244.00,Network Administrator,Y
+15-1244.00,Network Coordinator,N
+15-1244.00,Network Manager,N
+15-1244.00,Systems Administrator (Systems Admin),Y
+15-1251.00,Analyst Programmer,Y
+15-1251.00,Application Programmer Analyst,N
+15-1251.00,Computer Programmer,Y
+15-1251.00,Computer Programmer Analyst,N
+15-1251.00,Internet Programmer,N
+15-1251.00,Java Developer,N
+15-1251.00,Programmer,Y
+15-1251.00,Programmer Analyst,Y
+15-1251.00,Web Applications Programmer,N
+15-1251.00,Web Programmer,N
+15-1252.00,Application Developer,N
+15-1252.00,Application Integration Engineer,N
+15-1252.00,Developer,Y
+15-1252.00,DevOps Engineer (Development Operations Engineer),N
+15-1252.00,Infrastructure Engineer,N
+15-1252.00,Software Architect,Y
+15-1252.00,Software Developer,Y
+15-1252.00,Software Development Engineer,N
+15-1252.00,Software Engineer,Y
+15-1252.00,Systems Engineer,N
+15-1253.00,Automation Tester,N
+15-1253.00,Information Technology Analyst (IT Analyst),N
+15-1253.00,Quality Assurance Analyst (QA Analyst),Y
+15-1253.00,Quality Assurance Engineer (QA Engineer),N
+15-1253.00,Quality Engineer,N
+15-1253.00,Software Quality Assurance Analyst (SQA Analyst),N
+15-1253.00,Software Quality Assurance Engineer (SQA Engineer),Y
+15-1253.00,Software Quality Engineer,Y
+15-1253.00,Software Test Engineer,Y
+15-1253.00,Test Engineer,N
+15-1254.00,Technology Applications Engineer,N
+15-1254.00,Web Architect,Y
+15-1254.00,Web Design Specialist,Y
+15-1254.00,Web Developer,Y
+15-1254.00,Webmaster,Y
+15-1255.00,Technology Applications Engineer,N
+15-1255.00,Web Architect,Y
+15-1255.00,Web Design Specialist,Y
+15-1255.00,Web Designer,Y
+15-1255.00,Webmaster,Y
+15-1255.01,Design Director,Y
+15-1255.01,Designer,Y
+15-1255.01,Environmental Artist,N
+15-1255.01,Game Design Consultant,N
+15-1255.01,Game Designer,Y
+15-1255.01,Gamemaster,N
+15-1255.01,Level Designer,N
+15-1255.01,World Designer,Y
+15-1299.01,Corporate Webmaster,Y
+15-1299.01,Web Administrator,N
+15-1299.01,Web Content Coordinator,N
+15-1299.01,Web Content Manager,N
+15-1299.01,Web Director,N
+15-1299.01,Web Manager,N
+15-1299.01,Web Site Manager,Y
+15-1299.01,Web Technologies Administrator,Y
+15-1299.01,Webmaster,Y
+15-1299.05,BISO (Business Information Security Officer),N
+15-1299.05,Cloud Engineer,N
+15-1299.05,Engineer,N
+15-1299.05,Information Security Auditor,Y
+15-1299.05,Information Security System Engineer,Y
+15-1299.05,Infrastructure Security Engineer,Y
+15-1299.05,Security Analyst,N
+15-1299.05,Security Data Scientist,N
+15-1299.05,Security Engineer,Y
+15-1299.05,Systems Engineer,N
+15-1299.08,Infrastructure Engineer,Y
+15-1299.08,IT Architect (Information Technology Architect),Y
+15-1299.08,IT Engineer (Information Technology Engineer),N
+15-1299.08,Network and Infrastructure Engineer,N
+15-1299.08,Solutions Architect,Y
+15-1299.08,Systems Application Engineer,N
+15-1299.08,Systems Architect,N
+15-1299.08,Systems Consultant,N
+15-1299.08,Systems Engineer,Y
+15-1299.08,Web Architect,N

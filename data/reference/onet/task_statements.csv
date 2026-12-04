@@ -1,0 +1,510 @@
+O*NET-SOC Code,Task ID,Task,Task Type,Incumbents Responding,Date,Domain Source
+15-1211.00,20950,Troubleshoot program and system malfunctions to restore normal functioning.,Core,65,08/2023,Incumbent
+15-1211.00,3464,"Provide staff and users with assistance solving computer-related problems, such as malfunctions and program problems.",Core,65,08/2023,Incumbent
+15-1211.00,3465,"Test, maintain, and monitor computer programs and systems, including coordinating the installation of computer programs and systems.",Core,65,08/2023,Incumbent
+15-1211.00,3482,"Use the computer in the analysis and solution of business problems, such as development of integrated production and inventory control and cost analysis systems.",Core,65,08/2023,Incumbent
+15-1211.00,3468,Coordinate and link the computer systems within an organization to increase compatibility so that information can be shared.,Core,65,08/2023,Incumbent
+15-1211.00,3466,"Use object-oriented programming languages, as well as client and server applications development processes and multimedia and Internet technology.",Core,64,08/2023,Incumbent
+15-1211.00,3474,"Analyze information processing or computation needs and plan and design computer systems, using techniques such as structured analysis, data modeling, and information engineering.",Core,65,08/2023,Incumbent
+15-1211.00,3469,Consult with management to ensure agreement on system principles.,Core,65,08/2023,Incumbent
+15-1211.00,3484,Specify inputs accessed by the system and plan the distribution and use of the results.,Core,65,08/2023,Incumbent
+15-1211.00,3470,Expand or modify system to serve new purposes or improve work flow.,Core,65,08/2023,Incumbent
+15-1211.00,3473,Train staff and users to work with computer systems and programs.,Core,65,08/2023,Incumbent
+15-1211.00,3475,Assess the usefulness of pre-developed application packages and adapt them to a user environment.,Core,64,08/2023,Incumbent
+15-1211.00,3472,Determine computer software or hardware needed to set up or alter systems.,Core,65,08/2023,Incumbent
+15-1211.00,3480,"Read manuals, periodicals, and technical reports to learn how to develop programs that meet staff and user requirements.",Core,65,08/2023,Incumbent
+15-1211.00,3477,"Develop, document, and revise system design procedures, test procedures, and quality standards.",Core,65,08/2023,Incumbent
+15-1211.00,3479,Recommend new equipment or software packages.,Core,65,08/2023,Incumbent
+15-1211.00,3476,Define the goals of the system and devise flow charts and diagrams describing logical operational steps of programs.,Core,65,08/2023,Incumbent
+15-1211.00,3467,Confer with clients regarding the nature of the information processing or computation needs a computer program is to address.,Core,65,08/2023,Incumbent
+15-1211.00,3478,"Review and analyze computer printouts and performance indicators to locate code problems, and correct errors by correcting codes.",Supplemental,65,08/2023,Incumbent
+15-1211.00,3471,"Interview or survey workers, observe job performance, or perform the job to determine what information is processed and how it is processed.",Supplemental,65,08/2023,Incumbent
+15-1211.00,3481,Supervise computer programmers or other systems analysts or serve as project leaders for particular systems projects.,Supplemental,65,08/2023,Incumbent
+15-1211.00,3483,Prepare cost-benefit and return-on-investment analyses to aid in decisions on system implementation.,Supplemental,65,08/2023,Incumbent
+15-1212.00,5314,"Develop plans to safeguard computer files against accidental or unauthorized modification, destruction, or disclosure and to meet emergency data processing needs.",Core,72,08/2018,Incumbent
+15-1212.00,5316,Monitor current reports of computer viruses to determine when to update virus protection systems.,Core,72,08/2018,Incumbent
+15-1212.00,5321,Encrypt data transmissions and erect firewalls to conceal confidential information as it is being transmitted and to keep out tainted digital transfers.,Core,72,08/2018,Incumbent
+15-1212.00,5320,Perform risk assessments and execute tests of data processing system to ensure functioning of data processing activities and security measures.,Core,72,08/2018,Incumbent
+15-1212.00,5317,"Modify computer security files to incorporate new software, correct errors, or change individual access status.",Core,72,08/2018,Incumbent
+15-1212.00,5323,Review violations of computer security procedures and discuss procedures with violators to ensure violations are not repeated.,Core,72,08/2018,Incumbent
+15-1212.00,5322,"Document computer security and emergency measures policies, procedures, and tests.",Core,72,08/2018,Incumbent
+15-1212.00,5315,"Confer with users to discuss issues such as computer data access needs, security violations, and programming changes.",Core,72,08/2018,Incumbent
+15-1212.00,5319,Monitor use of data files and regulate access to safeguard information in computer files.,Core,71,08/2018,Incumbent
+15-1212.00,5318,Coordinate implementation of computer system plan with establishment personnel and outside vendors.,Core,72,08/2018,Incumbent
+15-1212.00,5313,Train users and promote security awareness to ensure system security and to improve server and network efficiency.,Core,72,08/2018,Incumbent
+15-1221.00,14623,Analyze problems to develop solutions involving computer hardware and software.,Core,49,08/2019,Incumbent
+15-1221.00,14626,"Apply theoretical expertise and innovation to create or apply new technology, such as adapting principles for applying computers to new uses.",Core,49,08/2019,Incumbent
+15-1221.00,14624,Assign or schedule tasks to meet work priorities and goals.,Core,48,08/2019,Incumbent
+15-1221.00,14628,"Meet with managers, vendors, and others to solicit cooperation and resolve problems.",Core,48,08/2019,Incumbent
+15-1221.00,14633,Design computers and the software that runs them.,Core,48,08/2019,Incumbent
+15-1221.00,14629,"Conduct logical analyses of business, scientific, engineering, and other technical problems, formulating mathematical models of problems for solution by computers.",Core,49,08/2019,Incumbent
+15-1221.00,14625,Evaluate project plans and proposals to assess feasibility issues.,Core,48,08/2019,Incumbent
+15-1221.00,14635,"Participate in multidisciplinary projects in areas such as virtual reality, human-computer interaction, or robotics.",Core,49,08/2019,Incumbent
+15-1221.00,14627,"Consult with users, management, vendors, and technicians to determine computing needs and system requirements.",Core,49,08/2019,Incumbent
+15-1221.00,14630,"Develop and interpret organizational goals, policies, and procedures.",Core,49,08/2019,Incumbent
+15-1221.00,14632,"Develop performance standards, and evaluate work in light of established standards.",Core,48,08/2019,Incumbent
+15-1221.00,14634,"Maintain network hardware and software, direct network security measures, and monitor networks to ensure availability to system users.",Supplemental,48,08/2019,Incumbent
+15-1221.00,14637,"Direct daily operations of departments, coordinating project activities with other departments.",Supplemental,48,08/2019,Incumbent
+15-1221.00,14631,Participate in staffing decisions and direct training of subordinates.,Supplemental,48,08/2019,Incumbent
+15-1221.00,14636,"Approve, prepare, monitor, and adjust operational budgets.",Supplemental,49,08/2019,Incumbent
+15-1231.00,19004,Back up network data.,Core,117,07/2014,Incumbent
+15-1231.00,18991,Configure security settings or access permissions for groups or individuals.,Core,118,07/2014,Incumbent
+15-1231.00,19003,Analyze and report computer network security breaches or attempted breaches.,Core,116,07/2014,Incumbent
+15-1231.00,18995,"Identify the causes of networking problems, using diagnostic testing software and equipment.",Core,118,07/2014,Incumbent
+15-1231.00,18993,Document network support activities.,Core,115,07/2014,Incumbent
+15-1231.00,18992,Configure wide area network (WAN) or local area network (LAN) routers or related equipment.,Core,117,07/2014,Incumbent
+15-1231.00,18997,"Install network software, including security or firewall software.",Core,117,07/2014,Incumbent
+15-1231.00,19002,Troubleshoot network or connectivity problems for users or user groups.,Core,117,07/2014,Incumbent
+15-1231.00,19010,Provide telephone support related to networking or connectivity issues.,Core,117,07/2014,Incumbent
+15-1231.00,18994,"Evaluate local area network (LAN) or wide area network (WAN) performance data to ensure sufficient availability or speed, to identify network problems, or for disaster recovery purposes.",Core,118,07/2014,Incumbent
+15-1231.00,18989,"Analyze network data to determine network usage, disk space availability, or server function.",Core,117,07/2014,Incumbent
+15-1231.00,19000,Perform routine maintenance or standard repairs to networking components or equipment.,Core,116,07/2014,Incumbent
+15-1231.00,18990,"Configure and define parameters for installation or testing of local area network (LAN), wide area network (WAN), hubs, routers, switches, controllers, multiplexers, or related networking equipment.",Core,116,07/2014,Incumbent
+15-1231.00,18998,"Install new hardware or software systems or components, ensuring integration with existing network systems.",Core,116,07/2014,Incumbent
+15-1231.00,19001,"Test computer software or hardware, using standard diagnostic testing equipment and procedures.",Core,116,07/2014,Incumbent
+15-1231.00,18999,"Install or repair network cables, including fiber optic cables.",Core,116,07/2014,Incumbent
+15-1231.00,19009,"Monitor industry Web sites or publications for information about patches, releases, viruses, or potential problem identification.",Core,117,07/2014,Incumbent
+15-1231.00,19006,Create or update technical documentation for network installations or changes to existing installations.,Core,117,07/2014,Incumbent
+15-1231.00,19014,Train users in procedures related to network applications software or related systems.,Core,117,07/2014,Incumbent
+15-1231.00,19013,Test repaired items to ensure proper operation.,Core,116,07/2014,Incumbent
+15-1231.00,18996,Install and configure wireless networking equipment.,Core,117,07/2014,Incumbent
+15-1231.00,19008,Maintain logs of network activity.,Core,115,07/2014,Incumbent
+15-1231.00,19007,Document help desk requests and resolutions.,Core,117,07/2014,Incumbent
+15-1231.00,19011,Research hardware or software products to meet technical networking or security needs.,Core,117,07/2014,Incumbent
+15-1231.00,19005,"Create or revise user instructions, procedures, or manuals.",Core,116,07/2014,Incumbent
+15-1231.00,19012,Run monthly network reports.,Core,115,07/2014,Incumbent
+15-1232.00,1285,Oversee the daily performance of computer systems.,Core,73,08/2023,Incumbent
+15-1232.00,1286,"Set up equipment for employee use, performing or ensuring proper installation of cables, operating systems, or appropriate software.",Core,72,08/2023,Incumbent
+15-1232.00,1288,"Read technical manuals, confer with users, or conduct computer diagnostics to investigate and resolve problems or to provide technical assistance and support.",Core,72,08/2023,Incumbent
+15-1232.00,1282,Answer user inquiries regarding computer software or hardware operation to resolve problems.,Core,73,08/2023,Incumbent
+15-1232.00,1284,"Install and perform minor repairs to hardware, software, or peripheral equipment, following design or installation specifications.",Core,73,08/2023,Incumbent
+15-1232.00,1289,"Confer with staff, users, and management to establish requirements for new systems or modifications.",Core,72,08/2023,Incumbent
+15-1232.00,1283,Enter commands and observe system functioning to verify correct operations and detect errors.,Core,73,08/2023,Incumbent
+15-1232.00,1287,"Maintain records of daily data communication transactions, problems and remedial actions taken, or installation activities.",Core,72,08/2023,Incumbent
+15-1232.00,1291,Refer major hardware or software problems or defective products to vendors or technicians for service.,Core,73,08/2023,Incumbent
+15-1232.00,1292,"Prepare evaluations of software or hardware, and recommend improvements or upgrades.",Core,72,08/2023,Incumbent
+15-1232.00,1290,"Develop training materials and procedures, or train users in the proper use of hardware or software.",Core,72,08/2023,Incumbent
+15-1232.00,1295,Inspect equipment and read order sheets to prepare for delivery to users.,Core,73,08/2023,Incumbent
+15-1232.00,1293,"Read trade magazines and technical manuals, or attend conferences and seminars to maintain knowledge of hardware and software.",Core,73,08/2023,Incumbent
+15-1232.00,1297,"Conduct office automation feasibility studies, including workflow analysis, space design, or cost comparison analysis.",Supplemental,73,08/2023,Incumbent
+15-1232.00,15204,"Hire, supervise, and direct workers engaged in special project work, problem-solving, monitoring, and installation of data communication equipment and software.",Supplemental,73,08/2023,Incumbent
+15-1232.00,1296,Modify and customize commercial programs for internal needs.,Supplemental,73,08/2023,Incumbent
+15-1241.00,18968,Develop disaster recovery plans.,Core,19,08/2024,Occupational Expert
+15-1241.00,18971,"Develop or recommend network security measures, such as firewalls, network security audits, or automated security probes.",Core,20,08/2024,Occupational Expert
+15-1241.00,18965,Develop and implement solutions for network problems.,Core,20,08/2024,Occupational Expert
+15-1241.00,18977,"Maintain networks by performing activities such as file addition, deletion, or backup.",Core,19,08/2024,Occupational Expert
+15-1241.00,18960,"Coordinate network operations, maintenance, repairs, or upgrades.",Core,20,08/2024,Occupational Expert
+15-1241.00,18959,Coordinate installation of new equipment.,Core,20,08/2024,Occupational Expert
+15-1241.00,18979,"Monitor and analyze network performance and reports on data input or output to detect problems, identify inefficient use of computer resources, or perform capacity planning.",Core,20,08/2024,Occupational Expert
+15-1241.00,18969,Develop network-related documentation.,Core,19,08/2024,Occupational Expert
+15-1241.00,18966,"Develop and write procedures for installation, use, or troubleshooting of communications hardware or software.",Core,19,08/2024,Occupational Expert
+15-1241.00,18980,"Participate in network technology upgrade or expansion projects, including installation of hardware and software and integration testing.",Core,20,08/2024,Occupational Expert
+15-1241.00,18962,"Design, build, or operate equipment configuration prototypes, including network hardware, software, servers, or server operation systems.",Core,20,08/2024,Occupational Expert
+15-1241.00,18956,Adjust network sizes to meet volume or capacity demands.,Core,20,08/2024,Occupational Expert
+15-1241.00,18958,Communicate with system users to ensure accounts are set up properly or to diagnose and solve operational problems.,Core,20,08/2024,Occupational Expert
+15-1241.00,18967,"Develop conceptual, logical, or physical network designs.",Core,20,08/2024,Occupational Expert
+15-1241.00,18975,Evaluate network designs to determine whether customer requirements are met efficiently and effectively.,Core,20,08/2024,Occupational Expert
+15-1241.00,18988,"Communicate with vendors to gather information about products, alert them to future needs, resolve problems, or address system maintenance issues.",Core,20,08/2024,Occupational Expert
+15-1241.00,18972,Develop plans or budgets for network equipment replacement.,Core,20,08/2024,Occupational Expert
+15-1241.00,18957,"Communicate with customers, sales staff, or marketing staff to determine customer needs.",Core,20,08/2024,Occupational Expert
+15-1241.00,18964,"Determine specific network hardware or software requirements, such as platforms, interfaces, bandwidths, or routine schemas.",Core,20,08/2024,Occupational Expert
+15-1241.00,18982,"Prepare detailed network specifications, including diagrams, charts, equipment configurations, or recommended technologies.",Core,20,08/2024,Occupational Expert
+15-1241.00,18985,Supervise engineers or other staff in the design or implementation of network solutions.,Core,20,08/2024,Occupational Expert
+15-1241.00,18984,Research and test new or modified hardware or software products to determine performance and interoperability.,Core,20,08/2024,Occupational Expert
+15-1241.00,18974,Estimate time and materials needed to complete projects.,Core,20,08/2024,Occupational Expert
+15-1241.00,18963,"Design, organize, and deliver product awareness, skills transfer, or product education sessions for staff or suppliers.",Core,20,08/2024,Occupational Expert
+15-1241.00,18976,Explain design specifications to integration or test engineers.,Core,20,08/2024,Occupational Expert
+15-1241.00,18973,"Develop procedures to track, project, or report network availability, reliability, capacity, or utilization.",Core,20,08/2024,Occupational Expert
+15-1241.00,18961,Coordinate network or design activities with designers of associated networks.,Core,20,08/2024,Occupational Expert
+15-1241.00,18983,"Prepare or monitor project schedules, budgets, or cost control systems.",Core,20,08/2024,Occupational Expert
+15-1241.00,18981,Prepare design presentations and proposals for staff or customers.,Core,20,08/2024,Occupational Expert
+15-1241.00,18986,Use network computer-aided design (CAD) software packages to optimize network designs.,Core,20,08/2024,Occupational Expert
+15-1241.00,18987,"Visit vendors, attend conferences or training sessions, or study technical journals to keep up with changes in technology.",Supplemental,20,08/2024,Occupational Expert
+15-1241.00,18970,Develop or maintain project reporting systems.,Supplemental,20,08/2024,Occupational Expert
+15-1241.00,18978,"Maintain or coordinate the maintenance of network peripherals, such as printers.",Supplemental,20,08/2024,Occupational Expert
+15-1242.00,1299,Modify existing databases and database management systems or direct programmers and analysts to make changes.,Core,67,08/2023,Incumbent
+15-1242.00,1301,"Plan, coordinate, and implement security measures to safeguard information in computer files against accidental or unauthorized damage, modification or disclosure.",Core,67,08/2023,Incumbent
+15-1242.00,21649,Plan and install upgrades of database management system software to enhance database performance.,Core,67,08/2023,Incumbent
+15-1242.00,1305,Specify users and user access levels for each segment of database.,Core,67,08/2023,Incumbent
+15-1242.00,21651,Test changes to database applications or systems.,Core,67,08/2023,Incumbent
+15-1242.00,1300,"Test programs or databases, correct errors, and make necessary modifications.",Core,67,08/2023,Incumbent
+15-1242.00,1303,Train users and answer questions.,Core,67,08/2023,Incumbent
+15-1242.00,21650,Provide technical support to junior staff or clients.,Core,67,08/2023,Incumbent
+15-1242.00,1302,"Approve, schedule, plan, and supervise the installation and testing of new products and improvements to computer systems, such as the installation of new databases.",Core,67,08/2023,Incumbent
+15-1242.00,1298,Develop standards and guidelines for the use and acquisition of software and to protect vulnerable information.,Core,67,08/2023,Incumbent
+15-1242.00,1313,"Write and code logical and physical database descriptions and specify identifiers of database to management system, or direct others in coding descriptions.",Core,67,08/2023,Incumbent
+15-1242.00,1306,"Develop data models describing data elements and how they are used, following procedures and using pen, template, or computer software.",Core,67,08/2023,Incumbent
+15-1242.00,1311,Select and enter codes to monitor database performance and to create production databases.,Core,67,08/2023,Incumbent
+15-1242.00,21648,"Identify, evaluate and recommend hardware or software technologies to achieve desired database performance.",Core,67,08/2023,Incumbent
+15-1242.00,1309,Review procedures in database management system manuals to make changes to database.,Core,67,08/2023,Incumbent
+15-1242.00,1312,Identify and evaluate industry trends in database systems to serve as a source of information and advice for upper management.,Supplemental,67,08/2023,Incumbent
+15-1242.00,1314,"Review workflow charts developed by programmer analyst to understand tasks computer will perform, such as updating records.",Supplemental,67,08/2023,Incumbent
+15-1242.00,1315,Revise company definition of data as defined in data dictionary.,Supplemental,67,08/2023,Incumbent
+15-1243.00,16115,Develop and document database architectures.,Core,21,08/2023,Occupational Expert
+15-1243.00,16113,"Collaborate with system architects, software architects, design analysts, and others to understand business or industry requirements.",Core,21,08/2023,Occupational Expert
+15-1243.00,16114,"Develop database architectural strategies at the modeling, design and implementation stages to address business or industry requirements.",Core,21,08/2023,Occupational Expert
+15-1243.00,16109,"Design databases to support business applications, ensuring system scalability, security, performance, and reliability.",Core,21,08/2023,Occupational Expert
+15-1243.00,16108,"Develop data models for applications, metadata tables, views or related database structures.",Core,21,08/2023,Occupational Expert
+15-1243.00,16110,"Design database applications, such as interfaces, data transfer mechanisms, global temporary tables, data partitions, and function-based indexes to enable efficient access of the generic database structure.",Core,21,08/2023,Occupational Expert
+15-1243.00,21653,"Develop methods for integrating different products so they work properly together, such as customizing commercial databases to fit specific needs.",Core,21,08/2023,Occupational Expert
+15-1243.00,16112,Create and enforce database development standards.,Core,21,08/2023,Occupational Expert
+15-1243.00,16105,"Document and communicate database schemas, using accepted notations.",Core,21,08/2023,Occupational Expert
+15-1243.00,21652,"Develop data model describing data elements and their use, following procedures and using pen, template or computer software.",Core,21,08/2023,Occupational Expert
+15-1243.00,21659,Work as part of a project team to coordinate database development and determine project scope and limitations.,Core,21,08/2023,Occupational Expert
+15-1243.00,21655,Identify and evaluate industry trends in database systems to serve as a source of information and advice for upper management.,Core,21,08/2023,Occupational Expert
+15-1243.00,16100,"Set up database clusters, backup, or recovery processes.",Core,21,08/2023,Occupational Expert
+15-1243.00,16111,"Demonstrate database technical functionality, such as performance, security and reliability.",Core,21,08/2023,Occupational Expert
+15-1243.00,16107,Develop load-balancing processes to eliminate down time for backup processes.,Core,21,08/2023,Occupational Expert
+15-1243.00,16102,Plan and install upgrades of database management system software to enhance database performance.,Core,21,08/2023,Occupational Expert
+15-1243.00,16101,"Identify, evaluate and recommend hardware or software technologies to achieve desired database performance.",Core,21,08/2023,Occupational Expert
+15-1243.00,21657,"Test programs or databases, correct errors, and make necessary modifications.",Core,21,08/2023,Occupational Expert
+15-1243.00,16104,Identify and correct deviations from database development standards.,Core,21,08/2023,Occupational Expert
+15-1243.00,21656,Review project requests describing database user needs to estimate time and cost required to accomplish project.,Core,21,08/2023,Occupational Expert
+15-1243.00,21660,"Write and code logical and physical database descriptions, and specify identifiers of database to management system or direct others in coding descriptions.",Core,21,08/2023,Occupational Expert
+15-1243.00,16106,"Develop or maintain archived procedures, procedural codes, or queries for applications.",Core,21,08/2023,Occupational Expert
+15-1243.00,16099,Provide technical support to junior staff or clients.,Core,21,08/2023,Occupational Expert
+15-1243.00,21654,"Establish and calculate optimum values for database parameters, using manuals and calculators.",Core,21,08/2023,Occupational Expert
+15-1243.00,21658,Train users and answer questions.,Supplemental,21,08/2023,Occupational Expert
+15-1243.01,16132,"Develop data warehouse process models, including sourcing, loading, transformation, and extraction.",Core,23,08/2018,Occupational Expert
+15-1243.01,16121,"Verify the structure, accuracy, or quality of warehouse data.",Core,23,08/2018,Occupational Expert
+15-1243.01,16124,"Map data between source systems, data warehouses, and data marts.",Core,23,08/2018,Occupational Expert
+15-1243.01,16126,"Develop and implement data extraction procedures from other systems, such as administration, billing, or claims.",Core,23,08/2018,Occupational Expert
+15-1243.01,16128,Design and implement warehouse database structures.,Core,23,08/2018,Occupational Expert
+15-1243.01,16127,"Develop or maintain standards, such as organization, structure, or nomenclature, for the design of data warehouse elements, such as data architectures, models, tools, and databases.",Core,23,08/2018,Occupational Expert
+15-1243.01,16118,Provide or coordinate troubleshooting support for data warehouses.,Core,23,08/2018,Occupational Expert
+15-1243.01,16120,"Write new programs or modify existing programs to meet customer requirements, using current programming languages and technologies.",Core,23,08/2018,Occupational Expert
+15-1243.01,16133,"Design, implement, or operate comprehensive data warehouse systems to balance optimization of data access with batch loading and resource utilization factors, according to customer requirements.",Core,23,08/2018,Occupational Expert
+15-1243.01,16123,"Perform system analysis, data analysis or programming, using a variety of computer languages and procedures.",Core,23,08/2018,Occupational Expert
+15-1243.01,16129,"Create supporting documentation, such as metadata and diagrams of entity relationships, business processes, and process flow.",Core,23,08/2018,Occupational Expert
+15-1243.01,16131,Create or implement metadata processes and frameworks.,Core,23,08/2018,Occupational Expert
+15-1243.01,16117,"Review designs, codes, test plans, or documentation to ensure quality.",Core,23,08/2018,Occupational Expert
+15-1243.01,16130,"Create plans, test files, and scripts for data warehouse testing, ranging from unit to integration testing.",Core,23,08/2018,Occupational Expert
+15-1243.01,16122,"Select methods, techniques, or criteria for data warehousing evaluative procedures.",Core,23,08/2018,Occupational Expert
+15-1243.01,16125,"Implement business rules via stored procedures, middleware, or other technologies.",Core,23,08/2018,Occupational Expert
+15-1243.01,16119,Prepare functional or technical documentation for data warehouses.,Core,23,08/2018,Occupational Expert
+15-1243.01,16116,Test software systems or applications for software enhancements or new products.,Core,23,08/2018,Occupational Expert
+15-1244.00,1318,"Maintain and administer computer networks and related computing environments, including computer hardware, systems software, applications software, and all configurations.",Core,123,07/2017,Incumbent
+15-1244.00,1317,Perform data backups and disaster recovery operations.,Core,123,07/2017,Incumbent
+15-1244.00,15205,"Diagnose, troubleshoot, and resolve hardware, software, or other network and system problems, and replace defective components when necessary.",Core,123,07/2017,Incumbent
+15-1244.00,15206,"Configure, monitor, and maintain email applications or virus protection software.",Core,123,07/2017,Incumbent
+15-1244.00,1320,Operate master consoles to monitor the performance of computer systems and networks and to coordinate computer network access and use.,Core,123,07/2017,Incumbent
+15-1244.00,1325,Monitor network performance to determine whether adjustments are needed and where changes will be needed in the future.,Core,123,07/2017,Incumbent
+15-1244.00,1319,"Plan, coordinate, and implement network security measures to protect data, software, and hardware.",Core,123,07/2017,Incumbent
+15-1244.00,1329,Analyze equipment performance records to determine the need for repair or replacement.,Core,123,07/2017,Incumbent
+15-1244.00,1324,Confer with network users about solutions to existing system problems.,Core,123,07/2017,Incumbent
+15-1244.00,1323,"Recommend changes to improve systems and network configurations, and determine hardware or software requirements related to such changes.",Core,123,07/2017,Incumbent
+15-1244.00,1322,"Design, configure, and test computer hardware, networking software and operating system software.",Core,123,07/2017,Incumbent
+15-1244.00,1321,"Perform routine network startup and shutdown procedures, and maintain control records.",Core,123,07/2017,Incumbent
+15-1244.00,1327,"Load computer tapes and disks, and install software and printer paper or forms.",Core,123,07/2017,Incumbent
+15-1244.00,1326,Train people in computer system use.,Core,123,07/2017,Incumbent
+15-1244.00,1330,"Maintain logs related to network functions, as well as maintenance and repair records.",Core,123,07/2017,Incumbent
+15-1244.00,1328,"Gather data pertaining to customer needs, and use the information to identify, predict, interpret, and evaluate system and network requirements.",Core,123,07/2017,Incumbent
+15-1244.00,1333,Coordinate with vendors and with company personnel to facilitate purchases.,Core,123,07/2017,Incumbent
+15-1244.00,15208,"Implement and provide technical support for voice services and equipment, such as private branch exchange, voice mail system, and telecom system.",Supplemental,123,07/2017,Incumbent
+15-1244.00,1332,Maintain an inventory of parts for emergency repairs.,Supplemental,123,07/2017,Incumbent
+15-1244.00,15207,"Research new technologies by attending seminars, reading trade articles, or taking classes, and implement or recommend the implementation of new technologies.",Supplemental,122,07/2017,Incumbent
+15-1251.00,1273,"Write, analyze, review, and rewrite programs, using workflow chart and diagram, and applying knowledge of computer capabilities, subject matter, and symbolic logic.",Core,70,08/2018,Incumbent
+15-1251.00,1267,Correct errors by making appropriate changes and rechecking the program to ensure that the desired results are produced.,Core,70,08/2018,Incumbent
+15-1251.00,1272,"Perform or direct revision, repair, or expansion of existing programs to increase operating efficiency or adapt to new requirements.",Core,70,08/2018,Incumbent
+15-1251.00,1270,"Write, update, and maintain computer programs or software packages to handle specific jobs such as tracking inventory, storing or retrieving data, or controlling other equipment.",Core,70,08/2018,Incumbent
+15-1251.00,1271,"Consult with managerial, engineering, and technical personnel to clarify program intent, identify problems, and suggest changes.",Core,70,08/2018,Incumbent
+15-1251.00,1268,Conduct trial runs of programs and software applications to be sure they will produce the desired information and that the instructions are correct.,Core,70,08/2018,Incumbent
+15-1251.00,1276,"Prepare detailed workflow charts and diagrams that describe input, output, and logical operation, and convert them into a series of instructions coded in a computer language.",Core,70,08/2018,Incumbent
+15-1251.00,1269,"Compile and write documentation of program development and subsequent revisions, inserting comments in the coded instructions so others can understand the program.",Core,69,08/2018,Incumbent
+15-1251.00,1278,Consult with and assist computer operators or system analysts to define and resolve problems in running computer programs.,Core,69,08/2018,Incumbent
+15-1251.00,1277,Perform systems analysis and programming tasks to maintain and control the use of computer systems software as a systems programmer.,Core,69,08/2018,Incumbent
+15-1251.00,1274,Write or contribute to instructions or manuals to guide end users.,Core,70,08/2018,Incumbent
+15-1251.00,1275,"Investigate whether networks, workstations, the central processing unit of the system, or peripheral equipment are responding to a program's instructions.",Core,69,08/2018,Incumbent
+15-1251.00,1279,"Assign, coordinate, and review work and activities of programming personnel.",Core,70,08/2018,Incumbent
+15-1251.00,1281,Train subordinates in programming and program coding.,Supplemental,70,08/2018,Incumbent
+15-1251.00,21049,Develop Web sites.,Supplemental,70,08/2018,Incumbent
+15-1251.00,21050,Train users on the use and function of computer programs.,Supplemental,70,08/2018,Incumbent
+15-1251.00,1280,Collaborate with computer manufacturers and other users to develop new programming methods.,Supplemental,70,08/2018,Incumbent
+15-1252.00,21662,Analyze user needs and software requirements to determine feasibility of design within time and cost constraints.,Core,72,08/2025,Incumbent
+15-1252.00,21669,"Develop or direct software system testing or validation procedures, programming, or documentation.",Core,72,08/2025,Incumbent
+15-1252.00,21664,"Confer with systems analysts, engineers, programmers and others to design systems and to obtain information on project limitations and capabilities, performance requirements and interfaces.",Core,72,08/2025,Incumbent
+15-1252.00,21670,"Modify existing software to correct errors, adapt it to new hardware, or upgrade interfaces and improve performance.",Core,72,08/2025,Incumbent
+15-1252.00,21673,"Prepare reports or correspondence concerning project specifications, activities, or status.",Core,72,08/2025,Incumbent
+15-1252.00,21661,"Analyze information to determine, recommend, and plan installation of a new system or modification of an existing system.",Core,72,08/2025,Incumbent
+15-1252.00,21676,"Store, retrieve, and manipulate data for analysis of system capabilities and requirements.",Core,72,08/2025,Incumbent
+15-1252.00,21667,"Design, develop and modify software systems, using scientific analysis and mathematical models to predict and measure outcomes and consequences of design.",Core,72,08/2025,Incumbent
+15-1252.00,21668,Determine system performance standards.,Core,72,08/2025,Incumbent
+15-1252.00,21665,"Consult with customers or other departments on project status, proposals, or technical issues, such as software system design or maintenance.",Core,72,08/2025,Incumbent
+15-1252.00,21663,Confer with data processing or project managers to obtain information on limitations or capabilities for data processing projects.,Core,72,08/2025,Incumbent
+15-1252.00,21671,Monitor functioning of equipment to ensure system operates in conformance with specifications.,Supplemental,72,08/2025,Incumbent
+15-1252.00,21666,Coordinate installation of software system.,Supplemental,72,08/2025,Incumbent
+15-1252.00,21678,"Supervise the work of programmers, technologists and technicians and other engineering and scientific personnel.",Supplemental,71,08/2025,Incumbent
+15-1252.00,21677,"Supervise and assign work to programmers, designers, technologists, technicians, or other engineering or scientific personnel.",Supplemental,72,08/2025,Incumbent
+15-1252.00,21672,"Obtain and evaluate information on factors such as reporting formats required, costs, or security needs to determine hardware configuration.",Supplemental,72,08/2025,Incumbent
+15-1252.00,21679,Train users to use new or modified equipment.,Supplemental,72,08/2025,Incumbent
+15-1253.00,14642,"Identify, analyze, and document problems with program function, output, online screen, or content.",Core,33,08/2022,Occupational Expert
+15-1253.00,14641,"Document software defects, using a bug tracking system, and report defects to software developers.",Core,34,08/2022,Occupational Expert
+15-1253.00,14640,"Develop testing programs that address areas such as database impacts, software scenarios, regression testing, negative testing, error or bug retests, or usability.",Core,34,08/2022,Occupational Expert
+15-1253.00,14638,"Design test plans, scenarios, scripts, or procedures.",Core,34,08/2022,Occupational Expert
+15-1253.00,14648,Document test procedures to ensure replicability and compliance with standards.,Core,33,08/2022,Occupational Expert
+15-1253.00,14653,Provide feedback and recommendations to developers on software usability and functionality.,Core,34,08/2022,Occupational Expert
+15-1253.00,14652,"Install, maintain, or use software testing programs.",Core,34,08/2022,Occupational Expert
+15-1253.00,14639,Test system modifications to prepare for implementation.,Core,34,08/2022,Occupational Expert
+15-1253.00,14644,Create or maintain databases of known test defects.,Core,34,08/2022,Occupational Expert
+15-1253.00,14649,"Develop or specify standards, methods, or procedures to determine product quality or release readiness.",Core,34,08/2022,Occupational Expert
+15-1253.00,14643,Monitor bug resolution efforts and track successes.,Core,34,08/2022,Occupational Expert
+15-1253.00,14650,Update automated test scripts to ensure currency.,Core,34,08/2022,Occupational Expert
+15-1253.00,14646,"Participate in product design reviews to provide input on functional requirements, product designs, schedules, or potential problems.",Core,34,08/2022,Occupational Expert
+15-1253.00,14645,Plan test schedules or strategies in accordance with project scope or delivery dates.,Core,34,08/2022,Occupational Expert
+15-1253.00,14654,Monitor program performance to ensure efficient and problem-free operations.,Core,33,08/2022,Occupational Expert
+15-1253.00,14655,"Conduct software compatibility tests with programs, hardware, operating systems, or network environments.",Core,34,08/2022,Occupational Expert
+15-1253.00,14651,Investigate customer problems referred by technical support.,Core,34,08/2022,Occupational Expert
+15-1253.00,14647,"Review software documentation to ensure technical accuracy, compliance, or completeness, or to mitigate risks.",Core,34,08/2022,Occupational Expert
+15-1253.00,14658,"Identify program deviance from standards, and suggest modifications to ensure compliance.",Core,34,08/2022,Occupational Expert
+15-1253.00,14661,"Perform initial debugging procedures by reviewing configuration files, logs, or code pieces to determine breakdown source.",Core,34,08/2022,Occupational Expert
+15-1253.00,14659,Design or develop automated testing tools.,Core,34,08/2022,Occupational Expert
+15-1253.00,14656,Install and configure recreations of software production environments to allow testing of software performance.,Core,34,08/2022,Occupational Expert
+15-1253.00,14657,Collaborate with field staff or customers to evaluate or diagnose problems and recommend possible solutions.,Core,34,08/2022,Occupational Expert
+15-1253.00,14660,Coordinate user or third-party testing.,Core,34,08/2022,Occupational Expert
+15-1253.00,14662,Visit beta testing sites to evaluate software performance.,Core,34,08/2022,Occupational Expert
+15-1253.00,14664,Conduct historical analyses of test results.,Core,34,08/2022,Occupational Expert
+15-1253.00,14663,Evaluate or recommend software for testing or bug tracking.,Core,34,08/2022,Occupational Expert
+15-1253.00,21680,"Modify existing software to correct errors, allow it to adapt to new hardware, or to improve its performance.",n/a,n/a,11/2020,Analyst
+15-1253.00,21681,"Recommend purchase of equipment to control dust, temperature, or humidity in area of system installation.",n/a,n/a,11/2020,Analyst
+15-1253.00,21682,"Store, retrieve, and manipulate data for analysis of system capabilities and requirements.",n/a,n/a,11/2020,Analyst
+15-1254.00,14707,Write supporting code for Web applications or Web sites.,Core,24,07/2017,Occupational Expert
+15-1254.00,14694,"Design, build, or maintain Web sites, using authoring or scripting languages, content creation tools, management tools, and digital media.",Core,24,07/2017,Occupational Expert
+15-1254.00,14698,Back up files from Web sites to local directories for instant recovery in case of problems.,Core,24,07/2017,Occupational Expert
+15-1254.00,14711,"Select programming languages, design tools, or applications.",Core,24,07/2017,Occupational Expert
+15-1254.00,14700,"Evaluate code to ensure that it is valid, is properly structured, meets industry standards, and is compatible with browsers, devices, or operating systems.",Core,24,07/2017,Occupational Expert
+15-1254.00,14704,Develop databases that support Web applications and Web sites.,Core,24,07/2017,Occupational Expert
+15-1254.00,14710,"Perform Web site tests according to planned schedules, or after any Web site or product revision.",Core,24,07/2017,Occupational Expert
+15-1254.00,14695,Perform or direct Web site updates.,Core,24,07/2017,Occupational Expert
+15-1254.00,14701,"Maintain understanding of current Web technologies or programming practices through continuing education, reading, or participation in professional conferences, workshops, or groups.",Core,24,07/2017,Occupational Expert
+15-1254.00,14702,Analyze user needs to determine technical requirements.,Core,24,07/2017,Occupational Expert
+15-1254.00,14713,"Respond to user email inquiries, or set up automated systems to send responses.",Core,24,07/2017,Occupational Expert
+15-1254.00,14705,Renew domain name registrations.,Core,24,07/2017,Occupational Expert
+15-1254.00,14697,"Confer with management or development teams to prioritize needs, resolve conflicts, develop content criteria, or choose solutions.",Core,24,07/2017,Occupational Expert
+15-1254.00,14708,Communicate with network personnel or Web site hosting agencies to address hardware or software issues affecting Web sites.,Core,24,07/2017,Occupational Expert
+15-1254.00,14706,Collaborate with management or users to develop e-commerce strategies and to integrate these strategies with Web sites.,Core,24,07/2017,Occupational Expert
+15-1254.00,14726,"Document test plans, testing procedures, or test results.",Core,24,07/2017,Occupational Expert
+15-1254.00,14717,Establish appropriate server directory trees.,Core,24,07/2017,Occupational Expert
+15-1254.00,14719,Recommend and implement performance improvements.,Core,24,07/2017,Occupational Expert
+15-1254.00,14728,"Document technical factors such as server load, bandwidth, database performance, and browser and device types.",Core,24,07/2017,Occupational Expert
+15-1254.00,14714,Develop or implement procedures for ongoing Web site revision.,Core,24,07/2017,Occupational Expert
+15-1254.00,14724,"Create Web models or prototypes that include physical, interface, logical, or data models.",Core,24,07/2017,Occupational Expert
+15-1254.00,14722,"Provide clear, detailed descriptions of Web site specifications, such as product features, activities, software, communication protocols, programming languages, and operating systems software and hardware.",Core,24,07/2017,Occupational Expert
+15-1254.00,14725,Evaluate or recommend server hardware or software.,Core,24,07/2017,Occupational Expert
+15-1254.00,14723,Monitor security system performance logs to identify problems and notify security specialists when problems occur.,Supplemental,24,07/2017,Occupational Expert
+15-1254.00,14729,Install and configure hypertext transfer protocol (HTTP) servers and associated operating systems.,Supplemental,24,07/2017,Occupational Expert
+15-1254.00,14727,"Research, document, rate, or select alternatives for Web architecture or technologies.",Supplemental,24,07/2017,Occupational Expert
+15-1254.00,14730,Develop system interaction or sequence diagrams.,Supplemental,24,07/2017,Occupational Expert
+15-1254.00,21683,"Design and implement Web site security measures, such as firewalls and message encryption.",n/a,n/a,11/2020,Analyst
+15-1254.00,21684,"Incorporate technical considerations into Web site design plans, such as budgets, equipment, performance requirements, and legal issues including accessibility and privacy.",n/a,n/a,11/2020,Analyst
+15-1255.00,21685,Collaborate with management or users to develop e-commerce strategies and to integrate these strategies with Web sites.,n/a,n/a,11/2020,Analyst
+15-1255.00,21686,"Collaborate with web development professionals, such as front-end or back-end developers, to complete the full scope of Web development projects.",n/a,n/a,11/2020,Analyst
+15-1255.00,21687,Communicate with network personnel or Web site hosting agencies to address hardware or software issues affecting Web sites.,n/a,n/a,11/2020,Analyst
+15-1255.00,21688,Conduct user research to determine design requirements and analyze user feedback to improve design quality.,n/a,n/a,11/2020,Analyst
+15-1255.00,21689,"Confer with management or development teams to prioritize needs, resolve conflicts, develop content criteria, or choose solutions.",n/a,n/a,11/2020,Analyst
+15-1255.00,21690,Create searchable indices for Web page content.,n/a,n/a,11/2020,Analyst
+15-1255.00,21691,"Create Web models or prototypes that include physical, interface, logical, or data models.",n/a,n/a,11/2020,Analyst
+15-1255.00,21692,"Design, build, or maintain Web sites, using authoring or scripting languages, content creation tools, management tools, and digital media.",n/a,n/a,11/2020,Analyst
+15-1255.00,21693,Develop and document style guidelines for Web site content.,n/a,n/a,11/2020,Analyst
+15-1255.00,21694,Develop new visual design concepts and modify concepts based on stakeholder feedback.,n/a,n/a,11/2020,Analyst
+15-1255.00,21695,Develop or implement procedures for ongoing Web site revision.,n/a,n/a,11/2020,Analyst
+15-1255.00,21696,Develop system interaction or sequence diagrams.,n/a,n/a,11/2020,Analyst
+15-1255.00,21697,"Develop Web site maps, application models, image templates, or page templates that meet project goals, user needs, or industry standards.",n/a,n/a,11/2020,Analyst
+15-1255.00,21698,"Develop, validate, and document test routines and schedules to ensure that test cases mimic external interfaces and address all browser and device types.",n/a,n/a,11/2020,Analyst
+15-1255.00,21699,"Direct and execute pre-production activities, such as creating moodboards or storyboards and establishing a project timeline.",n/a,n/a,11/2020,Analyst
+15-1255.00,21700,"Document technical factors such as server load, bandwidth, database performance, and browser and device types.",n/a,n/a,11/2020,Analyst
+15-1255.00,21701,Identify or maintain links to and from other Web sites and check links to ensure proper functioning.,n/a,n/a,11/2020,Analyst
+15-1255.00,21702,"Identify problems uncovered by testing or customer feedback, and correct problems or refer problems to appropriate personnel for correction.",n/a,n/a,11/2020,Analyst
+15-1255.00,21703,"Incorporate technical considerations into Web site design plans, such as budgets, equipment, performance requirements, or legal issues including accessibility and privacy.",n/a,n/a,11/2020,Analyst
+15-1255.00,21704,"Maintain understanding of current Web technologies or programming practices through continuing education, reading, or participation in professional conferences, workshops, or groups.",n/a,n/a,11/2020,Analyst
+15-1255.00,21705,Perform or direct Web site updates.,n/a,n/a,11/2020,Analyst
+15-1255.00,21706,"Perform Web site tests according to planned schedules, or after any Web site or product revision.",n/a,n/a,11/2020,Analyst
+15-1255.00,21707,"Provide clear, detailed descriptions of Web site specifications, such as product features, activities, software, communication protocols, programming languages, and operating systems software and hardware.",n/a,n/a,11/2020,Analyst
+15-1255.00,21708,Register Web sites with search engines to increase Web site traffic.,n/a,n/a,11/2020,Analyst
+15-1255.00,21709,"Research and apply innovative solutions for product design, visuals, and user experience to meet the needs of individual Web development projects.",n/a,n/a,11/2020,Analyst
+15-1255.00,21710,"Research, document, rate, or select alternatives for Web architecture or technologies.",n/a,n/a,11/2020,Analyst
+15-1255.00,21711,"Respond to user email inquiries, or set up automated systems to send responses.",n/a,n/a,11/2020,Analyst
+15-1255.00,21712,"Select programming languages, design tools, or applications.",n/a,n/a,11/2020,Analyst
+15-1255.00,21713,"Write and edit technical documentation for digital interface products and designs, such as user manuals, testing protocols, and reports.",n/a,n/a,11/2020,Analyst
+15-1255.00,21714,Write supporting code for Web applications or Web sites.,n/a,n/a,11/2020,Analyst
+15-1255.01,16199,Balance and adjust gameplay experiences to ensure the critical and commercial success of the product.,Core,20,08/2022,Occupational Expert
+15-1255.01,16208,"Devise missions, challenges, or puzzles to be encountered in game play.",Core,20,08/2022,Occupational Expert
+15-1255.01,16217,"Create core game features, including storylines, role-play mechanics, and character biographies for a new video game or game franchise.",Core,20,08/2022,Occupational Expert
+15-1255.01,16201,"Solicit, obtain, and integrate feedback from design and technical staff into original game design.",Core,20,08/2022,Occupational Expert
+15-1255.01,16214,Conduct regular design reviews throughout the game development process.,Core,20,08/2022,Occupational Expert
+15-1255.01,16209,"Develop and maintain design level documentation, including mechanics, guidelines, and mission outlines.",Core,20,08/2022,Occupational Expert
+15-1255.01,16216,"Document all aspects of formal game design, using mock-up screenshots, sample menu layouts, gameplay flowcharts, and other graphical devices.",Core,20,08/2022,Occupational Expert
+15-1255.01,16198,Provide feedback to designers and other colleagues regarding game design features.,Core,20,08/2022,Occupational Expert
+15-1255.01,16212,"Create and manage documentation, production schedules, prototyping goals, and communication plans in collaboration with production staff.",Core,20,08/2022,Occupational Expert
+15-1255.01,16202,Provide feedback to production staff regarding technical game qualities or adherence to original design.,Core,20,08/2022,Occupational Expert
+15-1255.01,16211,Create gameplay prototypes for presentation to creative and technical staff and management.,Core,20,08/2022,Occupational Expert
+15-1255.01,16207,Guide design discussions between development teams.,Core,20,08/2022,Occupational Expert
+15-1255.01,16206,Oversee gameplay testing to ensure intended gaming experience and game adherence to original vision.,Core,20,08/2022,Occupational Expert
+15-1255.01,16204,"Present new game design concepts to management and technical colleagues, including artists, animators, and programmers.",Core,20,08/2022,Occupational Expert
+15-1255.01,16203,Prepare two-dimensional concept layouts or three-dimensional mock-ups.,Core,20,08/2022,Occupational Expert
+15-1255.01,16196,"Keep abreast of game design technology and techniques, industry trends, or audience interests, reactions, and needs by reviewing current literature, talking with colleagues, participating in educational programs, attending meetings or workshops, or participating in professional organizations or conferences.",Core,20,08/2022,Occupational Expert
+15-1255.01,16194,"Review or evaluate competitive products, film, music, television, and other art forms to generate new game design ideas.",Core,20,08/2022,Occupational Expert
+15-1255.01,16215,Collaborate with artists to achieve appropriate visual style.,Core,20,08/2022,Occupational Expert
+15-1255.01,16200,Write or supervise the writing of game text and dialogue.,Core,20,08/2022,Occupational Expert
+15-1255.01,16213,Consult with multiple stakeholders to define requirements and implement online features.,Core,20,08/2022,Occupational Expert
+15-1255.01,16210,"Determine supplementary virtual features, such as currency, item catalog, menu design, and audio direction.",Core,20,08/2022,Occupational Expert
+15-1255.01,16205,Prepare and revise initial game sketches using two- and three-dimensional graphical design software.,Core,20,08/2022,Occupational Expert
+15-1255.01,16197,Create gameplay test plans for internal and external test groups.,Core,20,08/2022,Occupational Expert
+15-1255.01,16195,Provide test specifications to quality assurance staff.,Core,20,08/2022,Occupational Expert
+15-1299.01,14734,"Monitor systems for intrusions or denial of service attacks, and report security breaches to appropriate personnel.",Core,20,08/2018,Occupational Expert
+15-1299.01,14741,Identify or document backup or recovery plans.,Core,20,08/2018,Occupational Expert
+15-1299.01,14731,Back up or modify applications and related data to provide for disaster recovery.,Core,20,08/2018,Occupational Expert
+15-1299.01,14758,"Correct testing-identified problems, or recommend actions for their resolution.",Core,20,08/2018,Occupational Expert
+15-1299.01,14748,"Identify, standardize, and communicate levels of access and security.",Core,20,08/2018,Occupational Expert
+15-1299.01,14732,"Determine sources of Web page or server problems, and take action to correct such problems.",Core,20,08/2018,Occupational Expert
+15-1299.01,14740,"Implement updates, upgrades, and patches in a timely manner to limit loss of service.",Core,20,08/2018,Occupational Expert
+15-1299.01,14735,"Implement Web site security measures, such as firewalls or message encryption.",Core,19,08/2018,Occupational Expert
+15-1299.01,14737,"Collaborate with development teams to discuss, analyze, or resolve usability issues.",Core,20,08/2018,Occupational Expert
+15-1299.01,14750,"Test issues such as system integration, performance, and system security on a regular schedule or after any major program modifications.",Core,20,08/2018,Occupational Expert
+15-1299.01,14756,Perform user testing or usage analyses to determine Web sites' effectiveness or usability.,Core,20,08/2018,Occupational Expert
+15-1299.01,14753,Document application and Web site changes or change procedures.,Core,20,08/2018,Occupational Expert
+15-1299.01,14749,"Track, compile, and analyze Web site usage data.",Core,20,08/2018,Occupational Expert
+15-1299.01,14738,Test backup or recovery plans regularly and resolve any problems.,Core,20,08/2018,Occupational Expert
+15-1299.01,14751,"Recommend Web site improvements, and develop budgets to support recommendations.",Core,20,08/2018,Occupational Expert
+15-1299.01,14733,"Review or update Web page content or links in a timely manner, using appropriate tools.",Core,20,08/2018,Occupational Expert
+15-1299.01,14743,"Install or configure Web server software or hardware to ensure that directory structure is well-defined, logical, and secure, and that files are named properly.",Core,20,08/2018,Occupational Expert
+15-1299.01,14744,"Gather, analyze, or document user feedback to locate or resolve sources of problems.",Core,20,08/2018,Occupational Expert
+15-1299.01,14762,Set up or maintain monitoring tools on Web servers or Web sites.,Core,20,08/2018,Occupational Expert
+15-1299.01,14739,"Monitor Web developments through continuing education, reading, or participation in professional conferences, workshops, or groups.",Core,20,08/2018,Occupational Expert
+15-1299.01,14759,Develop or document style guidelines for Web site content.,Core,20,08/2018,Occupational Expert
+15-1299.01,14745,Develop Web site performance metrics.,Core,20,08/2018,Occupational Expert
+15-1299.01,14742,"Collaborate with Web developers to create and operate internal and external Web sites, or to manage projects, such as e-marketing campaigns.",Core,20,08/2018,Occupational Expert
+15-1299.01,14746,Identify or address interoperability requirements.,Core,20,08/2018,Occupational Expert
+15-1299.01,14754,Develop or implement procedures for ongoing Web site revision.,Core,20,08/2018,Occupational Expert
+15-1299.01,14761,Check and analyze operating system or application log files regularly to verify proper system performance.,Core,20,08/2018,Occupational Expert
+15-1299.01,14755,Provide training or technical assistance in Web site implementation or use.,Core,19,08/2018,Occupational Expert
+15-1299.01,14764,"Evaluate testing routines or procedures for adequacy, sufficiency, and effectiveness.",Core,20,08/2018,Occupational Expert
+15-1299.01,14752,"Inform Web site users of problems, problem resolutions, or application changes and updates.",Core,20,08/2018,Occupational Expert
+15-1299.01,14747,Document installation or configuration procedures to allow maintenance and repetition.,Core,19,08/2018,Occupational Expert
+15-1299.01,14763,Develop testing routines and procedures.,Core,20,08/2018,Occupational Expert
+15-1299.01,14765,Test new software packages for use in Web operations or other applications.,Core,20,08/2018,Occupational Expert
+15-1299.01,14760,"Develop and implement marketing plans for home pages, including print advertising or advertisement rotation.",Core,20,08/2018,Occupational Expert
+15-1299.01,14757,Evaluate or recommend server hardware or software.,Core,20,08/2018,Occupational Expert
+15-1299.01,14736,"Administer internet or intranet infrastructure, including Web, file, and mail servers.",Supplemental,20,08/2018,Occupational Expert
+15-1299.04,21744,"Assess the physical security of servers, systems, or network devices to identify vulnerability to temperature, vandalism, or natural disasters.",n/a,n/a,11/2020,Analyst
+15-1299.04,21745,Collect stakeholder data to evaluate risk and to develop mitigation strategies.,n/a,n/a,11/2020,Analyst
+15-1299.04,21746,"Conduct network and security system audits, using established criteria.",n/a,n/a,11/2020,Analyst
+15-1299.04,21747,Configure information systems to incorporate principles of least functionality and least access.,n/a,n/a,11/2020,Analyst
+15-1299.04,21748,Design security solutions to address known device vulnerabilities.,n/a,n/a,11/2020,Analyst
+15-1299.04,21749,Develop and execute tests that simulate the techniques of known cyber threat actors.,n/a,n/a,11/2020,Analyst
+15-1299.04,21750,Develop infiltration tests that exploit device vulnerabilities.,n/a,n/a,11/2020,Analyst
+15-1299.04,21751,Develop presentations on threat intelligence.,n/a,n/a,11/2020,Analyst
+15-1299.04,21752,"Develop security penetration testing processes, such as wireless, data networks, and telecommunication security tests.",n/a,n/a,11/2020,Analyst
+15-1299.04,21753,Discuss security solutions with information technology teams or management.,n/a,n/a,11/2020,Analyst
+15-1299.04,21754,Document penetration test findings.,n/a,n/a,11/2020,Analyst
+15-1299.04,21755,"Evaluate vulnerability assessments of local computing environments, networks, infrastructures, or enclave boundaries.",n/a,n/a,11/2020,Analyst
+15-1299.04,21756,Gather cyber intelligence to identify vulnerabilities.,n/a,n/a,11/2020,Analyst
+15-1299.04,21757,"Identify new threat tactics, techniques, or procedures used by cyber threat actors.",n/a,n/a,11/2020,Analyst
+15-1299.04,21758,"Identify security system weaknesses, using penetration tests.",n/a,n/a,11/2020,Analyst
+15-1299.04,21759,"Investigate security incidents, using computer forensics, network forensics, root cause analysis, or malware analysis.",n/a,n/a,11/2020,Analyst
+15-1299.04,21760,Keep up with new penetration testing tools and methods.,n/a,n/a,11/2020,Analyst
+15-1299.04,21761,Maintain up-to-date knowledge of hacking trends.,n/a,n/a,11/2020,Analyst
+15-1299.04,21762,Prepare and submit reports describing the results of security fixes.,n/a,n/a,11/2020,Analyst
+15-1299.04,21763,"Test the security of systems by attempting to gain access to networks, Web-based applications, or computers.",n/a,n/a,11/2020,Analyst
+15-1299.04,21764,Update corporate policies to improve cyber security.,n/a,n/a,11/2020,Analyst
+15-1299.04,21765,Write audit reports to communicate technical and procedural findings and recommend solutions.,n/a,n/a,11/2020,Analyst
+15-1299.05,21776,"Identify security system weaknesses, using penetration tests.",Core,19,08/2025,Occupational Expert
+15-1299.05,21769,Coordinate monitoring of networks or systems for security breaches or intrusions.,Core,19,08/2025,Occupational Expert
+15-1299.05,21766,"Assess the quality of security controls, using performance indicators.",Core,19,08/2025,Occupational Expert
+15-1299.05,21783,"Train staff on, and oversee the use of, information security standards, policies, and best practices.",Core,19,08/2025,Occupational Expert
+15-1299.05,21782,"Scan networks, using vulnerability assessment tools to identify vulnerabilities.",Core,19,08/2025,Occupational Expert
+15-1299.05,21774,Develop response and recovery strategies for security breaches.,Core,19,08/2025,Occupational Expert
+15-1299.05,21767,Conduct investigations of information security breaches to identify vulnerabilities and evaluate the damage.,Core,19,08/2025,Occupational Expert
+15-1299.05,21773,"Develop or install software, such as firewalls and data encryption programs, to protect sensitive information.",Core,19,08/2025,Occupational Expert
+15-1299.05,21777,"Oversee development of plans to safeguard computer files against accidental or unauthorized modification, destruction, or disclosure or to meet emergency data processing needs.",Core,19,08/2025,Occupational Expert
+15-1299.05,21775,Identify or implement solutions to information security problems.,Core,19,08/2025,Occupational Expert
+15-1299.05,21771,Develop information security standards and best practices.,Core,19,08/2025,Occupational Expert
+15-1299.05,21780,Recommend information security enhancements to management.,Core,19,08/2025,Occupational Expert
+15-1299.05,21778,Oversee performance of risk assessment or execution of system tests to ensure the functioning of data processing activities or security measures.,Core,19,08/2025,Occupational Expert
+15-1299.05,21770,Coordinate vulnerability assessments or analysis of information security systems.,Core,19,08/2025,Occupational Expert
+15-1299.05,21781,Review security assessments for computing environments or check for compliance with cybersecurity standards and regulations.,Core,19,08/2025,Occupational Expert
+15-1299.05,21784,Troubleshoot security and network problems.,Core,19,08/2025,Occupational Expert
+15-1299.05,21768,"Coordinate documentation of computer security or emergency measure policies, procedures, or tests.",Core,19,08/2025,Occupational Expert
+15-1299.05,21772,"Develop or implement software tools to assist in the detection, prevention, and analysis of security threats.",Core,19,08/2025,Occupational Expert
+15-1299.05,21785,Write reports regarding investigations of information security breaches or network evaluations.,Core,19,08/2025,Occupational Expert
+15-1299.05,21779,Provide technical support to computer users for installation and use of security products.,Core,19,08/2025,Occupational Expert
+15-1299.06,21786,Adhere to legal policies and procedures related to handling digital media.,n/a,n/a,11/2020,Analyst
+15-1299.06,21787,Analyze log files or other digital information to identify the perpetrators of network intrusions.,n/a,n/a,11/2020,Analyst
+15-1299.06,21788,Conduct predictive or reactive analyses on security measures to support cyber security initiatives.,n/a,n/a,11/2020,Analyst
+15-1299.06,21789,Create system images or capture network settings from information technology environments to preserve as evidence.,n/a,n/a,11/2020,Analyst
+15-1299.06,21790,"Develop plans for investigating alleged computer crimes, violations, or suspicious activity.",n/a,n/a,11/2020,Analyst
+15-1299.06,21791,"Develop policies or requirements for data collection, processing, or reporting.",n/a,n/a,11/2020,Analyst
+15-1299.06,21792,Duplicate digital evidence to use for data recovery and analysis procedures.,n/a,n/a,11/2020,Analyst
+15-1299.06,21793,Identify or develop reverse-engineering tools to improve system capabilities or detect vulnerabilities.,n/a,n/a,11/2020,Analyst
+15-1299.06,21794,Maintain cyber defense software or hardware to support responses to cyber incidents.,n/a,n/a,11/2020,Analyst
+15-1299.06,21795,"Maintain knowledge of laws, regulations, policies or other issuances pertaining to digital forensics or information privacy.",n/a,n/a,11/2020,Analyst
+15-1299.06,21796,Perform file signature analysis to verify files on storage media or discover potential hidden files.,n/a,n/a,11/2020,Analyst
+15-1299.06,21797,Perform forensic investigations of operating or file systems.,n/a,n/a,11/2020,Analyst
+15-1299.06,21798,"Perform web service network traffic analysis or waveform analysis to detect anomalies, such as unusual events or trends.",n/a,n/a,11/2020,Analyst
+15-1299.06,21799,Preserve and maintain digital forensic evidence for analysis.,n/a,n/a,11/2020,Analyst
+15-1299.06,21800,Recommend cyber defense software or hardware to support responses to cyber incidents.,n/a,n/a,11/2020,Analyst
+15-1299.06,21801,Recover data or decrypt seized data.,n/a,n/a,11/2020,Analyst
+15-1299.06,21802,"Write and execute scripts to automate tasks, such as parsing large data files.",n/a,n/a,11/2020,Analyst
+15-1299.06,21803,"Write cyber defense recommendations, reports, or white papers using research or experience.",n/a,n/a,11/2020,Analyst
+15-1299.06,21804,"Write reports, sign affidavits, or give depositions for legal proceedings.",n/a,n/a,11/2020,Analyst
+15-1299.06,21805,Write technical summaries to report findings.,n/a,n/a,11/2020,Analyst
+15-1299.07,21806,"Assess blockchain threats, such as untested code and unprotected keys.",n/a,n/a,11/2020,Analyst
+15-1299.07,21807,Automate the deployment of software updates over geographically distributed network nodes.,n/a,n/a,11/2020,Analyst
+15-1299.07,21808,"Design and deploy blockchain design patterns to make transactions secure, transparent, and immutable.",n/a,n/a,11/2020,Analyst
+15-1299.07,21809,Design and develop blockchain technologies for industries such as finance and music.,n/a,n/a,11/2020,Analyst
+15-1299.07,21810,Design and implement dashboard and data visualizations to meet customer reporting needs.,n/a,n/a,11/2020,Analyst
+15-1299.07,21811,Design and implement data repositories to integrate data.,n/a,n/a,11/2020,Analyst
+15-1299.07,21812,Design and verify cryptographic protocols to protect private information.,n/a,n/a,11/2020,Analyst
+15-1299.07,21813,"Determine specifications for, or implement, logging.",n/a,n/a,11/2020,Analyst
+15-1299.07,21814,"Develop a maintainable code base using object-oriented design principles, practices, or patterns.",n/a,n/a,11/2020,Analyst
+15-1299.07,21815,"Discuss and plan systems with solution architects, system engineers, or cybersecurity experts to meet customer requirements.",n/a,n/a,11/2020,Analyst
+15-1299.07,21816,"Discuss data needs with engineers, product managers, or data scientists to identify blockchain requirements.",n/a,n/a,11/2020,Analyst
+15-1299.07,21817,Evaluate blockchain processes or risks based on security assessments or control matrix reviews.,n/a,n/a,11/2020,Analyst
+15-1299.07,21818,Evaluate new blockchain technologies and vendor products.,n/a,n/a,11/2020,Analyst
+15-1299.07,21819,Implement catastrophic failure handlers to identify security breaches and prevent serious damage.,n/a,n/a,11/2020,Analyst
+15-1299.07,21820,Run infrastructure tests to examine the behavior of large peer-to-peer networks.,n/a,n/a,11/2020,Analyst
+15-1299.07,21821,Test the security and performance of blockchain infrastructures.,n/a,n/a,11/2020,Analyst
+15-1299.07,21822,Update client and server applications responsible for integration and business logic.,n/a,n/a,11/2020,Analyst
+15-1299.08,14666,Communicate with staff or clients to understand specific system requirements.,Core,22,08/2024,Occupational Expert
+15-1299.08,14677,"Investigate system component suitability for specified purposes, and make recommendations regarding component use.",Core,22,08/2024,Occupational Expert
+15-1299.08,14674,Provide customers or installation teams guidelines for implementing secure systems.,Core,22,08/2024,Occupational Expert
+15-1299.08,14676,"Direct the analysis, development, and operation of complete computer systems.",Core,21,08/2024,Occupational Expert
+15-1299.08,14689,"Direct the installation of operating systems, network or application software, or computer or network hardware.",Core,22,08/2024,Occupational Expert
+15-1299.08,14675,Monitor system operation to detect potential problems.,Core,22,08/2024,Occupational Expert
+15-1299.08,14673,"Identify system data, hardware, or software components required to meet user needs.",Core,22,08/2024,Occupational Expert
+15-1299.08,14678,"Perform ongoing hardware and software maintenance operations, including installing or upgrading hardware or software.",Core,22,08/2024,Occupational Expert
+15-1299.08,14669,"Verify stability, interoperability, portability, security, or scalability of system architecture.",Core,22,08/2024,Occupational Expert
+15-1299.08,14686,"Research, test, or verify proper functioning of software patches and fixes.",Core,22,08/2024,Occupational Expert
+15-1299.08,14679,Configure servers to meet functional specifications.,Core,22,08/2024,Occupational Expert
+15-1299.08,14670,Collaborate with engineers or software developers to select appropriate design solutions or ensure the compatibility of system components.,Core,22,08/2024,Occupational Expert
+15-1299.08,14683,Design and conduct hardware or software tests.,Core,22,08/2024,Occupational Expert
+15-1299.08,14685,"Evaluate existing systems to determine effectiveness, and suggest changes to meet organizational requirements.",Core,22,08/2024,Occupational Expert
+15-1299.08,14668,"Document design specifications, installation instructions, and other system-related information.",Core,22,08/2024,Occupational Expert
+15-1299.08,14691,Perform security analyses of developed or packaged software components.,Core,22,08/2024,Occupational Expert
+15-1299.08,14672,Provide technical guidance or support for the development or troubleshooting of systems.,Core,22,08/2024,Occupational Expert
+15-1299.08,14681,"Define and analyze objectives, scope, issues, or organizational impact of information systems.",Core,22,08/2024,Occupational Expert
+15-1299.08,14684,"Establish functional or system standards to address operational requirements, quality requirements, and design constraints.",Core,22,08/2024,Occupational Expert
+15-1299.08,14682,"Develop system engineering, software engineering, system integration, or distributed system architectures.",Core,22,08/2024,Occupational Expert
+15-1299.08,14667,"Provide advice on project costs, design concepts, or design changes.",Core,22,08/2024,Occupational Expert
+15-1299.08,14671,"Evaluate current or emerging technologies to consider factors such as cost, portability, compatibility, or usability.",Core,22,08/2024,Occupational Expert
+15-1299.08,14680,"Develop or approve project plans, schedules, or budgets.",Core,22,08/2024,Occupational Expert
+15-1299.08,14687,"Communicate project information through presentations, technical reports, or white papers.",Core,22,08/2024,Occupational Expert
+15-1299.08,14690,Train system users in system operation or maintenance.,Core,22,08/2024,Occupational Expert
+15-1299.08,14688,"Complete models and simulations, using manual or automated tools, to analyze or predict system performance under different operating conditions.",Core,22,08/2024,Occupational Expert
+15-1299.08,14693,Develop efficient and effective system controllers.,Core,21,08/2024,Occupational Expert
+15-1299.08,14692,Develop application-specific software.,Supplemental,22,08/2024,Occupational Expert
+15-2051.00,21823,"Analyze, manipulate, or process large sets of data using statistical software.",n/a,n/a,11/2020,Analyst
+15-2051.00,21824,"Apply feature selection algorithms to models predicting outcomes of interest, such as sales, attrition, and healthcare use.",n/a,n/a,11/2020,Analyst
+15-2051.00,21825,Apply sampling techniques to determine groups to be surveyed or use complete enumeration methods.,n/a,n/a,11/2020,Analyst
+15-2051.00,21826,Clean and manipulate raw data using statistical software.,n/a,n/a,11/2020,Analyst
+15-2051.00,21827,"Compare models using statistical performance metrics, such as loss functions or proportion of explained variance.",n/a,n/a,11/2020,Analyst
+15-2051.00,21828,"Create graphs, charts, or other visualizations to convey the results of data analysis using specialized software.",n/a,n/a,11/2020,Analyst
+15-2051.00,21829,Deliver oral or written presentations of the results of mathematical modeling and data analysis to management or other end users.,n/a,n/a,11/2020,Analyst
+15-2051.00,21830,"Design surveys, opinion polls, or other instruments to collect data.",n/a,n/a,11/2020,Analyst
+15-2051.00,21831,Identify business problems or management objectives that can be addressed through data analysis.,n/a,n/a,11/2020,Analyst
+15-2051.00,21832,Identify relationships and trends or any factors that could affect the results of research.,n/a,n/a,11/2020,Analyst
+15-2051.00,21833,"Identify solutions to business problems, such as budgeting, staffing, and marketing decisions, using the results of data analysis.",n/a,n/a,11/2020,Analyst
+15-2051.00,21834,"Propose solutions in engineering, the sciences, and other fields using mathematical theories and techniques.",n/a,n/a,11/2020,Analyst
+15-2051.00,21835,"Read scientific articles, conference papers, or other sources of research to identify emerging analytic trends and technologies.",n/a,n/a,11/2020,Analyst
+15-2051.00,21836,Recommend data-driven solutions to key stakeholders.,n/a,n/a,11/2020,Analyst
+15-2051.00,21837,"Test, validate, and reformulate models to ensure accurate prediction of outcomes of interest.",n/a,n/a,11/2020,Analyst
+15-2051.00,21838,Write new functions or applications in programming languages to conduct analyses.,n/a,n/a,11/2020,Analyst

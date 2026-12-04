@@ -1,0 +1,19 @@
+{
+  "login": "demo-sanduni",
+  "synthetic": true,
+  "repos": [
+    {
+      "name": "selenium-tests",
+      "description": "Automated UI tests for a demo shop",
+      "topics": [
+        "selenium",
+        "testing",
+        "python"
+      ],
+      "languages": [
+        "Python"
+      ],
+      "readme": "# UI tests\nSelenium tests in Python. Execute software tests nightly and report test findings as HTML."
+    }
+  ]
+}
