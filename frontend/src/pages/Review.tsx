@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import { PageHeader } from "../ui";
 
 type Queue = Record<"prerequisites" | "salaries" | "resources" | "reports", Record<string, unknown>[]>;
 
@@ -24,19 +25,20 @@ export default function Review() {
   if (!q) return null;
   return (
     <div className="space-y-4">
-      {err && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{err}</p>}
+      <PageHeader title="CGU review" subtitle="Approve or reject what students and staff have submitted before it reaches anyone else." />
+      {err && <p className="rounded-2xl bg-hib-50 p-3 text-sm text-hib-700">{err}</p>}
       {(Object.keys(q) as (keyof Queue)[]).map((kind) => (
         <section key={kind} className="card">
-          <h2 className="h1 mb-3 capitalize">{kind} ({q[kind].length} pending)</h2>
+          <h2 className="h1 mb-3 flex items-center gap-2 capitalize">{kind}<span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${q[kind].length ? "bg-sun-100 text-sun-700" : "bg-paper text-ink/50"}`}>{q[kind].length} pending</span></h2>
           {q[kind].map((r) => (
-            <div key={String(r.id)} className="flex items-center justify-between gap-3 border-t py-2 text-sm">
+            <div key={String(r.id)} className="flex items-center justify-between gap-3 border-t border-ink/8 py-3 text-sm">
               <span className="break-all">{SUMMARY[kind](r)}</span>
               <div className="flex shrink-0 gap-2">
                 {kind === "reports" ? (<>
                   <button className="btn-ghost" onClick={() => closeReport(r.id, "actioned")}>Actioned</button>
                   <button className="btn-ghost" onClick={() => closeReport(r.id, "dismissed")}>Dismiss</button></>
                 ) : (<>
-                  <button className="btn-ghost" onClick={() => decide(kind, r.id, "approved")}>Approve</button>
+                  <button className="btn py-2" onClick={() => decide(kind, r.id, "approved")}>Approve</button>
                   <button className="btn-ghost" onClick={() => decide(kind, r.id, "rejected")}>Reject</button></>
                 )}
               </div>

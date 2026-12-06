@@ -1,0 +1,261 @@
+import { ReactNode, useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { api, Career, qs } from "../api";
+import { AVATAR, AvatarColour, Icon, PageHeader, Spinner, Switch, usePrefs, useToast } from "../ui";
+
+type Profile = { email: string; full_name: string | null; github_username: string | null; target_occupation_uri: string | null;
+  postal_code: string | null; research_consent: boolean; skills: { skill_uri: string; label: string; source: string }[] };
+
+const SECTIONS = [
+  { id: "profile", label: "Profile", icon: "user" },
+  { id: "privacy", label: "Privacy and data", icon: "shield" },
+  { id: "preferences", label: "Preferences", icon: "spark" },
+  { id: "account", label: "Account", icon: "logout" },
+] as const;
+
+export default function SettingsPage({ me, onAccountChanged, onSignOut }: {
+  me: { email: string; role: string }; onAccountChanged: () => void; onSignOut: () => void;
+}) {
+  const [p, setP] = useState<Profile | null>(null);
+  const [careers, setCareers] = useState<Career[]>([]);
+  const load = () => api<Profile>("/profile").then(setP);
+  useEffect(() => {
+    load();
+    api<Career[]>("/careers").then(setCareers).catch(() => {});
+  }, []);
+
+  const { hash } = useLocation();
+  useEffect(() => {   // arriving from a link such as /settings#privacy
+    if (p && hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
+  }, [!!p, hash]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!p) return <div className="h-96 animate-pulse rounded-3xl bg-ink/5" />;
+
+  return (
+    <>
+      <PageHeader title="Settings" subtitle="Your profile, your privacy, and how SkillPath behaves for you." />
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[220px_1fr]">
+        <nav className="flex gap-1 overflow-x-auto rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-ink/8 lg:sticky lg:top-24 lg:flex-col" aria-label="Settings sections">
+          {SECTIONS.map((s) => (
+            <a key={s.id} href={`#${s.id}`} className="flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink/70 transition hover:bg-paper hover:text-ink">
+              <Icon name={s.icon} className="h-4 w-4" />{s.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="min-w-0 space-y-6">
+          <ProfileSection p={p} me={me} careers={careers} onSaved={() => { load(); onAccountChanged(); }} />
+          <PrivacySection p={p} onSaved={load} />
+          <PreferencesSection />
+          <Section id="account" title="Account" icon="logout" intro="Signing out removes your session from this browser.">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-paper p-4">
+              <div>
+                <p className="font-semibold">{me.email}</p>
+                <p className="text-xs text-ink/55">Signed in with a one-time code, so there is no password to change.</p>
+              </div>
+              <button className="btn-ghost text-hib-700 hover:border-hib-400" onClick={onSignOut}><Icon name="logout" className="h-4 w-4" /> Sign out</button>
+            </div>
+          </Section>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Section({ id, title, icon, intro, children }: { id: string; title: string; icon: Parameters<typeof Icon>[0]["name"]; intro: ReactNode; children: ReactNode }) {
+  return (
+    <section id={id} className="card scroll-mt-24 space-y-5">
+      <div className="flex items-start gap-3">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name={icon} className="h-5 w-5" /></span>
+        <div>
+          <h2 className="h1">{title}</h2>
+          <p className="muted mt-0.5">{intro}</p>
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function SaveBar({ changed, busy, invalid, onDiscard }: { changed: boolean; busy: boolean; invalid?: boolean; onDiscard: () => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-t border-ink/8 pt-4">
+      <button className="btn" disabled={!changed || busy || invalid}>{busy && <Spinner />} Save changes</button>
+      <button type="button" className="btn-ghost" disabled={!changed || busy} onClick={onDiscard}>Discard</button>
+      <span className="text-xs text-ink/45">{changed ? "You have unsaved changes." : "Everything is saved."}</span>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- profile */
+
+function ProfileSection({ p, me, careers, onSaved }: { p: Profile; me: { email: string; role: string }; careers: Career[]; onSaved: () => void }) {
+  const toast = useToast();
+  const [prefs, setPrefs] = usePrefs();
+  const initial = { full_name: p.full_name ?? "", github_username: p.github_username ?? "", target_occupation_uri: p.target_occupation_uri ?? "" };
+  const [f, setF] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => setF(initial), [p]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const name = f.full_name.trim();
+  const gh = f.github_username.trim().replace(/^@/, "");
+  const ghInvalid = gh !== "" && !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(gh);
+  const changed = name !== initial.full_name.trim() || gh !== initial.github_username || f.target_occupation_uri !== initial.target_occupation_uri;
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      await api("/profile", { method: "PATCH", json: { full_name: name || null, github_username: gh || null, target_occupation_uri: f.target_occupation_uri || null } });
+      toast("Profile saved");
+      onSaved();
+    } catch (err) { toast((err as Error).message, "error"); }
+    finally { setBusy(false); }
+  }
+
+  const shown = name || me.email.split("@")[0];
+  return (
+    <Section id="profile" title="Profile" icon="user" intro="How you appear in SkillPath, and to other students in peer sessions.">
+      <form onSubmit={save} className="space-y-5">
+        <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-paper p-4">
+          <span className={`grid h-16 w-16 place-items-center rounded-full font-display text-2xl font-bold ${AVATAR[prefs.avatar]}`}>{shown[0]?.toUpperCase()}</span>
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-lg font-bold">{shown}</p>
+            <p className="text-sm text-ink/55">{me.email}</p>
+          </div>
+          <div>
+            <p className="mb-1.5 text-xs font-semibold text-ink/55">Avatar colour</p>
+            <div className="flex gap-1.5" role="radiogroup" aria-label="Avatar colour">
+              {(Object.keys(AVATAR) as AvatarColour[]).map((c) => (
+                <button key={c} type="button" role="radio" aria-checked={prefs.avatar === c} aria-label={c}
+                        onClick={() => setPrefs({ avatar: c })}
+                        className={`h-7 w-7 rounded-full transition ${AVATAR[c]} ${prefs.avatar === c ? "ring-4 ring-ink/20" : "hover:scale-110"}`} />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Display name" hint="Leave empty to use your student number.">
+            <input className="input" maxLength={200} placeholder="e.g. Serini Perera" value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} />
+          </Field>
+          <Field label="University e-mail" hint="This is how you sign in, so it can't be changed here.">
+            <input className="input" value={me.email} disabled />
+          </Field>
+          <Field label="GitHub username" hint={ghInvalid ? undefined : "Used when you scan your repositories for skills."} error={ghInvalid ? "That doesn't look like a GitHub username." : undefined}>
+            <div className="relative">
+              <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-ink/40">@</span>
+              <input className="input pl-8" placeholder="your-username" value={f.github_username} aria-invalid={ghInvalid}
+                     onChange={(e) => setF({ ...f, github_username: e.target.value })} />
+            </div>
+          </Field>
+          <Field label="Goal career" hint="Careers and your roadmap open on this one first.">
+            <select className="input" value={f.target_occupation_uri} onChange={(e) => setF({ ...f, target_occupation_uri: e.target.value })}>
+              <option value="">No goal yet</option>
+              {careers.map((c) => <option key={c.uri} value={c.uri}>{c.display_name}</option>)}
+            </select>
+          </Field>
+        </div>
+        <SaveBar changed={changed} busy={busy} invalid={ghInvalid} onDiscard={() => setF(initial)} />
+      </form>
+    </Section>
+  );
+}
+
+function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: ReactNode }) {
+  return (
+    <label className="block text-sm font-medium">
+      {label}
+      <span className="mt-1.5 block">{children}</span>
+      {error ? <span className="mt-1 block text-xs text-hib-700">{error}</span> : hint && <span className="mt-1 block text-xs font-normal text-ink/50">{hint}</span>}
+    </label>
+  );
+}
+
+/* ---------------------------------------------------------------- privacy */
+
+function PrivacySection({ p, onSaved }: { p: Profile; onSaved: () => void }) {
+  const toast = useToast();
+  const [code, setCode] = useState(p.postal_code ?? "");
+  const [agree, setAgree] = useState(p.research_consent);
+  const [busy, setBusy] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  useEffect(() => { setCode(p.postal_code ?? ""); setAgree(p.research_consent); }, [p]);
+  const clean = code.trim();
+  const invalid = clean !== "" && !/^\d{5}$/.test(clean);
+  const changed = (clean || null) !== p.postal_code || agree !== p.research_consent;
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      await api("/profile", { method: "PATCH", json: { postal_code: clean || null, research_consent: agree } });
+      toast("Privacy settings saved");
+      onSaved();
+    } catch (err) { toast((err as Error).message, "error"); }
+    finally { setBusy(false); }
+  }
+
+  // Everything the app shows about you, gathered into one file you can keep.
+  async function download() {
+    setExporting(true);
+    try {
+      const sessions = await api("/marketplace/requests").catch(() => []);
+      const goal = p.target_occupation_uri;
+      const milestones = goal ? await api("/profile/milestones" + qs({ occupation_uri: goal })).catch(() => ({})) : {};
+      const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), profile: p, goal_milestones: milestones, peer_sessions: sessions }, null, 2)],
+        { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `skillpath-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast("Your data file is downloading");
+    } finally { setExporting(false); }
+  }
+
+  return (
+    <Section id="privacy" title="Privacy and data" icon="shield" intro="You decide what SkillPath may use. Nothing here is shared with employers.">
+      <form onSubmit={save} className="space-y-5">
+        <Field label="Postal code" hint={invalid ? undefined : "Shows peer sessions near you. We use the postal area, never your live location. Leave empty to hide distances."}
+               error={invalid ? "Sri Lankan postal codes have 5 digits." : undefined}>
+          <input className="input max-w-[12rem]" inputMode="numeric" maxLength={5} placeholder="e.g. 10250" value={code} aria-invalid={invalid}
+                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
+        </Field>
+        <div className="rounded-2xl bg-paper p-4">
+          <Switch checked={agree} onChange={setAgree}
+                  label={<><b>Research consent.</b> My anonymised data may be used in the final-year research evaluation. You can turn this off at any time.</>} />
+        </div>
+        <SaveBar changed={changed} busy={busy} invalid={invalid} onDiscard={() => { setCode(p.postal_code ?? ""); setAgree(p.research_consent); }} />
+      </form>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-2xl border border-ink/8 p-4">
+          <p className="font-semibold">Download my data</p>
+          <p className="mt-1 text-sm text-ink/55">Your profile, skills, goal progress and peer sessions as one file.</p>
+          <button className="btn-soft mt-3" onClick={download} disabled={exporting}>{exporting ? <Spinner /> : <Icon name="download" className="h-4 w-4" />} Download</button>
+        </div>
+        <div className="rounded-2xl border border-ink/8 p-4">
+          <p className="font-semibold">Remove skills</p>
+          <p className="mt-1 text-sm text-ink/55">Delete any skill from <Link to="/profile" className="font-semibold text-brand-700 hover:underline">My skills</Link>. To delete your whole account, contact the Career Guidance Unit.</p>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+/* ---------------------------------------------------------------- preferences */
+
+function PreferencesSection() {
+  const [prefs, setPrefs] = usePrefs();
+  return (
+    <Section id="preferences" title="Preferences" icon="spark" intro="Changes save automatically on this device.">
+      <div className="space-y-4">
+        <Switch checked={prefs.celebrations} onChange={(v) => setPrefs({ celebrations: v })}
+                label={<><b>Celebrations.</b> Confetti when you finish a skill, reach a level or pick a goal.</>} />
+        <Switch checked={prefs.checklist} onChange={(v) => setPrefs({ checklist: v })}
+                label={<><b>First-week checklist.</b> Show the four getting-started steps on My skills.</>} />
+      </div>
+    </Section>
+  );
+}

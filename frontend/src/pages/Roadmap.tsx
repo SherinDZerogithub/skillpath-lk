@@ -1,76 +1,254 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { api, Career, qs } from "../api";
+import { api, Career, qs, Skill } from "../api";
+import { Confetti, Icon, PageHeader, Ring, useToast } from "../ui";
+import SkillMap, { MapNode } from "../components/SkillMap";
 
 type Resource = { title: string; provider: string; url: string; is_local: boolean; cost_lkr: number | null };
 type Step = { uri: string; label: string; resources: Resource[] }[];
 type Roadmap = { essential_coverage: number; ordered_by_prerequisites: boolean; steps: Step[] };
 type Status = "not_started" | "in_progress" | "completed";
-const NEXT: Record<Status, Status> = { not_started: "in_progress", in_progress: "completed", completed: "not_started" };
-const LABEL: Record<Status, string> = { not_started: "Not started", in_progress: "In progress", completed: "Done" };
+const STATES: { id: Status; label: string }[] = [
+  { id: "not_started", label: "Not yet" }, { id: "in_progress", label: "Learning" }, { id: "completed", label: "Done" },
+];
 
 export default function RoadmapPage() {
+  const toast = useToast();
   const [params, setParams] = useSearchParams();
   const [careers, setCareers] = useState<Career[]>([]);
-  const occ = params.get("occupation") ?? careers[0]?.uri;
+  const [goal, setGoal] = useState<string | null | undefined>(undefined);   // undefined = profile not loaded yet
+  // Wait for the profile before falling back, so the page doesn't load one roadmap and then jump to the goal.
+  const occ = params.get("occupation") ?? (goal === undefined ? undefined : goal ?? careers[0]?.uri);
   const [rm, setRm] = useState<Roadmap | null>(null);
   const [status, setStatus] = useState<Record<string, Status>>({});
   const [optional, setOptional] = useState(false);
+  const [justDone, setJustDone] = useState<string | null>(null);
 
-  useEffect(() => { api<Career[]>("/careers").then(setCareers); }, []);
+  const [stepCheer, setStepCheer] = useState<number | null>(null);
+  const [have, setHave] = useState<Skill[]>([]);
+  const view = params.get("view") === "list" ? "list" : "map";
+  const setParam = (k: string, v: string | null) => {
+    const next = new URLSearchParams(params);
+    v === null ? next.delete(k) : next.set(k, v);
+    if (k === "occupation") next.delete("skill");
+    setParams(next, { replace: true });
+  };
+  useEffect(() => {
+    api<Career[]>("/careers").then(setCareers);
+    api<{ target_occupation_uri: string | null }>("/profile").then((p) => setGoal(p.target_occupation_uri)).catch(() => setGoal(null));
+  }, []);
   const load = () => {
     if (!occ) return;
     api<Roadmap>("/careers/roadmap" + qs({ occupation_uri: occ, include_optional: optional })).then(setRm);
     api<Record<string, Status>>("/profile/milestones" + qs({ occupation_uri: occ })).then(setStatus);
+    api<{ have_essential: Skill[]; have_optional: Skill[] }>("/careers/gap" + qs({ occupation_uri: occ }))
+      .then((g) => setHave(optional ? [...g.have_essential, ...g.have_optional] : g.have_essential)).catch(() => {});
   };
   useEffect(load, [occ, optional]);
 
-  async function advance(uri: string) {
-    const s = NEXT[status[uri] ?? "not_started"];
-    await api("/profile/milestones", { method: "PUT", json: { occupation_uri: occ, skill_uri: uri, status: s } });
-    load(); // completed skills join the profile, so the roadmap recalculates
+  async function setTo(uri: string, label: string, s: Status) {
+    const before = status[uri] ?? "not_started";
+    if (before === s) return;
+    setStatus((m) => ({ ...m, [uri]: s }));            // feels instant; the server confirms below
+    const step = rm?.steps.findIndex((st) => st.some((x) => x.uri === uri)) ?? -1;
+    const stepNowDone = s === "completed" && step >= 0
+      && rm!.steps[step].every((x) => x.uri === uri || status[x.uri] === "completed");
+    if (s === "completed") { setJustDone(uri); if (stepNowDone) setStepCheer(step); }
+    try {
+      await api("/profile/milestones", { method: "PUT", json: { occupation_uri: occ, skill_uri: uri, status: s } });
+      if (s === "completed") {
+        toast(stepNowDone ? `Step ${step + 1} complete! On to the next one.` : `Nice work. ${label} is done and added to your skills.`);
+        // Completed skills join the profile and drop off the roadmap; let the celebration play first.
+        setTimeout(load, 1100);
+      } else load();
+    } catch (e) {
+      setStatus((m) => ({ ...m, [uri]: before }));
+      if (s === "completed") { setJustDone(null); setStepCheer(null); }
+      toast((e as Error).message, "error");
+    }
   }
 
+  // Completed skills leave rm.steps once they are in the profile, so count them from the milestones instead.
+  const all = rm?.steps.flat() ?? [];
+  const inSteps = new Set(all.map((s) => s.uri));
+  const completedUris = Object.keys(status).filter((u) => status[u] === "completed");
+  const done = completedUris.length;
+  const total = all.length + completedUris.filter((u) => !inSteps.has(u)).length;
+  const learning = all.filter((s) => status[s.uri] === "in_progress").length;
+  const career = careers.find((c) => c.uri === occ);
+
+  // One node per skill: skills you have sit in the middle ring, the roadmap's skills sit further out.
+  const mapNodes = useMemo<MapNode[]>(() => {
+    const out: MapNode[] = have.map((s) => ({ uri: s.uri, label: s.label, status: "unlocked", step: null, resources: [] }));
+    const seen = new Set(out.map((n) => n.uri));
+    rm?.steps.forEach((step, i) => step.forEach((s) => {
+      if (seen.has(s.uri)) return;
+      const st = status[s.uri];
+      out.push({ uri: s.uri, label: s.label, step: i, resources: s.resources,
+        status: st === "completed" ? "unlocked" : st === "in_progress" ? "learning" : "locked" });
+    }));
+    return out;
+  }, [have, rm, status]);
+
   return (
-    <div className="space-y-4">
-      <div className="card flex flex-wrap items-center gap-3">
-        <select className="input max-w-xs" value={occ ?? ""} onChange={(e) => setParams({ occupation: e.target.value })}>
-          {careers.map((c) => <option key={c.uri} value={c.uri}>{c.display_name}</option>)}
-        </select>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={optional} onChange={(e) => setOptional(e.target.checked)} /> include optional skills
+    <>
+      <PageHeader title="Your roadmap"
+        aside={
+          <div className="inline-flex rounded-full bg-white p-1 shadow-sm ring-1 ring-ink/8" role="tablist" aria-label="Roadmap view">
+            {([["map", "Skill map", "brain"], ["list", "Step list", "roadmap"]] as const).map(([id, label, icon]) => (
+              <button key={id} role="tab" aria-selected={view === id} onClick={() => setParam("view", id === "map" ? null : id)}
+                      className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${view === id ? "bg-ink text-white" : "text-ink/60 hover:text-ink"}`}>
+                <Icon name={icon} className="h-4 w-4" />{label}
+              </button>
+            ))}
+          </div>
+        }
+        subtitle={<>The skills you still need for <b className="text-ink">{career?.display_name ?? "this career"}</b>, step by step. Mark each one as you go.</>} />
+
+      {/* Control bar */}
+      <div className="card mb-8 flex flex-wrap items-center gap-x-6 gap-y-4 p-5">
+        <label className="flex min-w-[14rem] flex-1 flex-col gap-1 text-xs font-semibold text-ink/55 sm:flex-none">
+          Career
+          <select className="input font-semibold text-ink" value={occ ?? ""} onChange={(e) => setParam("occupation", e.target.value)}>
+            {careers.map((c) => <option key={c.uri} value={c.uri}>{c.display_name}</option>)}
+          </select>
         </label>
-        {rm && <span className="text-sm text-slate-500">Essential coverage {Math.round(rm.essential_coverage * 100)}%</span>}
+        <label className="flex cursor-pointer items-center gap-3 text-sm font-medium">
+          <span className="relative inline-flex">
+            <input type="checkbox" className="peer sr-only" checked={optional} onChange={(e) => setOptional(e.target.checked)} />
+            <span className="h-6 w-11 rounded-full bg-ink/20 transition peer-checked:bg-brand-600 peer-focus-visible:ring-4 peer-focus-visible:ring-brand-100" />
+            <span className="absolute top-1 left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5" />
+          </span>
+          Include nice-to-have skills
+        </label>
+        {rm && total > 0 && (
+          <div className="flex flex-1 items-center gap-4 sm:justify-end">
+            <div className="min-w-[10rem] flex-1 sm:max-w-xs">
+              <div className="mb-1.5 flex justify-between text-xs font-semibold">
+                <span>{done} of {total} done</span>
+                {learning > 0 && <span className="text-sun-700">{learning} learning now</span>}
+              </div>
+              <div className="flex h-3 overflow-hidden rounded-full bg-paper">
+                <div className="bg-leaf-500 transition-all duration-700" style={{ width: `${(done / total) * 100}%` }} />
+                <div className="bg-sun-400 transition-all duration-700" style={{ width: `${(learning / total) * 100}%` }} />
+              </div>
+            </div>
+            <Ring value={rm.essential_coverage} size={52} stroke={5}>
+              <span className="text-xs font-bold">{Math.round(rm.essential_coverage * 100)}%</span>
+            </Ring>
+          </div>
+        )}
       </div>
-      {rm && !rm.ordered_by_prerequisites && rm.steps.length > 0 && (
-        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+
+      {view === "map" && rm && career && (mapNodes.length > 0) && (
+        <div className="mb-10">
+          <SkillMap key={occ} career={career.display_name} nodes={mapNodes} focus={params.get("skill")}
+                    onSet={(uri, label, st) => setTo(uri, label, st)} />
+        </div>
+      )}
+
+      {view === "list" && rm && !rm.ordered_by_prerequisites && rm.steps.length > 0 && (
+        <p className="mb-6 flex items-start gap-2 rounded-2xl bg-sun-50 p-4 text-sm text-sun-700">
+          <Icon name="flag" className="mt-0.5 h-4 w-4 shrink-0" />
           No CGU-approved prerequisites cover these skills yet, so they are shown without a learning order.
         </p>
       )}
-      {rm?.steps.map((step, i) => (
-        <section key={i} className="card">
-          <h3 className="mb-3 text-sm font-semibold text-indigo-700">Step {i + 1}</h3>
-          <div className="grid gap-3 md:grid-cols-2">
-            {step.map((s) => {
-              const st = status[s.uri] ?? "not_started";
-              return (
-                <div key={s.uri} className="rounded-lg border p-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-sm font-medium">{s.label}</span>
-                    <button className="btn-ghost text-xs" onClick={() => advance(s.uri)}>{LABEL[st]}</button>
-                  </div>
-                  {s.resources.map((r) => (
-                    <a key={r.url} href={r.url} target="_blank" rel="noreferrer" className="mt-2 block text-xs text-indigo-600 hover:underline">
-                      {r.title} · {r.provider}{r.is_local ? " (Sri Lanka)" : ""}
-                    </a>
+
+      {/* The trail */}
+      {view === "list" && <ol className="relative">
+        {rm?.steps.map((step, i) => {
+          const stepDone = step.filter((s) => status[s.uri] === "completed").length;
+          const complete = stepDone === step.length;
+          const last = i === rm.steps.length - 1;
+          return (
+            <li key={i} className="relative grid grid-cols-[44px_1fr] gap-4 pb-10 sm:grid-cols-[56px_1fr] sm:gap-6">
+              {!last && <span aria-hidden className={`absolute top-12 bottom-0 left-[21px] w-0 border-l-[3px] border-dashed sm:left-[27px] ${complete ? "border-leaf-500" : "border-ink/15"}`} />}
+              {stepCheer === i && complete && <span className="absolute top-0 left-0 h-14 w-14"><Confetti pieces={28} /></span>}
+              <span className={`relative z-10 grid h-11 w-11 place-items-center rounded-full font-display text-lg font-bold ring-[6px] ring-paper sm:h-14 sm:w-14 sm:text-xl
+                               ${complete ? "bg-leaf-500 text-white" : stepDone ? "bg-sun-400 text-ink" : "bg-ink text-white"}`}>
+                {complete ? <Icon name="check" className="h-6 w-6 animate-pop" /> : i + 1}
+              </span>
+              <div className="min-w-0">
+                <div className="mb-3 flex items-baseline gap-3 pt-2 sm:pt-3">
+                  <h3 className="font-display text-xl font-bold">{rm.ordered_by_prerequisites ? `Step ${i + 1}` : "Skills to learn"}</h3>
+                  <span className="text-sm text-ink/50">{complete ? "Complete" : `${stepDone} of ${step.length} done`}</span>
+                </div>
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {step.map((s) => (
+                    <SkillCard key={s.uri} skill={s} status={status[s.uri] ?? "not_started"} celebrate={justDone === s.uri}
+                               onSet={(st) => setTo(s.uri, s.label, st)} />
                   ))}
                 </div>
-              );
-            })}
-          </div>
-        </section>
-      ))}
-      {rm && rm.steps.length === 0 && <p className="card text-sm">You already have every required skill for this role.</p>}
+              </div>
+            </li>
+          );
+        })}
+        {rm && rm.steps.length > 0 && (
+          <li className="grid grid-cols-[44px_1fr] items-center gap-4 sm:grid-cols-[56px_1fr] sm:gap-6">
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-sun-400 text-ink ring-[6px] ring-paper sm:h-14 sm:w-14"><Icon name="flag" /></span>
+            <p className="font-display text-lg font-bold">Ready for {career?.display_name ?? "the role"}</p>
+          </li>
+        )}
+      </ol>}
+
+      {rm && rm.steps.length === 0 && (
+        <div className="card flex flex-col items-center gap-3 py-12 text-center">
+          <span className="grid h-16 w-16 animate-pop place-items-center rounded-full bg-sun-400"><Icon name="flag" className="h-7 w-7" /></span>
+          <p className="display text-2xl">You already have every required skill for this role.</p>
+          <p className="muted">Turn on nice-to-have skills above to keep growing, or pick another career.</p>
+        </div>
+      )}
+      {!rm && <div className="space-y-4">{[0, 1].map((i) => <div key={i} className="h-48 animate-pulse rounded-3xl bg-ink/5" />)}</div>}
+    </>
+  );
+}
+
+function SkillCard({ skill, status, celebrate, onSet }: {
+  skill: Step[number]; status: Status; celebrate: boolean; onSet: (s: Status) => void;
+}) {
+  const [showAll, setShowAll] = useState(false);
+  const res = showAll ? skill.resources : skill.resources.slice(0, 2);
+  const tone = status === "completed" ? "border-leaf-500/40 bg-leaf-50" : status === "in_progress" ? "border-sun-400 bg-white shadow-[inset_4px_0_0_#f5b82e]" : "border-ink/10 bg-white";
+  return (
+    <div className={`relative rounded-2xl border p-4 transition ${tone} ${celebrate && status === "completed" ? "animate-pop" : ""}`}>
+      {celebrate && status === "completed" && <Confetti />}
+      <div className="flex items-start justify-between gap-3">
+        <p className={`font-semibold ${status === "completed" ? "text-leaf-700" : ""}`}>
+          {status === "completed" && <Icon name="check" className="mr-1 -mt-0.5 inline h-4 w-4" />}{skill.label}
+        </p>
+      </div>
+
+      <div className="mt-3 grid grid-cols-3 gap-1 rounded-full bg-ink/5 p-1" role="group" aria-label={`Progress for ${skill.label}`}>
+        {STATES.map((st) => {
+          const on = st.id === status;
+          const onCls = st.id === "completed" ? "bg-leaf-500 text-white" : st.id === "in_progress" ? "bg-sun-400 text-ink" : "bg-white text-ink shadow-sm";
+          return (
+            <button key={st.id} aria-pressed={on} onClick={() => onSet(st.id)}
+                    className={`rounded-full py-1.5 text-xs font-semibold transition ${on ? onCls : "text-ink/50 hover:text-ink"}`}>{st.label}</button>
+          );
+        })}
+      </div>
+
+      {skill.resources.length > 0 && (
+        <ul className="mt-3 space-y-1">
+          {res.map((r) => (
+            <li key={r.url}>
+              <a href={r.url} target="_blank" rel="noreferrer"
+                 className="group flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm transition hover:bg-brand-50">
+                <Icon name="external" className="h-3.5 w-3.5 shrink-0 text-brand-600" />
+                <span className="min-w-0 flex-1 truncate"><span className="font-medium text-brand-700 group-hover:underline">{r.title}</span>
+                  <span className="text-ink/45"> by {r.provider}</span></span>
+                {r.is_local && <span className="shrink-0 rounded-full bg-sun-100 px-2 py-0.5 text-[10px] font-bold text-sun-700">Sri Lanka</span>}
+                <span className="shrink-0 text-[11px] font-semibold text-ink/45">{r.cost_lkr ? `Rs. ${r.cost_lkr.toLocaleString("en-LK")}` : r.cost_lkr === 0 ? "Free" : ""}</span>
+              </a>
+            </li>
+          ))}
+          {skill.resources.length > 2 && (
+            <li><button className="px-2 text-xs font-semibold text-brand-600 hover:underline" onClick={() => setShowAll(!showAll)}>
+              {showAll ? "Show fewer" : `${skill.resources.length - 2} more resources`}</button></li>
+          )}
+        </ul>
+      )}
     </div>
   );
 }

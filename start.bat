@@ -9,6 +9,12 @@ echo ============================================
 docker info >nul 2>&1
 if errorlevel 1 goto nodocker
 
+rem First run on a fresh copy: create backend\.env from the template (an existing .env is never overwritten)
+if not exist "backend\.env" if exist "backend\.env.example" (
+  copy "backend\.env.example" "backend\.env" >nul
+  echo Created backend\.env from the template. Add your GITHUB_TOKEN there if you want more GitHub scans.
+)
+
 echo The first start downloads about 2 GB and can take 5-15 minutes. Later starts take under a minute.
 docker compose up -d --build
 if errorlevel 1 goto failed

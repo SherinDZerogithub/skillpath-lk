@@ -35,7 +35,11 @@ services:
 
   backend:
     build: ./backend
-    env_file: ./backend/.env.example
+    env_file:                      # optional: the stack still starts if a file is missing
+      - path: ./backend/.env.example
+        required: false
+      - path: ./backend/.env       # your own values (GitHub token etc.) win over the template
+        required: false
     environment:
       DATABASE_URL: postgresql+psycopg://skillpath:skillpath@postgres:5432/skillpath
       NEO4J_URI: bolt://neo4j:7687

@@ -35,7 +35,7 @@ def test_github_organization_profiles_use_org_endpoint():
 
     client = httpx.Client(base_url="https://api.github.com", transport=httpx.MockTransport(handler))
     docs = github_documents("skillpath-test", client=client)
-    assert "/orgs/skillpath-test/repos" in calls and "Python" in docs[0].text
+    assert "/orgs/skillpath-test/repos" in calls and ("language", "Python") in docs[0].signals
 
 
 def test_seed_demo_loads_orders_roadmaps_and_wipes_cleanly(client, caplog, graph):

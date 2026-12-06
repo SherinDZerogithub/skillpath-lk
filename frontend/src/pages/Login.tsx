@@ -1,50 +1,152 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, setToken } from "../api";
+import { Icon, Logo, Ring, Spinner } from "../ui";
 
 export default function Login({ onSignedIn }: { onSignedIn: () => void }) {
   const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
+  const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [wait, setWait] = useState(0);
+  const boxes = useRef<(HTMLInputElement | null)[]>([]);
+  const code = digits.join("");
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-    setBusy(true);
+  useEffect(() => {
+    if (!wait) return;
+    const t = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
+
+  async function sendCode() {
+    setError(""); setBusy(true);
     try {
-      if (!sent) {
-        await api("/auth/request-otp", { method: "POST", json: { email } });
-        setSent(true);
-      } else {
-        const r = await api<{ access_token: string }>("/auth/verify-otp", { method: "POST", json: { email, code } });
-        setToken(r.access_token);
-        onSignedIn();
-      }
+      await api("/auth/request-otp", { method: "POST", json: { email } });
+      setSent(true); setWait(30); setDigits(Array(6).fill(""));
+      setTimeout(() => boxes.current[0]?.focus(), 50);
+    } catch (err) { setError((err as Error).message); }
+    finally { setBusy(false); }
+  }
+
+  async function verify(c = code) {
+    if (c.length !== 6) return;
+    setError(""); setBusy(true);
+    try {
+      const r = await api<{ access_token: string }>("/auth/verify-otp", { method: "POST", json: { email, code: c } });
+      setToken(r.access_token);
+      onSignedIn();
     } catch (err) {
       setError((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
+      setDigits(Array(6).fill(""));
+      setTimeout(() => boxes.current[0]?.focus(), 50);
+    } finally { setBusy(false); }
+  }
+
+  function typeDigit(i: number, raw: string) {
+    let clean = raw.replace(/\D/g, "");
+    if (!clean) return setDigits((d) => d.map((x, j) => (j === i ? "" : x)));
+    // Typing over a filled box gives "old+new" (or "new+old"): keep only the new digit.
+    if (clean.length === 2 && digits[i]) clean = clean[0] === digits[i] ? clean[1] : clean[0];
+    const next = [...digits];
+    for (let k = 0; k < clean.length && i + k < 6; k++) next[i + k] = clean[k];
+    setDigits(next);
+    const focus = Math.min(i + clean.length, 5);
+    boxes.current[focus]?.focus();
+    if (next.every(Boolean)) verify(next.join(""));
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <form onSubmit={submit} className="card w-full max-w-sm space-y-4">
-        <div>
-          <h1 className="h1">SkillPath LK</h1>
-          <p className="text-sm text-slate-500">Sign in with your University of Sri Jayewardenepura e-mail.</p>
+    <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
+      {/* Story panel */}
+      <aside className="relative hidden overflow-hidden bg-brand-700 p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <svg className="absolute inset-0 h-full w-full opacity-25" viewBox="0 0 600 800" preserveAspectRatio="none" aria-hidden>
+          <path d="M-20 760 C 160 720, 120 560, 300 520 S 480 330, 620 300" fill="none" stroke="white" strokeWidth="3" strokeDasharray="2 14" strokeLinecap="round" />
+          <path d="M-20 420 C 120 400, 200 300, 340 240 S 520 120, 640 60" fill="none" stroke="#f5b82e" strokeWidth="3" strokeDasharray="2 14" strokeLinecap="round" />
+        </svg>
+        <div className="relative flex items-center gap-3">
+          <Logo className="h-10 w-10" />
+          <span className="display text-xl">SkillPath LK</span>
         </div>
-        <input className="input" type="email" required placeholder="you@sjp.ac.lk" value={email}
-               disabled={sent} onChange={(e) => setEmail(e.target.value)} />
-        {sent && (
-          <input className="input tracking-widest" inputMode="numeric" maxLength={6} required placeholder="6-digit code"
-                 value={code} onChange={(e) => setCode(e.target.value)} />
-        )}
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button className="btn w-full" disabled={busy}>{sent ? "Sign in" : "Send code"}</button>
-        {sent && <button type="button" className="text-xs text-slate-500 underline" onClick={() => setSent(false)}>Use a different e-mail</button>}
-      </form>
+        <div className="relative max-w-md">
+          <h1 className="display text-5xl leading-[1.05]">Find the IT career that fits what you already know.</h1>
+          <ul className="mt-8 space-y-4 text-base text-white/85">
+            {[
+              ["github", "Pull your skills straight from GitHub, LinkedIn and certificates"],
+              ["careers", "See how close you are to ten Sri Lankan IT careers"],
+              ["roadmap", "Follow a step-by-step roadmap, and learn alongside other students"],
+            ].map(([icon, text]) => (
+              <li key={icon} className="flex items-start gap-3">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/12"><Icon name={icon as "github"} className="h-4 w-4" /></span>
+                <span className="pt-1">{text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="relative flex w-fit items-center gap-4 rounded-2xl bg-white/10 p-4 pr-6 backdrop-blur">
+          <Ring value={0.62} size={56} stroke={6} tone="sun"><span className="text-sm font-bold">62%</span></Ring>
+          <div>
+            <p className="text-sm font-semibold">Software Engineer</p>
+            <p className="text-xs text-white/70">An example match. Yours appears after you add skills.</p>
+          </div>
+        </div>
+      </aside>
+
+      {/* Form */}
+      <div className="flex items-center justify-center px-5 py-12">
+        <div className="w-full max-w-sm">
+          <div className="mb-8 flex items-center gap-3 lg:hidden">
+            <Logo className="h-10 w-10" /><span className="display text-xl">SkillPath LK</span>
+          </div>
+
+          {!sent ? (
+            <form onSubmit={(e) => { e.preventDefault(); sendCode(); }} className="space-y-5">
+              <div>
+                <h2 className="display text-3xl">Sign in</h2>
+                <p className="mt-2 text-ink/60">Use your University of Sri Jayewardenepura e-mail. We'll send you a 6-digit code, no password needed.</p>
+              </div>
+              <input className="input py-3 text-base" type="email" required autoFocus placeholder="you@foc.sjp.ac.lk"
+                     value={email} onChange={(e) => setEmail(e.target.value)} />
+              {error && <p role="alert" className="text-sm text-hib-700">{error}</p>}
+              <button className="btn w-full py-3 text-base" disabled={busy}>{busy && <Spinner />} Send code</button>
+            </form>
+          ) : (
+            <form onSubmit={(e) => { e.preventDefault(); verify(); }} className="space-y-5">
+              <div>
+                <h2 className="display text-3xl">Check your inbox</h2>
+                <p className="mt-2 text-ink/60">Enter the code we sent to <b className="text-ink">{email}</b>. It expires in 10 minutes.</p>
+              </div>
+              <div className="flex justify-between gap-2" onPaste={(e) => { e.preventDefault(); typeDigit(0, e.clipboardData.getData("text")); }}>
+                {digits.map((d, i) => (
+                  <input key={i} ref={(el) => { boxes.current[i] = el; }} value={d} inputMode="numeric" autoComplete={i === 0 ? "one-time-code" : "off"}
+                         aria-label={`Digit ${i + 1}`} maxLength={6} disabled={busy}
+                         onChange={(e) => typeDigit(i, e.target.value)}
+                         onKeyDown={(e) => {
+                           if (e.key === "Backspace" && !d && i > 0) {
+                             e.preventDefault();
+                             setDigits((ds) => ds.map((x, j) => (j === i - 1 ? "" : x)));
+                             boxes.current[i - 1]?.focus();
+                           }
+                           if (e.key === "ArrowLeft" && i > 0) boxes.current[i - 1]?.focus();
+                           if (e.key === "ArrowRight" && i < 5) boxes.current[i + 1]?.focus();
+                         }}
+                         className={`h-14 w-full rounded-xl border-2 text-center font-display text-2xl font-bold transition focus:outline-none
+                                     ${d ? "border-brand-500 bg-brand-50" : "border-ink/15 bg-white"} focus:border-brand-600 focus:ring-4 focus:ring-brand-100`} />
+                ))}
+              </div>
+              {error && <p role="alert" className="text-sm text-hib-700">{error}</p>}
+              <button className="btn w-full py-3 text-base" disabled={busy || code.length !== 6}>{busy && <Spinner />} Sign in</button>
+              <div className="flex items-center justify-between text-sm">
+                <button type="button" className="font-medium text-ink/60 hover:text-ink" onClick={() => { setSent(false); setError(""); }}>
+                  Use a different e-mail
+                </button>
+                <button type="button" className="font-semibold text-brand-600 disabled:text-ink/35" disabled={wait > 0 || busy} onClick={sendCode}>
+                  {wait > 0 ? `Resend in ${wait}s` : "Resend code"}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

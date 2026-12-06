@@ -1,10 +1,99 @@
 @import "tailwindcss";
 
+/* SkillPath LK design tokens
+   lagoon (brand) = the path, primary actions
+   sun            = progress, achievements, things you finished
+   hibiscus       = gaps, things still missing
+   leaf           = skills you already have */
+@theme {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", "Figtree", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #17233b;
+  --color-paper: #f3f6f4;
+
+  --color-brand-50: #eaf6f4;
+  --color-brand-100: #cdebe6;
+  --color-brand-200: #9dd6cd;
+  --color-brand-300: #66bbaf;
+  --color-brand-400: #36a091;
+  --color-brand-500: #168a7f;
+  --color-brand-600: #0e7c74;
+  --color-brand-700: #0b635d;
+  --color-brand-800: #0b4f4b;
+  --color-brand-900: #0a403d;
+
+  --color-sun-50: #fff8e6;
+  --color-sun-100: #fdedc2;
+  --color-sun-200: #fbdc8a;
+  --color-sun-300: #f8c955;
+  --color-sun-400: #f5b82e;
+  --color-sun-500: #e09d12;
+  --color-sun-700: #8f5f06;
+
+  --color-hib-50: #fdeef1;
+  --color-hib-100: #fad5dc;
+  --color-hib-400: #ea6a7f;
+  --color-hib-500: #e0475f;
+  --color-hib-700: #a82a3f;
+
+  --color-leaf-50: #eaf7ef;
+  --color-leaf-100: #cdeedb;
+  --color-leaf-200: #a3dcba;
+  --color-leaf-500: #2e9e5b;
+  --color-leaf-700: #1f6e3f;
+  --color-leaf-800: #185632;
+  --color-leaf-900: #123f25;
+
+  --animate-pop: pop 320ms cubic-bezier(.2, 1.4, .4, 1);
+  --animate-page: page 380ms cubic-bezier(.2, .8, .2, 1);
+  --animate-toast: toast 260ms cubic-bezier(.2, .8, .2, 1);
+}
+
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes page { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: none; } }
+@keyframes burst {
+  0% { transform: translate(-50%, -50%) scale(.4) rotate(0); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 40px)) scale(1) rotate(var(--rot)); opacity: 0; }
+}
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+@keyframes toast { 0% { opacity: 0; transform: translateY(12px) scale(.98); } 100% { opacity: 1; transform: none; } }
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; }
+  body { @apply bg-paper font-sans text-ink; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+  ::selection { @apply bg-sun-200 text-ink; }
+}
+
 @layer components {
-  .card { @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm; }
-  .btn { @apply rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50; }
-  .btn-ghost { @apply rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100; }
-  .input { @apply w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500; }
-  .chip { @apply inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs; }
-  .h1 { @apply text-xl font-semibold; }
+  .confetti-bit { @apply absolute h-2 w-1.5; animation: burst 900ms cubic-bezier(.15,.7,.3,1) forwards; }
+  .wiggle { animation: wiggle 500ms ease-in-out; }
+  /* Surfaces: big sections get the large radius, items inside get smaller ones. */
+  .card { @apply rounded-3xl border border-ink/8 bg-white p-6 shadow-[0_1px_0_rgba(23,35,59,.04),0_12px_32px_-18px_rgba(23,35,59,.18)]; }
+  .tile { @apply rounded-2xl border border-ink/8 bg-white; }
+
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white
+                transition hover:bg-brand-700 active:scale-[.97] disabled:pointer-events-none disabled:opacity-45; }
+  .btn-sun { @apply inline-flex items-center justify-center gap-2 rounded-full bg-sun-400 px-5 py-2.5 text-sm font-semibold text-ink
+                    transition hover:bg-sun-300 active:scale-[.97] disabled:pointer-events-none disabled:opacity-45; }
+  .btn-ghost { @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-ink/15 bg-white px-4 py-2 text-sm font-medium
+                      text-ink/80 transition hover:border-ink/30 hover:text-ink active:scale-[.97] disabled:opacity-45; }
+  .btn-soft { @apply inline-flex items-center justify-center gap-1.5 rounded-full bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700
+                     transition hover:bg-brand-100 active:scale-[.97] disabled:opacity-45; }
+
+  .input { @apply w-full rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40
+                  transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none disabled:bg-paper; }
+
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1 text-xs font-medium text-ink/80; }
+  .pill { @apply inline-flex items-center gap-1.5 rounded-full border border-ink/12 bg-white px-3.5 py-1.5 text-sm text-ink/70 transition
+                 hover:border-ink/30 hover:text-ink aria-pressed:border-brand-600 aria-pressed:bg-brand-600 aria-pressed:text-white; }
+
+  .display { @apply font-display font-bold tracking-[-0.02em]; }
+  .h1 { @apply font-display text-xl font-bold tracking-[-0.01em]; }
+  .muted { @apply text-sm text-ink/60; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
