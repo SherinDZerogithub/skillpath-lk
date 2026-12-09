@@ -6,6 +6,7 @@ export type MilestoneStatus = 'not_started' | 'in_progress' | 'completed';
 export type ReviewStatus = 'pending' | 'approved' | 'rejected';
 export type RequestStatus = 'requested' | 'accepted' | 'declined' | 'completed' | 'cancelled';
 export type ListingMode = 'online' | 'in_person' | 'both';
+export type AvatarColour = 'sun' | 'brand' | 'hib' | 'leaf' | 'sky';
 
 export interface TokenOut {
   access_token: string;
@@ -36,6 +37,11 @@ export interface Profile {
   riasec_code: string | null;
   postal_code: string | null;
   research_consent: boolean;
+  research_consent_at: string | null;
+  research_consent_version: string | null;
+  avatar_colour: AvatarColour | null;
+  department: string | null;
+  faculty: string | null;
   skills: ProfileSkill[];
 }
 
@@ -46,6 +52,13 @@ export interface ProfileUpdate {
   riasec_code?: string | null;
   postal_code?: string | null;
   research_consent?: boolean;
+  avatar_colour?: AvatarColour | null;
+}
+
+export interface PublicConfig {
+  allow_paid_sessions: boolean;
+  research_info_url: string | null;
+  research_consent_version: string;
 }
 
 export interface Skill {
@@ -135,11 +148,16 @@ export interface SalarySummary {
   occupation_uri: string;
   experience_level: string;
   observations: number;
+  real_observations: number;
+  demo_observations: number;
   median_min_lkr: number | null;
   median_max_lkr: number | null;
   sources: string[];
   sufficient: boolean;
   includes_demo: boolean;
+  latest_observation: string | null;
+  period: string;
+  gross_or_net: string;
 }
 
 export interface Listing {
@@ -152,6 +170,7 @@ export interface Listing {
   skill_label: string;
   area_label: string | null;
   distance_km: number | null;
+  tutor: { name: string; department: string | null; avatar_colour: AvatarColour; sessions_completed: number };
 }
 
 export interface ListingIn {
@@ -162,6 +181,11 @@ export interface ListingIn {
   mode: ListingMode;
 }
 
+export interface MarketplaceLocation {
+  status: 'ok' | 'missing' | 'unknown';
+  area_label: string | null;
+}
+
 export interface SessionRequestRow {
   id: number;
   listing_id: number;
@@ -169,6 +193,9 @@ export interface SessionRequestRow {
   status: RequestStatus;
   role: 'tutor' | 'learner';
   note: string | null;
+  other_name: string;
+  other_avatar_colour: AvatarColour;
+  price_lkr: number;
 }
 
 export interface ChatMessage {

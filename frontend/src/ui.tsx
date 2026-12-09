@@ -2,7 +2,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, u
 
 /* ---------------------------------------------------------------- icons */
 
-type IconName = "skills" | "careers" | "roadmap" | "peers" | "review" | "search" | "check" | "plus" | "x" | "logout"
+type IconName = "skills" | "careers" | "roadmap" | "peers" | "review" | "search" | "check" | "plus" | "x" | "logout" | "info" | "refresh"
   | "external" | "pin" | "chevron" | "spark" | "github" | "flag" | "send" | "chat"
   | "code" | "database" | "brain" | "layers" | "shield" | "grid" | "lock" | "star" | "trophy" | "gear" | "key" | "user" | "download";
 
@@ -29,6 +29,8 @@ const PATHS: Record<IconName, ReactNode> = {
   key: <><circle cx="8" cy="15" r="4" /><path d="M10.8 12.2L19 4M16 7l2.5 2.5M14 9l2 2" /></>,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6" /></>,
   download: <><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></>,
+  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>,
+  refresh: <><path d="M20 7v5h-5M4 17v-5h5" /><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2" /></>,
   lock: <><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" /></>,
   star: <><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.8l-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z" /></>,
   trophy: <><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4" /></>,
@@ -45,6 +47,40 @@ export function Icon({ name, className = "h-5 w-5" }: { name: IconName; classNam
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"
          strokeLinecap="round" strokeLinejoin="round" aria-hidden>{PATHS[name]}</svg>
   );
+}
+
+/** Run a lightweight refresh only while the page is visible. */
+export function usePolling(fn: () => void, ms: number, enabled: boolean) {
+  const fnRef = useRef(fn);
+  useEffect(() => { fnRef.current = fn; }, [fn]);
+  useEffect(() => {
+    if (!enabled) return;
+    let timer: number | undefined;
+    const clear = () => { if (timer !== undefined) window.clearInterval(timer); timer = undefined; };
+    const start = (refresh: boolean) => {
+      clear();
+      if (document.visibilityState !== "visible") return;
+      if (refresh) fnRef.current();
+      timer = window.setInterval(() => fnRef.current(), ms);
+    };
+    const onVisibility = () => start(document.visibilityState === "visible");
+    start(false);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => { clear(); document.removeEventListener("visibilitychange", onVisibility); };
+  }, [ms, enabled]);
+}
+
+export const EVIDENCE_SOURCES = new Set(["github", "linkedin", "certificate"]);
+const EVIDENCE_LABELS: Record<string, string> = { github: "GitHub", linkedin: "LinkedIn", certificate: "a certificate" };
+export function EvidenceBadge({ sources, iconOnly = false }: { sources: string[]; iconOnly?: boolean }) {
+  const backed = [...new Set(sources.filter((source) => EVIDENCE_SOURCES.has(source)))];
+  if (!backed.length) return null;
+  const places = backed.map((source) => EVIDENCE_LABELS[source]);
+  const where = places.length === 1 ? places[0] : `${places.slice(0, -1).join(", ")} and ${places[places.length - 1]}`;
+  const label = `Found in ${where}`;
+  return <span title={label} aria-label={label} className={`inline-flex items-center gap-1 rounded-full bg-leaf-50 font-semibold text-leaf-700 ${iconOnly ? "p-1" : "px-2 py-0.5 text-[11px]"}`}>
+    <Icon name="review" className="h-3.5 w-3.5" />{!iconOnly && "Evidence"}
+  </span>;
 }
 
 export function Logo({ className = "h-9 w-9" }: { className?: string }) {
@@ -68,8 +104,8 @@ export function Spinner({ className = "h-4 w-4" }: { className?: string }) {
 
 /* ---------------------------------------------------------------- progress ring */
 
-export function Ring({ value, size = 44, stroke = 5, tone = "brand", children }: {
-  value: number; size?: number; stroke?: number; tone?: "brand" | "sun" | "light"; children?: ReactNode;
+export function Ring({ value, size = 44, stroke = 5, tone = "brand", children, "aria-label": ariaLabel }: {
+  value: number; size?: number; stroke?: number; tone?: "brand" | "sun" | "light"; children?: ReactNode; "aria-label"?: string;
 }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -77,7 +113,7 @@ export function Ring({ value, size = 44, stroke = 5, tone = "brand", children }:
   const color = { brand: "#0e7c74", sun: "#f5b82e", light: "#ffffff" }[tone];
   const track = tone === "light" ? "rgba(255,255,255,.22)" : "rgba(23,35,59,.08)";
   return (
-    <div className="relative inline-grid shrink-0 place-items-center" style={{ width: size, height: size }}>
+    <div className="relative inline-grid shrink-0 place-items-center" style={{ width: size, height: size }} role={ariaLabel ? "img" : undefined} aria-label={ariaLabel}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
@@ -85,6 +121,21 @@ export function Ring({ value, size = 44, stroke = 5, tone = "brand", children }:
       </svg>
       <div className="absolute inset-0 grid place-items-center">{children}</div>
     </div>
+  );
+}
+
+export function SkillsInfo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="relative inline-flex">
+      <button type="button" aria-label="About these skills" aria-expanded={open} onClick={() => setOpen((v) => !v)}
+              className="grid h-7 w-7 place-items-center rounded-full text-ink/45 hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-brand-600">
+        <Icon name="info" className="h-4 w-4" />
+      </button>
+      {open && <span role="note" className="absolute top-full right-0 z-30 mt-2 w-64 rounded-xl border border-ink/10 bg-white p-3 text-left text-xs font-normal leading-relaxed text-ink/70 shadow-xl">
+        Core skills come from ESCO, the European skills and occupations list. They're a guide to what the role involves, not a hiring checklist.
+      </span>}
+    </span>
   );
 }
 
@@ -165,20 +216,30 @@ export function Confetti({ pieces = 22 }: { pieces?: number }) {
 }
 
 /* ---------------------------------------------------------------- levels
-   A playful label for how big the collection is. It is a nudge, not an assessment. */
+   Points reward evidence, completed learning, peer sessions and choosing a goal. */
 export const LEVELS = [
-  { name: "Curious starter", from: 0 }, { name: "Builder", from: 5 }, { name: "Explorer", from: 15 },
-  { name: "Pathfinder", from: 30 }, { name: "Trailblazer", from: 50 },
+  { name: "Curious starter", from: 0 }, { name: "Builder", from: 30 }, { name: "Explorer", from: 90 },
+  { name: "Pathfinder", from: 180 }, { name: "Trailblazer", from: 300 },
 ];
-export function levelFor(n: number) {
+export function pointsFor(input: { evidenceSkills: number; roadmapDone: number; sessionsDone: number; hasGoal: boolean }): { total: number; parts: { label: string; points: number }[] } {
+  const parts = [
+    { label: "Skills backed by GitHub, LinkedIn or a certificate", points: input.evidenceSkills * 10 },
+    { label: "Roadmap skills marked done", points: input.roadmapDone * 4 },
+    { label: "Peer sessions completed", points: input.sessionsDone * 15 },
+    { label: "Goal picked", points: input.hasGoal ? 5 : 0 },
+  ];
+  return { total: parts.reduce((sum, part) => sum + part.points, 0), parts };
+}
+export function levelFor(points: number) {
   let i = 0;
-  while (i + 1 < LEVELS.length && n >= LEVELS[i + 1].from) i++;
+  while (i + 1 < LEVELS.length && points >= LEVELS[i + 1].from) i++;
   const cur = LEVELS[i], nxt = LEVELS[i + 1];
-  return { index: i + 1, name: cur.name, next: nxt, progress: nxt ? (n - cur.from) / (nxt.from - cur.from) : 1, toNext: nxt ? nxt.from - n : 0 };
+  return { index: i + 1, name: cur.name, next: nxt, progress: nxt ? (points - cur.from) / (nxt.from - cur.from) : 1, toNext: nxt ? nxt.from - points : 0 };
 }
 
 /* ---------------------------------------------------------------- careers in plain words
    Written for first-year students who may not know what a "DevOps Engineer" is yet. */
+// Keyed by display_name from GET /careers. Add an entry when a career is added, or the page falls back to generic text.
 export const CAREER_INFO: Record<string, { icon: IconName; does: string; enjoy: string; tools: string[] }> = {
   "Software Engineer": { icon: "code", does: "Design and build the apps and systems people use every day, and fix them when they break.",
     enjoy: "you like solving puzzles and seeing your code turn into something real.", tools: ["Java", "Git", "SQL"] },
@@ -238,8 +299,8 @@ export const SKILL_GROUPS: (SkillGroup & { test?: RegExp })[] = [
 ];
 export const groupOf = (label: string) => SKILL_GROUPS.find((g) => !g.test || g.test.test(label))!;
 
-/* ---------------------------------------------------------------- device preferences
-   Small comfort settings kept in this browser only (not on the server). Every component using them updates together. */
+/* ---------------------------------------------------------------- preferences
+   Comfort settings are device-only. Avatar is a localStorage first-paint cache; /profile is authoritative. */
 export type Prefs = { celebrations: boolean; checklist: boolean; avatar: AvatarColour };
 export type AvatarColour = "sun" | "brand" | "hib" | "leaf" | "sky";
 export const AVATAR: Record<AvatarColour, string> = {
@@ -266,11 +327,11 @@ export function usePrefs(): [Prefs, (patch: Partial<Prefs>) => void] {
   return [prefs, update];
 }
 
-export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode }) {
+export function Switch({ checked, onChange, label, disabled = false }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode; disabled?: boolean }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 text-sm">
+    <label className={`flex items-start gap-3 text-sm ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}>
       <span className="relative mt-0.5 inline-flex shrink-0">
-        <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+        <input type="checkbox" className="peer sr-only" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
         <span className="h-6 w-11 rounded-full bg-ink/20 transition peer-checked:bg-brand-600 peer-focus-visible:ring-4 peer-focus-visible:ring-brand-100" />
         <span className="absolute top-1 left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5" />
       </span>

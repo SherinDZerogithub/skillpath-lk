@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api, Career, qs, Skill } from "../api";
-import { Confetti, Icon, PageHeader, Ring, useToast } from "../ui";
+import { Confetti, EVIDENCE_SOURCES, Icon, PageHeader, Ring, SkillsInfo, useToast } from "../ui";
 import SkillMap, { MapNode } from "../components/SkillMap";
+import SuggestResource from "../components/SuggestResource";
 
 type Resource = { title: string; provider: string; url: string; is_local: boolean; cost_lkr: number | null };
 type Step = { uri: string; label: string; resources: Resource[] }[];
 type Roadmap = { essential_coverage: number; ordered_by_prerequisites: boolean; steps: Step[] };
 type Status = "not_started" | "in_progress" | "completed";
+type Profile = { target_occupation_uri: string | null; skills: { skill_uri: string; label?: string; source: string; origin?: string }[] };
 const STATES: { id: Status; label: string }[] = [
   { id: "not_started", label: "Not yet" }, { id: "in_progress", label: "Learning" }, { id: "completed", label: "Done" },
 ];
@@ -26,6 +28,10 @@ export default function RoadmapPage() {
 
   const [stepCheer, setStepCheer] = useState<number | null>(null);
   const [have, setHave] = useState<Skill[]>([]);
+  const [evidenceBySkill, setEvidenceBySkill] = useState<Map<string, string[]>>(new Map());
+  const [skillLabels, setSkillLabels] = useState<Map<string, string>>(new Map());
+  const [pendingDone, setPendingDone] = useState<{ uri: string; label: string } | null>(null);
+  const [suggesting, setSuggesting] = useState<Skill | null>(null);
   const view = params.get("view") === "list" ? "list" : "map";
   const setParam = (k: string, v: string | null) => {
     const next = new URLSearchParams(params);
@@ -35,7 +41,18 @@ export default function RoadmapPage() {
   };
   useEffect(() => {
     api<Career[]>("/careers").then(setCareers);
-    api<{ target_occupation_uri: string | null }>("/profile").then((p) => setGoal(p.target_occupation_uri)).catch(() => setGoal(null));
+    api<Profile>("/profile").then((p) => {
+      setGoal(p.target_occupation_uri);
+      const evidence = new Map<string, string[]>();
+      setSkillLabels(new Map(p.skills.map((s) => [s.skill_uri, s.label ?? s.skill_uri])));
+      p.skills.forEach(({ skill_uri, source }) => {
+        if (!EVIDENCE_SOURCES.has(source)) return;
+        const sources = evidence.get(skill_uri) ?? [];
+        if (!sources.includes(source)) sources.push(source);
+        evidence.set(skill_uri, sources);
+      });
+      setEvidenceBySkill(evidence);
+    }).catch(() => setGoal(null));
   }, []);
   const load = () => {
     if (!occ) return;
@@ -46,7 +63,9 @@ export default function RoadmapPage() {
   };
   useEffect(load, [occ, optional]);
 
-  async function setTo(uri: string, label: string, s: Status) {
+  async function setTo(uri: string, label: string, s: Status, confirmed = false) {
+    if (s === "completed" && !confirmed) { setPendingDone({ uri, label }); return; }
+    setPendingDone(null);
     const before = status[uri] ?? "not_started";
     if (before === s) return;
     setStatus((m) => ({ ...m, [uri]: s }));            // feels instant; the server confirms below
@@ -57,7 +76,9 @@ export default function RoadmapPage() {
     try {
       await api("/profile/milestones", { method: "PUT", json: { occupation_uri: occ, skill_uri: uri, status: s } });
       if (s === "completed") {
-        toast(stepNowDone ? `Step ${step + 1} complete! On to the next one.` : `Nice work. ${label} is done and added to your skills.`);
+        toast(`${label} marked done. Added to My skills as self-reported.`, "ok", {
+          label: "Undo", run: () => { void setTo(uri, label, "in_progress", true); },
+        });
         // Completed skills join the profile and drop off the roadmap; let the celebration play first.
         setTimeout(load, 1100);
       } else load();
@@ -79,7 +100,7 @@ export default function RoadmapPage() {
 
   // One node per skill: skills you have sit in the middle ring, the roadmap's skills sit further out.
   const mapNodes = useMemo<MapNode[]>(() => {
-    const out: MapNode[] = have.map((s) => ({ uri: s.uri, label: s.label, status: "unlocked", step: null, resources: [] }));
+    const out: MapNode[] = have.map((s) => ({ uri: s.uri, label: s.label, status: "unlocked", step: null, resources: [], evidence: evidenceBySkill.has(s.uri), evidenceSources: evidenceBySkill.get(s.uri) }));
     const seen = new Set(out.map((n) => n.uri));
     rm?.steps.forEach((step, i) => step.forEach((s) => {
       if (seen.has(s.uri)) return;
@@ -88,10 +109,11 @@ export default function RoadmapPage() {
         status: st === "completed" ? "unlocked" : st === "in_progress" ? "learning" : "locked" });
     }));
     return out;
-  }, [have, rm, status]);
+  }, [have, rm, status, evidenceBySkill]);
 
   return (
     <>
+      {suggesting && <SuggestResource skillUri={suggesting.uri} label={suggesting.label} />}
       <PageHeader title="Your roadmap"
         aside={
           <div className="inline-flex rounded-full bg-white p-1 shadow-sm ring-1 ring-ink/8" role="tablist" aria-label="Roadmap view">
@@ -133,9 +155,12 @@ export default function RoadmapPage() {
                 <div className="bg-sun-400 transition-all duration-700" style={{ width: `${(learning / total) * 100}%` }} />
               </div>
             </div>
-            <Ring value={rm.essential_coverage} size={52} stroke={5}>
-              <span className="text-xs font-bold">{Math.round(rm.essential_coverage * 100)}%</span>
-            </Ring>
+            <div className="flex items-center gap-1">
+              <Ring value={rm.essential_coverage} size={52} stroke={5}>
+                <span className="text-xs font-bold">{Math.round(rm.essential_coverage * 100)}%</span>
+              </Ring>
+              <SkillsInfo />
+            </div>
           </div>
         )}
       </div>
@@ -143,7 +168,18 @@ export default function RoadmapPage() {
       {view === "map" && rm && career && (mapNodes.length > 0) && (
         <div className="mb-10">
           <SkillMap key={occ} career={career.display_name} nodes={mapNodes} focus={params.get("skill")}
-                    onSet={(uri, label, st) => setTo(uri, label, st)} />
+                    onSet={(uri, label, st) => setTo(uri, label, st)} onSuggest={(uri, label) => setSuggesting({ uri, label })} />
+        </div>
+      )}
+
+      {pendingDone && (
+        <div role="dialog" aria-label={`Confirm marking ${pendingDone.label} done`} className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-lg rounded-2xl border border-ink/10 bg-white p-4 shadow-xl sm:bottom-8">
+          <p className="font-semibold">Mark {pendingDone.label} as done?</p>
+          <p className="mt-1 text-sm text-ink/65">It'll be added to My skills as self-reported and count toward your career match. You can undo it any time.</p>
+          <div className="mt-3 flex justify-end gap-2">
+            <button className="btn-ghost" onClick={() => setPendingDone(null)}>Not yet</button>
+            <button className="btn" onClick={() => setTo(pendingDone.uri, pendingDone.label, "completed", true)}>Yes, I've learned it</button>
+          </div>
         </div>
       )}
 
@@ -175,7 +211,7 @@ export default function RoadmapPage() {
                 </div>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {step.map((s) => (
-                    <SkillCard key={s.uri} skill={s} status={status[s.uri] ?? "not_started"} celebrate={justDone === s.uri}
+                    <SkillCard key={s.uri} skill={s} status={status[s.uri] ?? "not_started"} celebrate={justDone === s.uri} onSuggest={setSuggesting}
                                onSet={(st) => setTo(s.uri, s.label, st)} />
                   ))}
                 </div>
@@ -186,16 +222,33 @@ export default function RoadmapPage() {
         {rm && rm.steps.length > 0 && (
           <li className="grid grid-cols-[44px_1fr] items-center gap-4 sm:grid-cols-[56px_1fr] sm:gap-6">
             <span className="grid h-11 w-11 place-items-center rounded-full bg-sun-400 text-ink ring-[6px] ring-paper sm:h-14 sm:w-14"><Icon name="flag" /></span>
-            <p className="font-display text-lg font-bold">Ready for {career?.display_name ?? "the role"}</p>
+            <div>
+              <p className="font-display text-lg font-bold">{all.every((s) => status[s.uri] === "completed") ? "You've covered every core skill on this list" : `Finish line: every core skill for ${career?.display_name ?? "this career"}`}</p>
+              {all.every((s) => status[s.uri] === "completed") && <p className="mt-1 text-sm text-ink/55">Next: build a project that uses them, or look for an internship. Projects and experience matter to employers as much as skills.</p>}
+            </div>
           </li>
         )}
       </ol>}
 
+      {view === "list" && completedUris.length > 0 && (
+        <details className="card mt-6 p-4">
+          <summary className="cursor-pointer font-display font-bold">Done ({completedUris.length})</summary>
+          <ul className="mt-3 space-y-2">
+            {completedUris.map((uri) => (
+              <li key={uri} className="flex items-center justify-between gap-3 rounded-xl bg-leaf-50 px-3 py-2">
+                <span className="font-medium">{skillLabels.get(uri) ?? all.find((s) => s.uri === uri)?.label ?? uri}</span>
+                <button className="text-sm font-semibold text-brand-700 hover:underline" onClick={() => setTo(uri, skillLabels.get(uri) ?? uri, "in_progress")}>Mark not done</button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
       {rm && rm.steps.length === 0 && (
         <div className="card flex flex-col items-center gap-3 py-12 text-center">
           <span className="grid h-16 w-16 animate-pop place-items-center rounded-full bg-sun-400"><Icon name="flag" className="h-7 w-7" /></span>
-          <p className="display text-2xl">You already have every required skill for this role.</p>
-          <p className="muted">Turn on nice-to-have skills above to keep growing, or pick another career.</p>
+          <p className="display text-2xl">You've covered every {optional ? "core and nice-to-have skill" : "core skill"} on this list for {career?.display_name ?? "this career"}.</p>
+          <p className="muted">{optional ? "Pick another career to explore, or put these skills to work in a project." : "Turn on nice-to-have skills to keep growing, or pick another career."}</p>
         </div>
       )}
       {!rm && <div className="space-y-4">{[0, 1].map((i) => <div key={i} className="h-48 animate-pulse rounded-3xl bg-ink/5" />)}</div>}
@@ -203,8 +256,8 @@ export default function RoadmapPage() {
   );
 }
 
-function SkillCard({ skill, status, celebrate, onSet }: {
-  skill: Step[number]; status: Status; celebrate: boolean; onSet: (s: Status) => void;
+function SkillCard({ skill, status, celebrate, onSet, onSuggest }: {
+  skill: Step[number]; status: Status; celebrate: boolean; onSet: (s: Status) => void; onSuggest: (skill: Skill) => void;
 }) {
   const [showAll, setShowAll] = useState(false);
   const res = showAll ? skill.resources : skill.resources.slice(0, 2);
@@ -247,8 +300,10 @@ function SkillCard({ skill, status, celebrate, onSet }: {
             <li><button className="px-2 text-xs font-semibold text-brand-600 hover:underline" onClick={() => setShowAll(!showAll)}>
               {showAll ? "Show fewer" : `${skill.resources.length - 2} more resources`}</button></li>
           )}
+          <li><SuggestResource skillUri={skill.uri} label={skill.label} buttonText="Suggest another" /></li>
         </ul>
       )}
+      {skill.resources.length === 0 && <SuggestResource skillUri={skill.uri} label={skill.label} />}
     </div>
   );
 }

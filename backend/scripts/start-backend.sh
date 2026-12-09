@@ -14,9 +14,13 @@ else
 fi
 
 if [ "$SEED_DEMO" = "true" ]; then
+  export ALLOW_DEMO_GITHUB=true
   python -m scripts.seed_demo --if-empty
+  echo "== Demo data: ON"
 else
+  export ALLOW_DEMO_GITHUB=false
   python -m scripts.seed_demo --wipe
+  echo "== Demo data: OFF (wiped)"
 fi
 
 echo "== API starting on http://localhost:8000 (docs at /docs)"

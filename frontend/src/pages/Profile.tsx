@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, qs, Skill } from "../api";
 import EvidenceImport from "../components/EvidenceImport";
-import { Confetti, Icon, Ring, SKILL_GROUPS, usePrefs, SkillGroup, greeting, groupOf, levelFor, useToast } from "../ui";
+import { Confetti, EvidenceBadge, Icon, Ring, SKILL_GROUPS, usePrefs, SkillGroup, greeting, groupOf, levelFor, pointsFor, useToast } from "../ui";
 
-type ProfileSkill = { skill_uri: string; label: string; source: string; confirmed: boolean };
+type ProfileSkill = { skill_uri: string; label: string; source: string; origin?: string; evidence_text?: string | null; confirmed: boolean };
 type Profile = { email: string; full_name: string | null; github_username: string | null; postal_code: string | null;
   research_consent: boolean; target_occupation_uri: string | null; skills: ProfileSkill[] };
 type Match = { occupation_uri: string; display_name: string; essential_coverage: number; missing_essential: number };
@@ -20,7 +20,10 @@ const src = (s: string) => SOURCES[s] ?? SOURCES.manual;
 export default function ProfilePage() {
   const toast = useToast();
   const [p, setP] = useState<Profile | null>(null);
-  const [top, setTop] = useState<Match | null>(null);
+  const [matches, setMatches] = useState<Match[]>([]);
+  const [roadmapDone, setRoadmapDone] = useState(0);
+  const [sessionsDone, setSessionsDone] = useState(0);
+  const [progressReady, setProgressReady] = useState(false);
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Skill[]>([]);
   const [active, setActive] = useState(0);
@@ -31,18 +34,27 @@ export default function ProfilePage() {
   const [prefs] = usePrefs();
   const lastLevel = useRef<number | null>(null);
 
-  const load = () => {
-    api<Profile>("/profile").then((prof) => {
+  const load = async (initial = false) => {
+    const profileLoad = api<Profile>("/profile").then(async (prof) => {
       setP(prof);
-      if (prof.target_occupation_uri) {
-        api<Record<string, string>>("/profile/milestones" + qs({ occupation_uri: prof.target_occupation_uri }))
-          .then((m) => setQuest((q) => ({ ...q, started: Object.values(m).some((v) => v !== "not_started") }))).catch(() => {});
+      if (!prof.target_occupation_uri) {
+        setRoadmapDone(0);
+        setQuest((q) => ({ ...q, started: false }));
+        return;
       }
-    });
-    api<Match[]>("/careers/compare").then((r) => setTop(r[0] ?? null)).catch(() => {});
-    api<unknown[]>("/marketplace/requests").then((r) => setQuest((q) => ({ ...q, sessions: r.length > 0 }))).catch(() => {});
+      const milestones = await api<Record<string, string>>("/profile/milestones" + qs({ occupation_uri: prof.target_occupation_uri })).catch(() => ({}));
+      setRoadmapDone(Object.values(milestones).filter((value) => value === "completed").length);
+      setQuest((q) => ({ ...q, started: Object.values(milestones).some((v) => v !== "not_started") }));
+    }).catch(() => {});
+    const sessionsLoad = api<{ status: string }[]>("/marketplace/requests").then((r) => {
+      setSessionsDone(r.filter((session) => session.status === "completed").length);
+      setQuest((q) => ({ ...q, sessions: r.length > 0 }));
+    }).catch(() => {});
+    const matchesLoad = api<Match[]>("/careers/compare").then(setMatches).catch(() => {});
+    await Promise.all([profileLoad, sessionsLoad, matchesLoad]);
+    if (initial) setProgressReady(true);
   };
-  useEffect(() => { load(); }, []);
+  useEffect(() => { void load(true); }, []);
   useEffect(() => {
     if (!fresh) return;
     const t = setTimeout(() => setFresh(null), 2500);
@@ -54,38 +66,64 @@ export default function ProfilePage() {
     return () => clearTimeout(t);
   }, [q]);
 
-  // Celebrate when adding skills crosses into a new level (not on first load).
-  const skillCount = p ? new Set(p.skills.map((s) => s.skill_uri)).size : null;
+  const evidenceSkills = p ? new Set(p.skills.filter((s) => ["github", "linkedin", "certificate"].includes(s.source)).map((s) => s.skill_uri)).size : 0;
+  const pointBreakdown = pointsFor({ evidenceSkills, roadmapDone, sessionsDone, hasGoal: !!p?.target_occupation_uri });
+  // Celebrate when points cross into a new level after the initial data has loaded.
   useEffect(() => {
-    if (skillCount === null) return;
-    const lv = levelFor(skillCount);
+    if (!progressReady || !p) return;
+    const lv = levelFor(pointBreakdown.total);
     if (lastLevel.current !== null && lv.index > lastLevel.current) {
       setLevelUp(Date.now());
       toast(`Level up! You're now ${/^[aeiou]/i.test(lv.name) ? "an" : "a"} ${lv.name}`);
     }
     lastLevel.current = lv.index;
-  }, [skillCount]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [progressReady, p, pointBreakdown.total]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!p) return <ProfileSkeleton />;
-  const addSkill = (s: Skill) => api("/profile/skills", { method: "POST", json: { skill_uri: s.uri } })
-    .then(() => { toast(`Added ${s.label}`); setFresh(s.uri); load(); }).catch((e) => toast(e.message, "error"));
+  const top = matches[0] ?? null;
+  const notifyAdded = async (label: string, before: Match[]) => {
+    try {
+      const after = await api<Match[]>("/careers/compare");
+      setMatches(after);
+      const rises = after.map((match) => {
+        const previous = before.find((item) => item.occupation_uri === match.occupation_uri)?.essential_coverage ?? 0;
+        return { name: match.display_name, delta: match.essential_coverage - previous };
+      }).filter((item) => item.delta > 0).sort((a, b) => b.delta - a.delta);
+      if (!rises.length) {
+        toast(`Added ${label}. It's not a core skill for any career here, but it's still yours.`);
+      } else {
+        const first = rises[0];
+        const amount = Math.round(first.delta * 100);
+        toast(`Added ${label}. ${first.name} +${amount}%${rises.length > 1 ? `, and ${rises.length - 1} more` : ""}`);
+      }
+    } catch {
+      toast(`Added ${label}`);
+    }
+  };
+  const addSkill = (s: Skill) => {
+    const before = matches;
+    return api("/profile/skills", { method: "POST", json: { skill_uri: s.uri } })
+      .then(() => { setFresh(s.uri); load(); void notifyAdded(s.label, before); }).catch((e) => toast(e.message, "error"));
+  };
   // Removing keeps a copy of where the skill came from, so Undo puts it back exactly as it was.
   const remove = (uri: string, label: string) => {
     const sources = p.skills.filter((s) => s.skill_uri === uri).map((s) => s.source);
     return api("/profile/skills" + qs({ skill_uri: uri }), { method: "DELETE" }).then(() => {
       load();
       toast(`Removed ${label}`, "info", { label: "Undo", run: () => {
+        const before = matches;
         api("/profile/skills/confirm-many", { method: "POST", json: { items: sources.map((source) => ({ skill_uri: uri, source })) } })
-          .then(() => { setFresh(uri); load(); toast(`${label} is back`); }).catch((e) => toast(e.message, "error"));
+          .then(() => { setFresh(uri); load(); void notifyAdded(label, before); }).catch((e) => toast(e.message, "error"));
       } });
     }).catch((e) => toast(e.message, "error"));
   };
 
   // One chip per skill, listing every source it came from (a skill can be both on GitHub and a certificate).
-  const bySkill = new Map<string, { label: string; sources: string[] }>();
+  const bySkill = new Map<string, { label: string; sources: string[]; roadmap: boolean }>();
   for (const s of p.skills) {
-    const e = bySkill.get(s.skill_uri) ?? { label: s.label, sources: [] };
+    const e = bySkill.get(s.skill_uri) ?? { label: s.label, sources: [], roadmap: false };
     if (!e.sources.includes(s.source)) e.sources.push(s.source);
+    if (s.origin === "roadmap") e.roadmap = true;
     bySkill.set(s.skill_uri, e);
   }
   const have = new Set(bySkill.keys());
@@ -109,11 +147,13 @@ export default function ProfilePage() {
       <div className="mb-7 flex flex-wrap items-end justify-between gap-5">
         <div className="max-w-xl">
           <p className="font-semibold text-brand-600">{greeting()}{p.full_name ? `, ${p.full_name.split(" ")[0]}` : ""}!</p>
-          <h1 className="display mt-1 text-3xl sm:text-4xl">Here's everything you can already do</h1>
-          <p className="mt-2 text-base text-ink/60">Every skill you add moves your career matches forward. There are no wrong answers here.</p>
+          <h1 className="display mt-1 text-3xl sm:text-4xl">Here's what you can already do</h1>
+          <p className="mt-2 text-base text-ink/60">Add what you know. Skills that a career needs raise your match for it, and everything else still belongs in your collection. There are no wrong answers here.</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <LevelCard count={have.size} burst={levelUp} />
+          <LevelCard total={pointBreakdown.total} parts={pointBreakdown.parts} evidenceSkills={evidenceSkills}
+                     roadmapDone={roadmapDone} sessionsDone={sessionsDone} hasGoal={!!p.target_occupation_uri}
+                     burst={levelUp} />
           {top && (
             <Link to="/careers" className="group flex items-center gap-3 rounded-2xl bg-ink p-3 pr-5 text-white transition hover:bg-brand-800">
               <Ring value={top.essential_coverage} size={52} stroke={5} tone="sun">
@@ -202,39 +242,47 @@ export default function ProfilePage() {
               <p className="muted mt-1">Search for a skill above, or scan your GitHub on the right. It takes a few seconds.</p>
             </div>
           )}
-          <Link to="/settings#privacy" className="flex items-center gap-3 rounded-2xl bg-paper p-4 text-sm transition hover:bg-brand-50">
-            <Icon name="gear" className="h-5 w-5 text-brand-600" />
-            <span className="flex-1"><b>Postal code, research consent and your profile</b> now live in Settings.</span>
-            <Icon name="chevron" className="h-4 w-4 text-ink/40" />
-          </Link>
         </section>
 
-        <EvidenceImport have={have} githubUsername={p.github_username} onChanged={load} />
+        {/* TODO: summarize match changes when EvidenceImport adds several skills at once. */}
+        <div id="evidence-import"><EvidenceImport have={have} githubUsername={p.github_username} onChanged={() => { void load(); }} /></div>
       </div>
     </>
   );
 }
 
-function LevelCard({ count, burst }: { count: number; burst: number }) {
-  const lv = levelFor(count);
+function LevelCard({ total, parts, evidenceSkills, roadmapDone, sessionsDone, hasGoal, burst }: {
+  total: number; parts: { label: string; points: number }[]; evidenceSkills: number; roadmapDone: number;
+  sessionsDone: number; hasGoal: boolean; burst: number;
+}) {
+  const [open, setOpen] = useState(false);
+  const lv = levelFor(total);
+  const formulas = [`${evidenceSkills} × 10 = ${parts[0].points}`, `${roadmapDone} × 4 = ${parts[1].points}`,
+    `${sessionsDone} × 15 = ${parts[2].points}`, hasGoal ? "5" : "0"];
   return (
-    <div className="relative flex items-center gap-3 rounded-2xl border border-sun-300 bg-sun-50 p-3 pr-5">
+    <div className="relative min-w-[16rem] rounded-2xl border border-sun-300 bg-sun-50 p-3 pr-5">
       {burst > 0 && <Confetti key={burst} />}
-      <span key={lv.index} className="grid h-[52px] w-[52px] animate-pop place-items-center rounded-2xl bg-sun-400 font-display text-xl font-extrabold text-ink">
-        {lv.index}
-      </span>
-      <span className="min-w-[9rem]">
-        <span className="block text-xs font-semibold text-sun-700">Level {lv.index}</span>
-        <span className="block font-display text-lg font-bold leading-tight">{lv.name}</span>
-        {lv.next ? (
-          <span className="mt-1 block">
-            <span className="block h-1.5 overflow-hidden rounded-full bg-sun-200">
-              <span className="block h-full rounded-full bg-sun-500 transition-all duration-700" style={{ width: `${lv.progress * 100}%` }} />
-            </span>
-            <span className="mt-0.5 block text-[11px] text-ink/55">{lv.toNext} more skill{lv.toNext === 1 ? "" : "s"} to {lv.next.name}</span>
-          </span>
-        ) : <span className="text-[11px] text-ink/55">Top level reached</span>}
-      </span>
+      <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open}
+              className="flex w-full items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-brand-600">
+        <span key={lv.index} className="grid h-[52px] w-[52px] shrink-0 animate-pop place-items-center rounded-2xl bg-sun-400 font-display text-xl font-extrabold text-ink">{lv.index}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs font-semibold text-sun-700">Level {lv.index} · {total} points</span>
+          <span className="block font-display text-lg font-bold leading-tight">{lv.name}</span>
+          {lv.next ? <span className="mt-1 block">
+            <span className="block h-1.5 overflow-hidden rounded-full bg-sun-200"><span className="block h-full rounded-full bg-sun-500 transition-all duration-700" style={{ width: `${lv.progress * 100}%` }} /></span>
+            <span className="mt-0.5 block text-[11px] text-ink/55">{lv.toNext} points to {lv.next.name}</span>
+          </span> : <span className="text-[11px] text-ink/55">Top level reached</span>}
+        </span>
+      </button>
+      {total === 0 && <a href="#evidence-import" className="mt-2 block text-xs font-semibold text-brand-700 underline">Import a skill from GitHub to earn your first points</a>}
+      {open && <div className="absolute top-full right-0 z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-ink/10 bg-white p-4 text-sm shadow-xl">
+        <p className="mb-2 font-semibold">How you earn points</p>
+        <ul className="space-y-1.5">
+          {parts.map((part, index) => <li key={part.label} className="flex justify-between gap-3"><span>{part.label}:</span><span className="shrink-0 font-medium">{formulas[index]}</span></li>)}
+        </ul>
+        <p className="mt-3 text-xs text-ink/50">Skills you type in yourself don't earn points, but they still count toward your career match.</p>
+        <p className="mt-2 border-t border-ink/10 pt-2 text-right font-bold">Total: {total} points</p>
+      </div>}
     </div>
   );
 }
@@ -286,7 +334,7 @@ function Quest({ steps }: { steps: { done: boolean; title: string; hint: string;
 
 /** One category of skills: a compact card that shows a few skills and opens to show all of them. */
 function Shelf({ group, items, total, fresh, onRemove }: {
-  group: SkillGroup; items: [string, { label: string; sources: string[] }][]; total: number; fresh: string | null;
+  group: SkillGroup; items: [string, { label: string; sources: string[]; roadmap: boolean }][]; total: number; fresh: string | null;
   onRemove: (uri: string, label: string) => void;
 }) {
   const PREVIEW = 4;
@@ -314,6 +362,9 @@ function Shelf({ group, items, total, fresh, onRemove }: {
               {s.sources.map((x) => <span key={x} className={`h-1.5 w-1.5 rounded-full ring-1 ring-paper ${src(x).dot}`} />)}
             </span>
             {s.label.replace(/ \(computer programming\)$/, "")}
+            <EvidenceBadge sources={s.sources} iconOnly />
+            {s.roadmap && !s.sources.some((source) => ["github", "linkedin", "certificate"].includes(source)) &&
+              <span title="You marked this done on your roadmap. Import a certificate or GitHub project to back it up." className="text-[10px] font-medium text-ink/45">Self-reported</span>}
             <button aria-label={`Remove ${s.label}`} onClick={() => onRemove(uri, s.label)}
                     className="grid h-5 w-5 place-items-center rounded-full text-ink/25 transition hover:bg-hib-50 hover:text-hib-500 group-hover/chip:text-ink/50">
               <Icon name="x" className="h-3 w-3" />

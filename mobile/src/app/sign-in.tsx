@@ -43,7 +43,6 @@ export default function SignIn() {
           />
           {send.error && <ErrorBox error={send.error} />}
           <Button title="Send code" icon="mail-outline" onPress={() => send.mutate()} loading={send.isPending} disabled={!email.includes('@')} />
-          <P muted small>Demo accounts: demo.nimal@sjp.ac.lk (student) · demo.cgu@sjp.ac.lk · demo.itadmin@sjp.ac.lk. The code appears in Mailpit on the PC (localhost:8025).</P>
         </Card>
 
         <Pressable onPress={() => router.push('/server')} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>

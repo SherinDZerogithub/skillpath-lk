@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import type { Href } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 
@@ -62,6 +63,7 @@ const MS: { value: MilestoneStatus; label: string; tone: Tone }[] = [
 ];
 
 function RoadmapView({ uri }: { uri: string }) {
+  const { user } = useAuth();
   const qc = useQueryClient();
   const [optional, setOptional] = useState(false);
   const rm = useQuery({ queryKey: ['roadmap', uri, optional], queryFn: () => Api.roadmap(uri, optional) });
@@ -107,7 +109,8 @@ function RoadmapView({ uri }: { uri: string }) {
             <H2>Stage {i + 1}</H2>
           </Row>
           {step.map((s) => (
-            <MilestoneCard key={s.uri} skill={s} status={ms.data?.[s.uri] ?? 'not_started'} onSet={(status) => set.mutate({ skill: s.uri, status })} busy={set.isPending && set.variables?.skill === s.uri} />
+            <MilestoneCard key={s.uri} skill={s} status={ms.data?.[s.uri] ?? 'not_started'} onSet={(status) => set.mutate({ skill: s.uri, status })} busy={set.isPending && set.variables?.skill === s.uri}
+              onSuggest={user ? () => router.push({ pathname: '/suggest-resource', params: { uri: s.uri, label: s.label } } as unknown as Href) : undefined} />
           ))}
         </View>
       ))}
@@ -115,7 +118,7 @@ function RoadmapView({ uri }: { uri: string }) {
   );
 }
 
-function MilestoneCard({ skill, status, onSet, busy }: { skill: RoadmapSkill; status: MilestoneStatus; onSet: (s: MilestoneStatus) => void; busy: boolean }) {
+function MilestoneCard({ skill, status, onSet, busy, onSuggest }: { skill: RoadmapSkill; status: MilestoneStatus; onSet: (s: MilestoneStatus) => void; busy: boolean; onSuggest?: () => void }) {
   const [open, setOpen] = useState(false);
   return (
     <Card style={{ borderLeftWidth: 4, borderLeftColor: status === 'completed' ? colors.have : status === 'in_progress' ? colors.progress : colors.missing }}>
@@ -132,6 +135,7 @@ function MilestoneCard({ skill, status, onSet, busy }: { skill: RoadmapSkill; st
       {open && (
         <View style={{ gap: 8 }}>
           {skill.resources.length === 0 && <P muted small>No CGU-approved learning resource for this skill yet.</P>}
+          {skill.resources.length === 0 && onSuggest && <Button small title="Suggest a resource" variant="secondary" icon="add-circle-outline" onPress={onSuggest} />}
           {skill.resources.map((r) => (
             <Pressable key={r.url} onPress={() => Linking.openURL(r.url)} style={{ backgroundColor: colors.bg, padding: 10, borderRadius: 8, gap: 4 }}>
               <Text style={{ fontWeight: '600', color: colors.primary }}>{r.title}</Text>
@@ -201,29 +205,59 @@ const LEVEL: Record<string, string> = { entry: 'Entry level', mid: 'Mid level', 
 
 function SalaryView({ uri }: { uri: string }) {
   const s = useQuery({ queryKey: ['salary', uri], queryFn: () => Api.salary(uri) });
+  const [sourcesOpen, setSourcesOpen] = useState(false);
   if (s.isLoading) return <Loading />;
   if (s.error) return <ErrorBox error={s.error} onRetry={() => s.refetch()} />;
   const rows = [...(s.data ?? [])].sort((a, b) => ['entry', 'mid', 'senior'].indexOf(a.experience_level) - ['entry', 'mid', 'senior'].indexOf(b.experience_level));
-  if (!rows.length) return <Empty icon="cash-outline" title="No verified salary evidence yet" body="Salary figures appear once the Career Guidance Unit approves at least one observation." />;
+  const shown = rows.filter((row) => row.sufficient);
+  const includesDemo = shown.some((row) => row.includes_demo);
+  if (!rows.length) return <Empty icon="cash-outline" title="Not enough verified salary evidence for this role yet" body="Salary figures appear when there is enough approved evidence to show a level." />;
+  const periods = new Set(shown.map((row) => row.period));
+  const payTypes = new Set(shown.map((row) => row.gross_or_net));
+  const periodLabel = (value: string) => value === 'month' ? 'Monthly' : value === 'year' ? 'Yearly' : value === 'mixed' ? 'Mixed period' : value;
+  const payLabel = (value: string) => value === 'net' ? 'take-home' : value;
+  const period = periods.size === 1 ? periodLabel(shown[0].period) : 'Mixed period';
+  const payType = payTypes.size === 1 ? payLabel(shown[0].gross_or_net) : 'mixed';
+  const observations = shown.reduce((sum, row) => sum + (includesDemo ? row.observations : row.real_observations), 0);
+  const latest = shown.map((row) => row.latest_observation).filter((value): value is string => !!value).sort().at(-1);
+  const latestDate = latest ? new Date(`${latest}T00:00:00`) : null;
+  const latestLabel = latestDate ? new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric' }).format(latestDate) : null;
+  const staleBoundary = new Date();
+  staleBoundary.setMonth(staleBoundary.getMonth() - 18);
+  const stale = !!latestDate && latestDate < staleBoundary;
+  const sources = [...new Set(shown.flatMap((row) => row.sources))].sort();
   return (
     <View style={{ gap: 12 }}>
-      <P muted small>LKR medians of CGU-approved observations (lowest and highest of the advertised ranges). A figure is shown only with 3 or more observations.</P>
+      <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+        <H2>{(shown.length ? shown : rows).some((row) => row.period !== 'month') ? 'Salary in Sri Lanka' : 'Monthly salary in Sri Lanka'}</H2>
+        {shown.length > 0 && (includesDemo
+          ? <Badge tone="demo" label="Demo figures, not real" />
+          : <View accessibilityLabel="Verified by the CGU" style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: colors.haveSoft, paddingHorizontal: 9, paddingVertical: 5 }}>
+              <Ionicons name="checkmark-circle" size={14} color={colors.have} /><Text style={{ color: colors.have, fontSize: 11, fontWeight: '700' }}>Verified by the CGU</Text>
+            </View>)}
+      </Row>
+      <P muted small>LKR median salary ranges from approved observations.</P>
       {rows.map((r) => (
         <Card key={r.experience_level}>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <H2>{LEVEL[r.experience_level] ?? r.experience_level}</H2>
-            {r.includes_demo && <Badge tone="demo" label="demo figures" />}
-          </Row>
+          <H2>{LEVEL[r.experience_level] ?? r.experience_level}</H2>
           {r.sufficient ? (
             <Text style={{ fontSize: 22, fontWeight: '800', color: colors.text }}>
               {lkr(r.median_min_lkr)} – {lkr(r.median_max_lkr)}
             </Text>
           ) : (
-            <P muted>Not enough verified evidence yet ({r.observations} observation{r.observations === 1 ? '' : 's'}).</P>
+            <P muted>Not enough verified salary evidence for this level yet.</P>
           )}
-          <P small muted>{r.observations} observations · sources: {r.sources.join(', ')}</P>
         </Card>
       ))}
+      {shown.length > 0 && <>
+        <P small muted>{period}, {payType}. Median of {observations} source{observations === 1 ? '' : 's'} reviewed by the CGU.{latestLabel ? ` Latest from ${latestLabel}${stale ? ' · may be out of date' : ''}.` : ''}</P>
+        {sources.length > 0 && <View style={{ gap: 8 }}>
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: sourcesOpen }} onPress={() => setSourcesOpen((open) => !open)} hitSlop={8}>
+            <Text style={{ color: colors.primary, fontSize: 13, fontWeight: '700', textDecorationLine: 'underline' }}>Sources</Text>
+          </Pressable>
+          {sourcesOpen && <P small muted>{sources.join(', ')}</P>}
+        </View>}
+      </>}
     </View>
   );
 }

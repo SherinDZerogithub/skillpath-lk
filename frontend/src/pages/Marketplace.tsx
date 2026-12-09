@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { api, qs, Skill } from "../api";
-import { Icon, PageHeader, Spinner, initials, tileColour, useToast } from "../ui";
+import { api, ApiError, qs, Skill } from "../api";
+import { AVATAR, AvatarColour, Icon, PageHeader, Spinner, initials, tileColour, usePolling, useToast } from "../ui";
+import { Link } from "react-router-dom";
 
 type Listing = { id: number; title: string; description: string; price_lkr: number; mode: string; skill_label: string;
-  area_label: string | null; distance_km: number | null };
-type Req = { id: number; listing_title: string; status: string; role: "tutor" | "learner"; note: string | null };
-type Msg = { id: number; mine: boolean; body: string };
+  area_label: string | null; distance_km: number | null; tutor: { name: string; department: string | null; avatar_colour: AvatarColour; sessions_completed: number } };
+type Req = { id: number; listing_id: number; listing_title: string; status: string; role: "tutor" | "learner"; note: string | null;
+  other_name: string; other_avatar_colour: AvatarColour; price_lkr: number; newest_message_id?: number | null };
+type Msg = { id: number; mine: boolean; body: string; created_at: string; failed?: boolean; serverId?: number };
+type Location = { status: "ok" | "missing" | "unknown"; area_label: string | null };
 
 const PRICES = [["", "Any price"], ["0", "Free"], ["500", "Up to Rs. 500"], ["1000", "Up to Rs. 1,000"]] as const;
-const DISTANCES = [["", "Anywhere"], ["5", "5 km"], ["20", "20 km"], ["50", "50 km"]] as const;
+const PAYMENT_NOTICE = "Payment is arranged between students. SkillPath doesn't handle money, refunds or disputes.";
+const DISTANCES = [["", "Anywhere"], ["5", "Within 5 km"], ["20", "Within 20 km"], ["50", "Within 50 km"]] as const;
 const MODE: Record<string, string> = { online: "Online", in_person: "In person", both: "Online or in person" };
 const STATUS: Record<string, string> = {
   requested: "bg-sun-100 text-sun-700", accepted: "bg-brand-100 text-brand-800", completed: "bg-leaf-100 text-leaf-700",
@@ -26,14 +30,36 @@ export default function Marketplace() {
   const [reporting, setReporting] = useState<number | null>(null);
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState<number | null>(null);
+  const [location, setLocation] = useState<Location | null>(null);
+  const [allowPaid, setAllowPaid] = useState(false);
+  const [paymentInfo, setPaymentInfo] = useState<number | null>(null);
+  const previousRequests = useRef<Req[] | null>(null);
+
+  useEffect(() => { api<Location>("/marketplace/location").then((loc) => { setLocation(loc); if (loc.status !== "ok") setKm(""); }); }, []);
+  useEffect(() => { api<{ allow_paid_sessions: boolean }>("/config").then((c) => setAllowPaid(c.allow_paid_sessions)).catch(() => {}); }, []);
 
   const load = () => {
     api<Listing[]>("/marketplace/listings" + qs({ max_price_lkr: maxPrice, within_km: km })).then(setListings);
-    api<Req[]>("/marketplace/requests").then((r) => { setRequests(r); setOpen((o) => (o ? r.find((x) => x.id === o.id) ?? null : o)); });
+    return api<Req[]>("/marketplace/requests").then((r) => { setRequests(r); setOpen((o) => (o ? r.find((x) => x.id === o.id) ?? null : o)); return r; });
   };
-  useEffect(load, [maxPrice, km]);
+  useEffect(() => { void load(); }, [maxPrice, km]);
 
-  const requestedTitles = new Set(requests.filter((r) => r.role === "learner" && ["requested", "accepted"].includes(r.status)).map((r) => r.listing_title));
+  const refreshRequests = () => api<Req[]>("/marketplace/requests").then((r) => {
+    const before = previousRequests.current;
+    if (before) {
+      for (const item of r) {
+        const old = before.find((x) => x.id === item.id);
+        if (old && old.status !== item.status) toast(`"${item.listing_title}": your request was ${item.status}`, "info");
+        if (!old && item.role === "tutor") toast(`New request for "${item.listing_title}"`, "info");
+      }
+    }
+    previousRequests.current = r;
+    setRequests(r); setOpen((o) => (o ? r.find((x) => x.id === o.id) ?? null : o));
+  }).catch(() => {});
+  usePolling(refreshRequests, 30_000, true);
+  useEffect(() => { api<Req[]>("/marketplace/requests").then((r) => { previousRequests.current = r; }); }, []);
+
+  const myOpen = new Map(requests.filter((r) => r.role === "learner" && ["requested", "accepted"].includes(r.status)).map((r) => [r.listing_id, r]));
 
   async function request(l: Listing) {
     setPending(l.id);
@@ -41,7 +67,16 @@ export default function Marketplace() {
       await api(`/marketplace/listings/${l.id}/requests`, { method: "POST", json: {} });
       toast(`Requested "${l.title}". The tutor will reply in My sessions.`);
       load();
-    } catch (e) { toast((e as Error).message, "error"); }
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 409) {
+        toast("You've already requested this one. Opening the chat.");
+        const response = e.detail?.request_id;
+        void load().then((r) => {
+          const existing = Number.isInteger(response) ? r.find((item) => item.id === response) : undefined;
+          if (existing) setOpen(existing);
+        });
+      } else toast((e as Error).message, "error");
+    }
     finally { setPending(null); }
   }
 
@@ -57,25 +92,29 @@ export default function Marketplace() {
   return (
     <>
       <PageHeader title="Peer sessions"
-        subtitle="Learn a skill from another student who already knows it, or teach one you're good at."
+        subtitle={`Learn a skill from another student who already knows it, or teach one you're good at.${allowPaid ? "" : " All sessions are free while SkillPath is being tested."}`}
         aside={<button className="btn-sun py-3" onClick={() => setOffering(true)}><Icon name="plus" className="h-4 w-4" /> Offer a session</button>} />
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_360px]">
         <section className="space-y-4">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Price">
+            {allowPaid && <div className="flex flex-wrap gap-1.5" role="group" aria-label="Price">
               {PRICES.map(([v, label]) => <button key={v} className="pill" aria-pressed={maxPrice === v} onClick={() => setMaxPrice(v)}>{label}</button>)}
-            </div>
+            </div>}
             <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Distance">
               <Icon name="pin" className="h-4 w-4 text-ink/40" />
-              {DISTANCES.map(([v, label]) => <button key={v} className="pill" aria-pressed={km === v} onClick={() => setKm(v)}>{label}</button>)}
+              {DISTANCES.map(([v, label]) => <button key={v} className={`pill ${location && location.status !== "ok" ? "cursor-not-allowed opacity-40" : ""}`} aria-pressed={km === v} aria-disabled={location !== null && location.status !== "ok"} disabled={location !== null && location.status !== "ok"} onClick={() => setKm(v)}>{label}</button>)}
             </div>
           </div>
-          <p className="text-xs text-ink/45">Distances use approximate postal areas, never your live location.</p>
+          {location?.status === "ok" ? (
+            <p className="text-xs text-ink/45">Distances from {location.area_label}, using approximate postal areas, never your live location. Online sessions always show.</p>
+          ) : location && (
+            <p className="w-fit rounded-xl bg-sun-50 px-3 py-2 text-xs text-sun-800">{location.status === "missing" ? <>Add your postal code in <Link className="font-semibold underline" to="/settings#privacy">Settings</Link> to filter by distance.</> : <>We don't recognise your postal code, so distance filters are off. <Link className="font-semibold underline" to="/settings#privacy">Fix it in Settings.</Link></>}</p>
+          )}
 
           {listings === null && [0, 1, 2].map((i) => <div key={i} className="h-40 animate-pulse rounded-3xl bg-ink/5" />)}
           {listings?.map((l) => {
-            const asked = requestedTitles.has(l.title);
+            const existing = myOpen.get(l.id);
             return (
               <article key={l.id} className="card flex gap-4 p-5">
                 <span className={`hidden h-14 w-14 shrink-0 place-items-center rounded-2xl font-display text-lg font-bold sm:grid ${tileColour(l.skill_label)}`}>
@@ -91,16 +130,29 @@ export default function Marketplace() {
                         {l.distance_km != null && <span className="chip"><Icon name="pin" className="h-3 w-3" />{l.distance_km} km, {l.area_label}</span>}
                       </div>
                     </div>
-                    <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold ${l.price_lkr ? "bg-ink text-white" : "bg-leaf-100 text-leaf-700"}`}>
-                      {l.price_lkr ? `Rs. ${l.price_lkr.toLocaleString("en-LK")}` : "Free"}
-                    </span>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <span className={`rounded-full px-3 py-1 text-sm font-bold ${l.price_lkr ? "bg-ink text-white" : "bg-leaf-100 text-leaf-700"}`}>
+                        {allowPaid && l.price_lkr ? `Rs. ${l.price_lkr.toLocaleString("en-LK")}` : "Free"}
+                      </span>
+                      {allowPaid && l.price_lkr > 0 && <button type="button" aria-label="Payment information" aria-expanded={paymentInfo === l.id} className="grid h-7 w-7 place-items-center rounded-full text-ink/50 hover:bg-paper" onClick={() => setPaymentInfo(paymentInfo === l.id ? null : l.id)}><Icon name="info" className="h-4 w-4" /></button>}
+                    </div>
+                  </div>
+                  {allowPaid && l.price_lkr > 0 && paymentInfo === l.id && <p className="text-xs text-ink/55">{PAYMENT_NOTICE}</p>}
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink/55">
+                    <span className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold ${AVATAR[l.tutor.avatar_colour]}`}>{l.tutor.name[0]?.toUpperCase()}</span>
+                    <span className="font-semibold text-ink">{l.tutor.name}</span>
+                    {l.tutor.department && <span>· {l.tutor.department}</span>}
+                    <span>· {l.tutor.sessions_completed > 0 ? `${l.tutor.sessions_completed} sessions taught` : "New tutor"}</span>
                   </div>
                   <p className="text-sm text-ink/65">{l.description}</p>
                   <div className="flex flex-wrap items-center gap-2 pt-1">
-                    {asked ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700">
-                        <Icon name="check" className="h-4 w-4" /> Requested
-                      </span>
+                    {existing ? (
+                      <>
+                        <span className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold ${existing.status === "accepted" ? "bg-brand-100 text-brand-800" : "bg-brand-50 text-brand-700"}`}>
+                          <Icon name="check" className="h-4 w-4" /> {existing.status === "accepted" ? "Accepted" : "Requested"}
+                        </span>
+                        <button className="rounded-full px-3 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50" onClick={() => setOpen(existing)}>Open chat</button>
+                      </>
                     ) : (
                       <button className="btn" disabled={pending === l.id} onClick={() => request(l)}>
                         {pending === l.id && <Spinner />} Request a session
@@ -128,33 +180,38 @@ export default function Marketplace() {
         </section>
 
         <aside className="space-y-4 lg:sticky lg:top-24">
-          {offering && <OfferForm onClose={() => setOffering(false)} onPublished={() => { setOffering(false); load(); toast("Published. Students can now request your session."); }} />}
+          {offering && <OfferForm allowPaid={allowPaid} locationStatus={location?.status ?? null} onClose={() => setOffering(false)} onPublished={() => { setOffering(false); load(); toast("Published. Students can now request your session."); }} />}
 
           <div className="card space-y-3 p-5">
             <h2 className="h1">My sessions</h2>
-            {requests.map((r) => (
+            {requests.map((r) => {
+              let seen: Record<string, number> = {};
+              try { seen = JSON.parse(localStorage.getItem("skillpath_seen_msgs") || "{}"); } catch { /* use empty read state */ }
+              const unread = r.newest_message_id != null && r.newest_message_id > (seen[String(r.id)] ?? 0);
+              return (
               <button key={r.id} onClick={() => setOpen(open?.id === r.id ? null : r)}
                       className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition ${open?.id === r.id ? "border-brand-500 bg-brand-50" : "border-ink/10 hover:border-ink/25"}`}>
-                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${r.role === "tutor" ? "bg-sun-100 text-sun-700" : "bg-brand-100 text-brand-700"}`}>
-                  <Icon name={r.role === "tutor" ? "spark" : "chat"} className="h-4 w-4" />
+                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold ${AVATAR[r.other_avatar_colour]}`}>
+                  {r.other_name[0]?.toUpperCase()}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold">{r.listing_title}</span>
-                  <span className="text-xs text-ink/50">{r.role === "tutor" ? "You're teaching" : "You're learning"}</span>
+                  <span className="text-xs text-ink/50">{r.role === "tutor" ? "You're teaching" : "You're learning"} · with {r.other_name}</span>
                 </span>
+                {unread && <span aria-label="Unread messages" className="h-2 w-2 shrink-0 rounded-full bg-brand-600" />}
                 <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold capitalize ${STATUS[r.status] ?? "bg-ink/8"}`}>{r.status}</span>
-              </button>
-            ))}
+              </button>);
+            })}
             {!requests.length && <p className="muted">Sessions you request or teach show up here, with a chat for each one.</p>}
           </div>
-          {open && <Thread req={open} onChange={load} onClose={() => setOpen(null)} />}
+          {open && <Thread req={open} allowPaid={allowPaid} onChange={load} onClose={() => setOpen(null)} />}
         </aside>
       </div>
     </>
   );
 }
 
-function OfferForm({ onClose, onPublished }: { onClose: () => void; onPublished: () => void }) {
+function OfferForm({ allowPaid, locationStatus, onClose, onPublished }: { allowPaid: boolean; locationStatus: Location["status"] | null; onClose: () => void; onPublished: () => void }) {
   const [form, setForm] = useState({ q: "", skill: null as Skill | null, title: "", description: "", price_lkr: "0", mode: "online" });
   const [hits, setHits] = useState<Skill[]>([]);
   const [err, setErr] = useState("");
@@ -173,7 +230,7 @@ function OfferForm({ onClose, onPublished }: { onClose: () => void; onPublished:
     try {
       await api("/marketplace/listings", { method: "POST", json: {
         skill_uri: form.skill.uri, title: form.title, description: form.description,
-        price_lkr: Number(form.price_lkr), mode: form.mode } });
+        price_lkr: allowPaid ? Number(form.price_lkr) : 0, mode: form.mode } });
       onPublished();
     } catch (e) { setErr((e as Error).message); }
     finally { setBusy(false); }
@@ -201,47 +258,121 @@ function OfferForm({ onClose, onPublished }: { onClose: () => void; onPublished:
       <input className="input" required placeholder="Title, e.g. Git basics in one evening" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
       <textarea className="input min-h-24" required placeholder="What will you cover?" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
       <div className="grid grid-cols-2 gap-2">
-        <label className="text-xs font-semibold text-ink/55">Price (Rs.)
+        {allowPaid && <label className="text-xs font-semibold text-ink/55">Price (Rs.)
           <input className="input mt-1" type="number" min={0} value={form.price_lkr} onChange={(e) => setForm({ ...form, price_lkr: e.target.value })} />
-        </label>
+          <span className="mt-1 block font-normal">{PAYMENT_NOTICE}</span>
+        </label>}
         <label className="text-xs font-semibold text-ink/55">Where
           <select className="input mt-1" value={form.mode} onChange={(e) => setForm({ ...form, mode: e.target.value })}>
             <option value="online">Online</option><option value="in_person">In person</option><option value="both">Both</option>
           </select>
+          {!allowPaid && <span className="mt-1 block font-normal">Sessions are free while SkillPath is being tested.</span>}
         </label>
       </div>
+      {(form.mode === "in_person" || form.mode === "both") && locationStatus !== "ok" && <p className="rounded-xl bg-sun-50 px-3 py-2 text-xs text-sun-800">Add your postal code in Settings so nearby students can find this session. Without it, it won't appear in distance searches.</p>}
       {err && <p className="text-sm text-hib-700">{err}</p>}
       <button className="btn w-full" disabled={busy}>{busy && <Spinner />} Publish</button>
     </form>
   );
 }
 
-function Thread({ req, onChange, onClose }: { req: Req; onChange: () => void; onClose: () => void }) {
+function Thread({ req, allowPaid, onChange, onClose }: { req: Req; allowPaid: boolean; onChange: () => void; onClose: () => void }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [body, setBody] = useState("");
-  const end = useRef<HTMLDivElement>(null);
-  const load = () => api<Msg[]>(`/marketplace/requests/${req.id}/messages`).then(setMsgs);
-  useEffect(() => { load(); }, [req.id]);
-  useEffect(() => { end.current?.scrollIntoView({ block: "nearest" }); }, [msgs.length]);
-  const toast = useToast();
   const [sending, setSending] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [clockNow, setClockNow] = useState(Date.now());
+  const [pollFailed, setPollFailed] = useState(false);
+  const [newMessages, setNewMessages] = useState(false);
+  const [pollMs, setPollMs] = useState(10_000);
+  const [refreshing, setRefreshing] = useState(false);
+  const end = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const msgsRef = useRef<Msg[]>([]);
+  const busy = useRef(false);
+  const sendingRef = useRef(false);
+  const nearBottom = useRef(true);
+  const saveMsgs = (next: Msg[]) => { msgsRef.current = next; setMsgs(next); };
+  const fetchMessages = async (full = false) => {
+    if (busy.current || (sendingRef.current && !full)) return;
+    busy.current = true;
+    try {
+      const positive = msgsRef.current.filter((m) => m.id > 0);
+      const after = full ? undefined : positive.reduce((max, m) => Math.max(max, m.id), 0);
+      const incoming = await api<Msg[]>(`/marketplace/requests/${req.id}/messages${after === undefined ? "" : qs({ after_id: after })}`);
+      const existing = msgsRef.current;
+      const receivedIds = new Set(incoming.map((m) => m.id));
+      const pending = existing.filter((m) => m.id < 0 && m.serverId && !receivedIds.has(m.serverId));
+      const all = full ? incoming : [...existing.filter((m) => m.id > 0), ...incoming];
+      const unique = [...new Map(all.map((m) => [m.id, m])).values()].sort((a, b) => a.id - b.id);
+      saveMsgs([...unique, ...pending]);
+      const latest = incoming.reduce((max, m) => Math.max(max, m.id), after ?? 0);
+      if (latest > 0) {
+        try {
+          const seen = JSON.parse(localStorage.getItem("skillpath_seen_msgs") || "{}") as Record<string, number>;
+          seen[String(req.id)] = Math.max(seen[String(req.id)] ?? 0, latest);
+          localStorage.setItem("skillpath_seen_msgs", JSON.stringify(seen));
+        } catch { /* read state is best effort */ }
+      }
+      const added = incoming.length > 0;
+      setLastUpdated(new Date()); setPollFailed(false); setPollMs(10_000);
+      if (added && !nearBottom.current) setNewMessages(true);
+      if (added && nearBottom.current) requestAnimationFrame(() => end.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+    } catch {
+      setPollFailed(true); setPollMs(30_000);
+    } finally { busy.current = false; setRefreshing(false); }
+  };
+  useEffect(() => {
+    saveMsgs([]); setLastUpdated(null); setPollFailed(false); setNewMessages(false);
+    void fetchMessages(true);
+  }, [req.id]);
+  useEffect(() => {
+    if (!lastUpdated) return;
+    const timer = window.setInterval(() => setClockNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [lastUpdated]);
+  usePolling(() => { void fetchMessages(); }, pollMs, !sending);
+  const toast = useToast();
   const status = (s: string) => api(`/marketplace/requests/${req.id}/status` + qs({ status: s }), { method: "POST" })
     .then(onChange).catch((e) => toast((e as Error).message, "error"));
-  async function send(e: React.FormEvent) {
+  async function sendText(text: string, tempId: number) {
+    sendingRef.current = true; setSending(true);
+    try {
+      const result = await api<{ id: number }>(`/marketplace/requests/${req.id}/messages`, { method: "POST", json: { body: text } });
+      saveMsgs(msgsRef.current.map((m) => m.id === tempId ? { ...m, serverId: result.id } : m));
+      sendingRef.current = false;
+      await fetchMessages();
+    } catch {
+      saveMsgs(msgsRef.current.map((m) => m.id === tempId ? { ...m, failed: true } : m));
+    } finally { sendingRef.current = false; setSending(false); }
+  }
+  function send(e: React.FormEvent) {
     e.preventDefault();
     if (!body.trim() || sending) return;
-    setSending(true);
-    try {
-      await api(`/marketplace/requests/${req.id}/messages`, { method: "POST", json: { body: body.trim() } });
-      setBody(""); load();
-    } catch (err) { toast((err as Error).message, "error"); }
-    finally { setSending(false); }
+    const text = body.trim(); const id = -Date.now();
+    saveMsgs([...msgsRef.current, { id, mine: true, body: text, created_at: new Date().toISOString() }]);
+    setBody(""); nearBottom.current = true;
+    requestAnimationFrame(() => end.current?.scrollIntoView({ block: "nearest" }));
+    void sendText(text, id);
   }
+  const timeLabel = (value: string) => {
+    const date = new Date(value); const today = new Date();
+    if (date.toDateString() === today.toDateString()) return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
+    if (date.toDateString() === yesterday.toDateString()) return `Yesterday ${date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+    return date.toLocaleDateString([], { day: "numeric", month: "short" });
+  };
   return (
     <div className="card animate-page space-y-3 p-5">
       <div className="flex items-start justify-between gap-2">
-        <h3 className="font-display text-lg font-bold leading-snug">{req.listing_title}</h3>
-        <button aria-label="Close chat" className="rounded-full p-1.5 hover:bg-paper" onClick={onClose}><Icon name="x" className="h-4 w-4" /></button>
+        <div className="flex min-w-0 items-center gap-2">
+          <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold ${AVATAR[req.other_avatar_colour]}`}>{req.other_name[0]?.toUpperCase()}</span>
+          <div className="min-w-0"><h3 className="truncate font-display text-lg font-bold leading-snug">{req.listing_title}</h3><p className="text-xs text-ink/50">with {req.other_name}</p></div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <button aria-label="Check for new messages" title="Check for new messages" className="rounded-full p-1.5 hover:bg-paper" disabled={refreshing} onClick={() => { setRefreshing(true); void fetchMessages(); }}><Icon name="refresh" className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /></button>
+          <button aria-label="Close chat" className="rounded-full p-1.5 hover:bg-paper" onClick={onClose}><Icon name="x" className="h-4 w-4" /></button>
+        </div>
       </div>
       <div className="flex flex-wrap gap-2">
         {req.role === "tutor" && req.status === "requested" && <>
@@ -250,19 +381,27 @@ function Thread({ req, onChange, onClose }: { req: Req; onChange: () => void; on
         {req.role === "tutor" && req.status === "accepted" && <button className="btn-sun py-2" onClick={() => status("completed")}>Mark completed</button>}
         {req.role === "learner" && req.status === "requested" && <button className="btn-ghost" onClick={() => status("cancelled")}>Cancel request</button>}
       </div>
-      <div className="max-h-72 space-y-2 overflow-auto rounded-2xl bg-paper p-3">
-        {msgs.map((m) => (
-          <div key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"}`}>
-            <span className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm ${m.mine ? "rounded-br-md bg-brand-600 text-white" : "rounded-bl-md bg-white"}`}>{m.body}</span>
-          </div>
-        ))}
+      {allowPaid && req.price_lkr > 0 && <p className="text-xs text-ink/55">{PAYMENT_NOTICE}</p>}
+      <div ref={list} onScroll={(e) => { const el = e.currentTarget; nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; if (nearBottom.current) setNewMessages(false); }} className="relative max-h-72 space-y-2 overflow-auto rounded-2xl bg-paper p-3">
+        {msgs.map((m, i) => {
+          const prev = msgs[i - 1];
+          const grouped = prev && prev.mine === m.mine && Math.abs(new Date(m.created_at).getTime() - new Date(prev.created_at).getTime()) <= 5 * 60_000;
+          return <div key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"} ${m.id < 0 ? "opacity-60" : ""}`}>
+            <div className="max-w-[85%]">
+              {!grouped && <p className={`mb-0.5 text-[10px] text-ink/40 ${m.mine ? "text-right" : ""}`}>{timeLabel(m.created_at)}</p>}
+              <button type="button" disabled={!m.failed} onClick={() => m.failed && void sendText(m.body, m.id)} className={`rounded-2xl px-3.5 py-2 text-left text-sm ${m.mine ? "rounded-br-md bg-brand-600 text-white" : "rounded-bl-md bg-white"} ${m.failed ? "cursor-pointer ring-1 ring-hib-500" : ""}`}>{m.body}{m.failed && <span className="block text-[10px] underline">Not sent, tap to retry</span>}</button>
+            </div>
+          </div>;
+        })}
         {!msgs.length && <p className="py-4 text-center text-xs text-ink/45">Say hello and agree on a time.</p>}
         <div ref={end} />
+        {newMessages && <button type="button" onClick={() => { end.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); setNewMessages(false); }} className="sticky bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white shadow">New messages ↓</button>}
       </div>
       <form className="flex gap-2" onSubmit={send}>
         <input className="input rounded-full" value={body} onChange={(e) => setBody(e.target.value)} placeholder="Write a message" required />
         <button className="btn shrink-0 px-3.5" aria-label="Send" disabled={sending || !body.trim()}>{sending ? <Spinner /> : <Icon name="send" className="h-4 w-4" />}</button>
       </form>
+      <p className={`text-xs ${pollFailed ? "text-hib-700" : "text-ink/45"}`}>{pollFailed ? "Can't reach the server. Retrying…" : `Updates automatically · checked ${lastUpdated ? `${Math.max(0, Math.floor((clockNow - lastUpdated.getTime()) / 1000))}s ago` : "just now"}`}</p>
     </div>
   );
 }

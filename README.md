@@ -24,14 +24,14 @@ Final-year project, Faculty of Computing, University of Sri Jayewardenepura.
 
 1. Open **Docker Desktop** and wait for "Engine running".
 2. Double-click **`start.bat`** in this folder. The first start downloads about 2 GB (5–15 minutes); later starts take under a minute.
-3. It opens the app (http://localhost:5173) and Mailpit (http://localhost:8025). Sign in with `demo.nimal@sjp.ac.lk`; the 6-digit code appears in Mailpit.
+3. It opens the app (http://localhost:5173) and Mailpit (http://localhost:8025). Sign in with your university e-mail; the 6-digit code appears in Mailpit.
 
 | Script | What it does |
 |---|---|
 | `start.bat` | builds and starts everything, waits until it is ready, opens the browser |
 | `stop.bat` | stops everything; your data is kept |
 | `logs.bat` | writes `logs.txt` (send it to Claude when something fails) |
-| `reset-demo.bat` | replaces the demo records with fresh ones; real records untouched |
+| `dev-tools/reset-demo.bat` | replaces the demo records with fresh ones; real records untouched |
 | `fetch-data.bat` | downloads the open datasets for later steps into `data\external` |
 | `clean-all.bat` | deletes all local databases (asks you to type DELETE) |
 
@@ -46,13 +46,11 @@ If Neo4j ever fails to load, the API still starts with an in-memory copy of the 
 Try the GitHub import with your own accounts: My skills → GitHub username → **Find skills**. It only reads public repos.
 Without a token GitHub allows 60 requests an hour (about 2 imports); put a token in `backend/.env` as `GITHUB_TOKEN` for more.
 
-To make yourself a CGU reviewer for testing, sign in as `demo.itadmin@sjp.ac.lk` and use the IT Admin API at /docs, or run
-`docker compose exec postgres psql -U skillpath -c "UPDATE users SET role='cgu' WHERE email='you@sjp.ac.lk';"`
+## Demo mode (supervisor demos)
 
-## Demo mode (build first, real data later)
-
-`docker compose up` loads a **synthetic demo dataset** (`data/demo/`, see its README) so every screen works
-before any university approval:
+Set `SEED_DEMO=true` before `docker compose up` only for supervisor demos (PowerShell: `$env:SEED_DEMO="true"; docker compose up`).
+The default test build wipes demo rows on start. Demo mode loads a **synthetic demo dataset** (`data/demo/`, see its README)
+so every screen works before any university approval:
 
 | Real data (later) | Demo stand-in (now) |
 |---|---|
@@ -67,6 +65,10 @@ before any university approval:
 Demo sign-ins: `demo.nimal@sjp.ac.lk` (student), `demo.cgu@sjp.ac.lk` (CGU reviewer), `demo.itadmin@sjp.ac.lk` (IT admin);
 the code arrives in Mailpit. A yellow banner shows while any demo record is loaded.
 
+To make yourself a CGU reviewer for testing, sign in as `demo.itadmin@sjp.ac.lk` and use the IT Admin API at /docs, or run
+`docker compose exec postgres psql -U skillpath -c "UPDATE users SET role='cgu' WHERE email='you@sjp.ac.lk';"`.
+
+* Refresh demo records: `dev-tools/reset-demo.bat` replaces demo records without touching real records.
 * Remove all demo records: `docker compose exec backend python -m scripts.seed_demo --wipe`
   (or start with `SEED_DEMO=false docker compose up`). Real records are never touched.
 * Never report demo numbers in Chapter 6. Use them for screenshots and supervisor demos only, labelled as demo.

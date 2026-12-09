@@ -1,10 +1,12 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { api, Career, qs } from "../api";
+import { api, Career } from "../api";
 import { AVATAR, AvatarColour, Icon, PageHeader, Spinner, Switch, usePrefs, useToast } from "../ui";
 
 type Profile = { email: string; full_name: string | null; github_username: string | null; target_occupation_uri: string | null;
-  postal_code: string | null; research_consent: boolean; skills: { skill_uri: string; label: string; source: string }[] };
+  postal_code: string | null; research_consent: boolean; research_consent_at: string | null; research_consent_version: string | null;
+  avatar_colour: AvatarColour | null; department: string | null; faculty: string | null;
+  skills: { skill_uri: string; label: string; source: string }[] };
 
 const SECTIONS = [
   { id: "profile", label: "Profile", icon: "user" },
@@ -18,10 +20,12 @@ export default function SettingsPage({ me, onAccountChanged, onSignOut }: {
 }) {
   const [p, setP] = useState<Profile | null>(null);
   const [careers, setCareers] = useState<Career[]>([]);
+  const [publicConfig, setPublicConfig] = useState<{ research_info_url: string | null; research_consent_version: string } | null>(null);
   const load = () => api<Profile>("/profile").then(setP);
   useEffect(() => {
     load();
     api<Career[]>("/careers").then(setCareers).catch(() => {});
+    api<{ research_info_url: string | null; research_consent_version: string }>("/config").then(setPublicConfig).catch(() => {});
   }, []);
 
   const { hash } = useLocation();
@@ -45,9 +49,9 @@ export default function SettingsPage({ me, onAccountChanged, onSignOut }: {
 
         <div className="min-w-0 space-y-6">
           <ProfileSection p={p} me={me} careers={careers} onSaved={() => { load(); onAccountChanged(); }} />
-          <PrivacySection p={p} onSaved={load} />
+          <PrivacySection p={p} config={publicConfig} onSaved={load} />
           <PreferencesSection />
-          <Section id="account" title="Account" icon="logout" intro="Signing out removes your session from this browser.">
+          <Section id="account" title="Account" icon="logout" intro="Manage your SkillPath account.">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-paper p-4">
               <div>
                 <p className="font-semibold">{me.email}</p>
@@ -55,6 +59,7 @@ export default function SettingsPage({ me, onAccountChanged, onSignOut }: {
               </div>
               <button className="btn-ghost text-hib-700 hover:border-hib-400" onClick={onSignOut}><Icon name="logout" className="h-4 w-4" /> Sign out</button>
             </div>
+            {me.role === "student" && <DeleteAccountCard onDeleted={onSignOut} />}
           </Section>
         </div>
       </div>
@@ -113,9 +118,20 @@ function ProfileSection({ p, me, careers, onSaved }: { p: Profile; me: { email: 
     finally { setBusy(false); }
   }
 
-  const shown = name || me.email.split("@")[0];
+  const shown = name.split(/\s+/)[0] || "A SkillPath student";
+  async function changeAvatar(colour: AvatarColour) {
+    const previous = prefs.avatar;
+    setPrefs({ avatar: colour });
+    try {
+      await api("/profile", { method: "PATCH", json: { avatar_colour: colour } });
+      toast("Avatar colour saved");
+    } catch (err) {
+      setPrefs({ avatar: previous });
+      toast((err as Error).message, "error");
+    }
+  }
   return (
-    <Section id="profile" title="Profile" icon="user" intro="How you appear in SkillPath, and to other students in peer sessions.">
+    <Section id="profile" title="Profile" icon="user" intro="This is how you appear in SkillPath. Other students see your first name, faculty and avatar colour on peer sessions. Never your e-mail.">
       <form onSubmit={save} className="space-y-5">
         <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-paper p-4">
           <span className={`grid h-16 w-16 place-items-center rounded-full font-display text-2xl font-bold ${AVATAR[prefs.avatar]}`}>{shown[0]?.toUpperCase()}</span>
@@ -128,15 +144,17 @@ function ProfileSection({ p, me, careers, onSaved }: { p: Profile; me: { email: 
             <div className="flex gap-1.5" role="radiogroup" aria-label="Avatar colour">
               {(Object.keys(AVATAR) as AvatarColour[]).map((c) => (
                 <button key={c} type="button" role="radio" aria-checked={prefs.avatar === c} aria-label={c}
-                        onClick={() => setPrefs({ avatar: c })}
+                        onClick={() => void changeAvatar(c)}
                         className={`h-7 w-7 rounded-full transition ${AVATAR[c]} ${prefs.avatar === c ? "ring-4 ring-ink/20" : "hover:scale-110"}`} />
               ))}
             </div>
           </div>
         </div>
+        <p className="flex items-center gap-2 text-sm text-ink/55"><span className={`grid h-7 w-7 place-items-center rounded-full text-xs font-bold ${AVATAR[prefs.avatar]}`}>{shown[0]?.toUpperCase()}</span>
+          Preview: <span className="font-semibold text-ink">{shown}{p.faculty ? ` · ${p.faculty}` : ""}</span></p>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Display name" hint="Leave empty to use your student number.">
+          <Field label="Display name" hint="Other students see the first word of this. Leave it empty to appear as 'A SkillPath student'.">
             <input className="input" maxLength={200} placeholder="e.g. Serini Perera" value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} />
           </Field>
           <Field label="University e-mail" hint="This is how you sign in, so it can't be changed here.">
@@ -174,25 +192,29 @@ function Field({ label, hint, error, children }: { label: string; hint?: string;
 
 /* ---------------------------------------------------------------- privacy */
 
-function PrivacySection({ p, onSaved }: { p: Profile; onSaved: () => void }) {
+function PrivacySection({ p, config, onSaved }: { p: Profile; config: { research_info_url: string | null; research_consent_version: string } | null; onSaved: () => void }) {
   const toast = useToast();
   const [code, setCode] = useState(p.postal_code ?? "");
-  const [agree, setAgree] = useState(p.research_consent);
+  const currentConsent = p.research_consent && (!config || p.research_consent_version === config.research_consent_version);
+  const [agree, setAgree] = useState(currentConsent);
+  const [postalError, setPostalError] = useState("");
   const [busy, setBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
-  useEffect(() => { setCode(p.postal_code ?? ""); setAgree(p.research_consent); }, [p]);
+  useEffect(() => { setCode(p.postal_code ?? ""); setAgree(p.research_consent && (!config || p.research_consent_version === config.research_consent_version)); }, [p, config]);
   const clean = code.trim();
   const invalid = clean !== "" && !/^\d{5}$/.test(clean);
-  const changed = (clean || null) !== p.postal_code || agree !== p.research_consent;
+  const changed = (clean || null) !== p.postal_code || agree !== p.research_consent ||
+    (agree && p.research_consent_version !== config?.research_consent_version);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     try {
       await api("/profile", { method: "PATCH", json: { postal_code: clean || null, research_consent: agree } });
+      setPostalError("");
       toast("Privacy settings saved");
       onSaved();
-    } catch (err) { toast((err as Error).message, "error"); }
+    } catch (err) { const message = (err as Error).message; setPostalError(message); toast(message, "error"); }
     finally { setBusy(false); }
   }
 
@@ -200,10 +222,8 @@ function PrivacySection({ p, onSaved }: { p: Profile; onSaved: () => void }) {
   async function download() {
     setExporting(true);
     try {
-      const sessions = await api("/marketplace/requests").catch(() => []);
-      const goal = p.target_occupation_uri;
-      const milestones = goal ? await api("/profile/milestones" + qs({ occupation_uri: goal })).catch(() => ({})) : {};
-      const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), profile: p, goal_milestones: milestones, peer_sessions: sessions }, null, 2)],
+      const exported = await api("/profile/export");
+      const blob = new Blob([JSON.stringify(exported, null, 2)],
         { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -217,31 +237,59 @@ function PrivacySection({ p, onSaved }: { p: Profile; onSaved: () => void }) {
   return (
     <Section id="privacy" title="Privacy and data" icon="shield" intro="You decide what SkillPath may use. Nothing here is shared with employers.">
       <form onSubmit={save} className="space-y-5">
-        <Field label="Postal code" hint={invalid ? undefined : "Shows peer sessions near you. We use the postal area, never your live location. Leave empty to hide distances."}
-               error={invalid ? "Sri Lankan postal codes have 5 digits." : undefined}>
+        <Field label="Postal code" hint={invalid || postalError ? undefined : "Shows peer sessions near you. We use the postal area, never your live location. Leave empty to hide distances."}
+               error={invalid ? "Sri Lankan postal codes have 5 digits." : postalError || undefined}>
           <input className="input max-w-[12rem]" inputMode="numeric" maxLength={5} placeholder="e.g. 10250" value={code} aria-invalid={invalid}
-                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
+                 onChange={(e) => { setCode(e.target.value.replace(/\D/g, "")); setPostalError(""); }} />
         </Field>
         <div className="rounded-2xl bg-paper p-4">
-          <Switch checked={agree} onChange={setAgree}
-                  label={<><b>Research consent.</b> My anonymised data may be used in the final-year research evaluation. You can turn this off at any time.</>} />
+          <Switch checked={agree} onChange={(value) => setAgree(config?.research_info_url ? value : false)} disabled={!config?.research_info_url && !p.research_consent}
+                  label={<><b>Research consent.</b> My anonymised data may be used in the final-year research evaluation at the University of Sri Jayewardenepura. You can withdraw at any time. {config?.research_info_url && <a className="font-semibold text-brand-700 underline" href={config.research_info_url} target="_blank" rel="noreferrer">Read the information sheet</a>}</>} />
+          {!config?.research_info_url && <p className="mt-2 text-xs text-sun-700">The research information sheet isn't available yet, so consent can't be given.</p>}
+          {agree && p.research_consent_at && <p className="mt-2 text-xs text-ink/50">You agreed on {new Date(p.research_consent_at).toLocaleDateString()} (information sheet {p.research_consent_version}).</p>}
+          {p.research_consent_version && p.research_consent_version !== config?.research_consent_version && config?.research_info_url && <p className="mt-2 rounded-lg bg-sun-50 p-2 text-xs text-sun-800">The information sheet has changed. Please read it and confirm again.</p>}
         </div>
-        <SaveBar changed={changed} busy={busy} invalid={invalid} onDiscard={() => { setCode(p.postal_code ?? ""); setAgree(p.research_consent); }} />
+        <SaveBar changed={changed} busy={busy} invalid={invalid} onDiscard={() => { setCode(p.postal_code ?? ""); setAgree(currentConsent); }} />
       </form>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-ink/8 p-4">
           <p className="font-semibold">Download my data</p>
-          <p className="mt-1 text-sm text-ink/55">Your profile, skills, goal progress and peer sessions as one file.</p>
-          <button className="btn-soft mt-3" onClick={download} disabled={exporting}>{exporting ? <Spinner /> : <Icon name="download" className="h-4 w-4" />} Download</button>
+          <p className="mt-1 text-sm text-ink/55">Everything SkillPath stores about you: profile, skills and where they were found, goal progress, listings, sessions with messages, and reports you've sent.</p>
+          <button id="download-my-data" className="btn-soft mt-3" onClick={download} disabled={exporting}>{exporting ? <Spinner /> : <Icon name="download" className="h-4 w-4" />} Download</button>
         </div>
         <div className="rounded-2xl border border-ink/8 p-4">
           <p className="font-semibold">Remove skills</p>
-          <p className="mt-1 text-sm text-ink/55">Delete any skill from <Link to="/profile" className="font-semibold text-brand-700 hover:underline">My skills</Link>. To delete your whole account, contact the Career Guidance Unit.</p>
+          <p className="mt-1 text-sm text-ink/55">Delete any skill from <Link to="/profile" className="font-semibold text-brand-700 hover:underline">My skills</Link>. You can delete your whole account under Account below.</p>
         </div>
       </div>
     </Section>
   );
+}
+
+function DeleteAccountCard({ onDeleted }: { onDeleted: () => void }) {
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function remove() {
+    setBusy(true);
+    try {
+      await api("/profile/account", { method: "DELETE", json: { confirm } });
+      toast("Your account has been deleted");
+      onDeleted();
+    } catch (e) { toast((e as Error).message, "error"); }
+    finally { setBusy(false); }
+  }
+  return <div className="rounded-2xl border border-hib-300 bg-hib-50/50 p-4">
+    <p className="font-semibold text-hib-800">Delete my account</p>
+    <p className="mt-1 text-sm text-ink/65">This permanently deletes your profile, skills, goal progress, listings and sessions. Messages you sent are removed from other students' chats. If you gave research consent, data already anonymised for the study can't be taken back. This can't be undone.</p>
+    {!open ? <button className="btn mt-3 bg-hib-700 text-white hover:bg-hib-800" onClick={() => setOpen(true)}>Delete my account</button> : <div className="mt-3 space-y-3">
+      <p className="text-sm">Download your data first from <a href="#privacy" className="font-semibold text-brand-700 underline" onClick={() => document.getElementById("download-my-data")?.scrollIntoView({ behavior: "smooth" })}>Privacy and data</a>.</p>
+      <label className="block text-sm font-medium">Type DELETE to confirm<input className="input mt-1" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" /></label>
+      <div className="flex gap-2"><button className="btn bg-hib-700 text-white hover:bg-hib-800" disabled={confirm !== "DELETE" || busy} onClick={() => void remove()}>{busy && <Spinner />} Permanently delete</button><button className="btn-ghost" disabled={busy} onClick={() => { setOpen(false); setConfirm(""); }}>Cancel</button></div>
+    </div>}
+  </div>;
 }
 
 /* ---------------------------------------------------------------- preferences */

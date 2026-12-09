@@ -40,4 +40,17 @@ def init_db() -> None:
     engine = get_engine()
     with engine.begin() as conn:
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS postgis"))
-    Base.metadata.create_all(engine)
+        Base.metadata.create_all(conn)
+        # until Alembic is added
+        conn.execute(text("ALTER TABLE student_profiles ADD COLUMN IF NOT EXISTS avatar_colour VARCHAR(10)"))
+        conn.execute(text("ALTER TABLE student_profiles ADD COLUMN IF NOT EXISTS research_consent_at TIMESTAMPTZ NULL"))
+        conn.execute(text("ALTER TABLE student_profiles ADD COLUMN IF NOT EXISTS research_consent_version VARCHAR(20) NULL"))
+        conn.execute(text("ALTER TABLE messages ADD COLUMN IF NOT EXISTS deleted BOOLEAN DEFAULT FALSE"))
+        conn.execute(text("ALTER TABLE messages ALTER COLUMN sender_id DROP NOT NULL"))
+        conn.execute(text("ALTER TABLE audit_log ALTER COLUMN actor_id DROP NOT NULL"))
+        conn.execute(text("ALTER TABLE learning_resources ADD COLUMN IF NOT EXISTS suggested_by INTEGER REFERENCES users(id) ON DELETE SET NULL"))
+        conn.execute(text("ALTER TABLE learning_resources ADD COLUMN IF NOT EXISTS note TEXT"))
+        conn.execute(text("ALTER TABLE prerequisite_reviews ADD COLUMN IF NOT EXISTS proposed_by INTEGER REFERENCES users(id) ON DELETE SET NULL"))
+        conn.execute(text("ALTER TABLE prerequisite_reviews ADD COLUMN IF NOT EXISTS submitted_by INTEGER REFERENCES users(id) ON DELETE SET NULL"))
+        conn.execute(text("ALTER TABLE salary_observations ADD COLUMN IF NOT EXISTS submitted_by INTEGER REFERENCES users(id) ON DELETE SET NULL"))
+        conn.execute(text("ALTER TABLE learning_resources ADD COLUMN IF NOT EXISTS submitted_by INTEGER REFERENCES users(id) ON DELETE SET NULL"))

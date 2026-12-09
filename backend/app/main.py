@@ -43,6 +43,12 @@ def health():
     return {"status": "ok", "graph_backend": settings.graph_backend}
 
 
+@app.get("/api/config")
+def public_config():
+    return {"allow_paid_sessions": settings.allow_paid_sessions, "research_info_url": settings.research_info_url,
+            "research_consent_version": settings.research_consent_version}
+
+
 @app.get("/api/demo-status")
 def demo_status(db: Session = Depends(get_db)):
     """The UI shows a 'demo data' banner while any synthetic record is loaded."""

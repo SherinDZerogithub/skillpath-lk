@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Text } from 'react-native';
@@ -8,7 +8,7 @@ import * as Api from '@/api/endpoints';
 import { useAuth } from '@/auth/AuthContext';
 import { lkr, MODE_LABEL } from '@/lib/format';
 import { listingById } from '@/lib/selection';
-import { Badge, Button, Card, Empty, ErrorBox, Field, H2, P, Row, Screen } from '@/ui/components';
+import { Avatar, Badge, Button, Card, Empty, ErrorBox, Field, H2, P, Row, Screen } from '@/ui/components';
 import { colors } from '@/ui/theme';
 
 /** Accepts "2026-12-20 16:30" (local time) and returns ISO 8601, or null if empty/invalid. */
@@ -24,6 +24,7 @@ function parseLocal(s: string): string | null | 'invalid' {
 export default function ListingDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
+  const config = useQuery({ queryKey: ['public-config'], queryFn: Api.publicConfig });
   const qc = useQueryClient();
   const l = listingById(Number(id));
   const [note, setNote] = useState('');
@@ -65,8 +66,15 @@ export default function ListingDetail() {
         <Row style={{ flexWrap: 'wrap' }}>
           <Badge tone="gold" label={l.skill_label} />
           <Badge label={MODE_LABEL[l.mode]} />
-          <Badge tone="have" label={l.price_lkr ? `${lkr(l.price_lkr)} / session` : 'Free'} />
+          <Badge tone="have" label={config.data?.allow_paid_sessions && l.price_lkr ? `${lkr(l.price_lkr)} / session` : 'Free'} />
         </Row>
+        <Row style={{ alignItems: 'center', flexWrap: 'wrap' }}>
+          <Avatar name={l.tutor.name} colour={l.tutor.avatar_colour} size={32} />
+          <P style={{ fontWeight: '700' }}>{l.tutor.name}</P>
+          {l.tutor.department && <P small muted>· {l.tutor.department}</P>}
+          <P small muted>· {l.tutor.sessions_completed > 0 ? `${l.tutor.sessions_completed} sessions taught` : 'New tutor'}</P>
+        </Row>
+        {config.data?.allow_paid_sessions && l.price_lkr > 0 && <P small muted>Payment is arranged between students. SkillPath doesn't handle money, refunds or disputes.</P>}
         {l.area_label && (
           <Row>
             <Ionicons name="location-outline" size={16} color={colors.muted} />

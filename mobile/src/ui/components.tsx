@@ -6,7 +6,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, radius, space } from './theme';
+import { avatarColours, colors, radius, space } from './theme';
+import type { AvatarColour } from '@/api/types';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -122,6 +123,13 @@ export function Badge({ label, tone = 'optional' }: { label: string; tone?: Tone
       <Text style={{ color: tones[tone].fg, fontSize: 11, fontWeight: '700' }}>{label}</Text>
     </View>
   );
+}
+
+export function Avatar({ name, colour = 'sun', size = 36 }: { name: string; colour?: AvatarColour | null; size?: number }) {
+  const palette = avatarColours[colour ?? 'sun'];
+  return <View accessibilityLabel={`${name} avatar`} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: palette.bg, alignItems: 'center', justifyContent: 'center' }}>
+    <Text style={{ color: palette.fg, fontWeight: '800', fontSize: size * 0.42 }}>{name.trim().charAt(0).toUpperCase()}</Text>
+  </View>;
 }
 
 export function Progress({ value, color = colors.have }: { value: number; color?: string }) {

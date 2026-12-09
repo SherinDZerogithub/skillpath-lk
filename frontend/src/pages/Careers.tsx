@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, qs, Skill } from "../api";
-import { CAREER_INFO, Confetti, Icon, PageHeader, Ring, groupOf, useToast } from "../ui";
+import SuggestResource from "../components/SuggestResource";
+import { CAREER_INFO, Confetti, EVIDENCE_SOURCES, EvidenceBadge, Icon, PageHeader, Ring, SkillsInfo, groupOf, useToast } from "../ui";
 
 type Row = { occupation_uri: string; display_name: string; essential_coverage: number; missing_essential: number };
+type ProfileSkill = { skill_uri: string; source: string; origin?: string };
+type Profile = { target_occupation_uri: string | null; skills: ProfileSkill[] };
 type Gap = { essential_coverage: number; have_essential: Skill[]; missing_essential: Skill[]; missing_optional: Skill[] };
-type Salary = { experience_level: string; observations: number; median_min_lkr: number | null; median_max_lkr: number | null;
-  sources: string[]; sufficient: boolean; includes_demo: boolean };
+type Salary = { experience_level: string; observations: number; real_observations: number; demo_observations: number;
+  median_min_lkr: number | null; median_max_lkr: number | null; sources: string[]; sufficient: boolean; includes_demo: boolean;
+  latest_observation: string | null; period: string; gross_or_net: string };
 type RoadmapStep = { uri: string; label: string; resources: { title: string; url: string }[] }[];
 
 const lkr = (n: number | null) => (n == null ? "–" : "Rs. " + Math.round(n).toLocaleString("en-LK"));
@@ -16,15 +20,31 @@ export default function Careers() {
   const [sel, setSel] = useState<string | null>(null);
   const [gap, setGap] = useState<Gap | null>(null);
   const [salary, setSalary] = useState<Salary[]>([]);
+  const [salaryScale, setSalaryScale] = useState<number | null>(null);
   const [next, setNext] = useState<RoadmapStep>([]);
   const [goal, setGoal] = useState<string | null>(null);
   const [cheer, setCheer] = useState(0);
+  const [evidenceBySkill, setEvidenceBySkill] = useState<Map<string, string[]>>(new Map());
+  const [roadmapBySkill, setRoadmapBySkill] = useState<Set<string>>(new Set());
   const nav = useNavigate();
   const toast = useToast();
 
   useEffect(() => {
-    Promise.all([api<Row[]>("/careers/compare"), api<{ target_occupation_uri: string | null }>("/profile").catch(() => null)]).then(([r, prof]) => {
+    api<{ max_lkr: number | null }>("/careers/salary/scale").then((r) => setSalaryScale(r.max_lkr)).catch(() => setSalaryScale(null));
+    Promise.all([api<Row[]>("/careers/compare"), api<Profile>("/profile").catch(() => null)]).then(([r, prof]) => {
       setRows(r);
+      const evidence = new Map<string, string[]>();
+      const roadmap = new Set<string>();
+      prof?.skills.forEach((skill) => {
+        if (skill.origin === "roadmap") roadmap.add(skill.skill_uri);
+        if (!EVIDENCE_SOURCES.has(skill.source)) return;
+        const sources = evidence.get(skill.skill_uri) ?? [];
+        if (!sources.includes(skill.source)) sources.push(skill.source);
+        evidence.set(skill.skill_uri, sources);
+      });
+      evidence.forEach((_sources, uri) => roadmap.delete(uri));
+      setEvidenceBySkill(evidence);
+      setRoadmapBySkill(roadmap);
       setGoal(prof?.target_occupation_uri ?? null);
       setSel(prof?.target_occupation_uri ?? r[0]?.occupation_uri ?? null);   // open the student's goal first
     });
@@ -49,34 +69,48 @@ export default function Careers() {
   }, [sel]);
 
   const current = rows.find((r) => r.occupation_uri === sel);
+  const topCoverage = Math.max(0, ...rows.map((r) => r.essential_coverage));
+  const topCoverageCount = rows.filter((r) => r.essential_coverage === topCoverage).length;
   const info = current ? CAREER_INFO[current.display_name] : undefined;
   const essentialTotal = gap ? gap.have_essential.length + gap.missing_essential.length : 0;
+  const evidencedHave = gap?.have_essential.filter((s) => evidenceBySkill.has(s.uri)).length ?? 0;
+  const selfReportedHave = gap?.have_essential.filter((s) => roadmapBySkill.has(s.uri)).length ?? 0;
+
+  useEffect(() => {
+    if (import.meta.env.DEV && rows.length) {
+      rows.filter((row) => !CAREER_INFO[row.display_name]).forEach((row) => {
+        console.warn(`Missing CAREER_INFO entry for career: ${row.display_name}`);
+      });
+    }
+  }, [rows]);
 
   return (
     <>
       <PageHeader title="Which IT career sounds like you?"
-        subtitle="Ten careers in Sri Lanka, explained in plain words. The circles show how many of each career's key skills you already have. Low numbers are normal in first year." />
+        subtitle={`${rows.length ? `${rows.length} ` : ""}IT careers, explained in plain words, with Sri Lankan salary data where available. Each circle shows what percentage of that career's core skills you already have. Low numbers are normal in first year.`} />
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[340px_1fr]">
         <section className="card p-3 lg:sticky lg:top-24">
           <ol className="max-h-88 space-y-1 overflow-auto lg:max-h-none">
-            {rows.map((r, i) => {
+            {rows.map((r) => {
               const on = sel === r.occupation_uri;
               return (
                 <li key={r.occupation_uri}>
                   <button onClick={() => setSel(r.occupation_uri)} aria-current={on}
                           className={`flex w-full items-center gap-3 rounded-2xl p-2.5 text-left transition ${on ? "bg-brand-600 text-white" : "hover:bg-paper"}`}>
-                    <Ring value={r.essential_coverage} size={42} stroke={4} tone={on ? "light" : "brand"}>
-                      <span className="text-[11px] font-bold">{Math.round(r.essential_coverage * 100)}</span>
+                    <Ring value={r.essential_coverage} size={46} stroke={4} tone={on ? "light" : "brand"} aria-label={`${Math.round(r.essential_coverage * 100)}% of core skills`}>
+                      <span className="text-[10px] font-bold">{Math.round(r.essential_coverage * 100)}%</span>
                     </Ring>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{r.display_name}</span>
                       <span className={`block text-xs ${on ? "text-white/70" : "text-ink/50"}`}>
-                        {r.missing_essential ? `${r.missing_essential} skills to unlock` : "Every key skill unlocked"}
+                        {r.missing_essential ? `${r.missing_essential} core skills to go` : "All core skills covered"}
                       </span>
                     </span>
                     {goal === r.occupation_uri && <Icon name="star" className={`h-5 w-5 shrink-0 fill-sun-400 ${on ? "text-sun-300" : "text-sun-500"}`} />}
-                    {i === 0 && goal !== r.occupation_uri && <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${on ? "bg-sun-400 text-ink" : "bg-sun-100 text-sun-700"}`}>Best fit</span>}
+                    {topCoverage > 0 && topCoverageCount <= 3 && r.essential_coverage === topCoverage && goal !== r.occupation_uri &&
+                      <span title="You already have more of this career's key skills than any other. This doesn't measure interest or job fit."
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${on ? "bg-sun-400 text-ink" : "bg-sun-100 text-sun-700"}`}>Closest match</span>}
                   </button>
                 </li>
               );
@@ -93,18 +127,21 @@ export default function Careers() {
                 <Ring value={gap.essential_coverage} size={112} stroke={10}>
                   <span className="text-center leading-none">
                     <span className="block font-display text-3xl font-bold">{Math.round(gap.essential_coverage * 100)}%</span>
-                    <span className="text-[11px] font-semibold text-ink/50">unlocked</span>
+                    <span className="text-[11px] font-semibold text-ink/50">of key skills</span>
                   </span>
                 </Ring>
+                <SkillsInfo />
                 <div className="min-w-0 flex-1">
                   <h2 className="display flex items-center gap-2 text-3xl">
-                    {info && <span className="grid h-10 w-10 place-items-center rounded-xl bg-white text-brand-600 shadow-sm"><Icon name={info.icon} className="h-5 w-5" /></span>}
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-white text-brand-600 shadow-sm"><Icon name={info?.icon ?? "grid"} className="h-5 w-5" /></span>
                     {current.display_name}
                   </h2>
                   <p className="mt-1 text-ink/65">
-                    {gap.have_essential.length === 0
+                    {gap.essential_coverage === 1
+                      ? "You have every core skill on this list. Nice work. Projects and experience are the next step."
+                      : gap.have_essential.length === 0
                       ? "Everyone starts at zero here. Your first matching skill gets this circle moving."
-                      : <>You've unlocked <b className="text-ink">{gap.have_essential.length}</b> of {essentialTotal} key skills. Nice start.</>}
+                      : <>You have <b className="text-ink">{gap.have_essential.length}</b> of {essentialTotal} core skills{evidencedHave > 0 && <> ({evidencedHave} backed by evidence)</>}{selfReportedHave > 0 && <> ({selfReportedHave} self-reported from your roadmap)</>}. Nice start.</>}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -120,7 +157,7 @@ export default function Careers() {
                 </div>
               </div>
 
-              {info && (
+              {info ? (
                 <div className="mt-6 grid gap-3 sm:grid-cols-[1.2fr_1fr]">
                   <div className="rounded-2xl bg-white p-4 shadow-sm">
                     <p className="text-xs font-semibold text-brand-600">What you'd actually do</p>
@@ -134,28 +171,34 @@ export default function Careers() {
                     </div>
                   </div>
                 </div>
+              ) : (
+                <div className="mt-6 rounded-2xl bg-white p-4 shadow-sm">
+                  <p className="text-xs font-semibold text-brand-600">What you'd actually do</p>
+                  <p className="mt-1 text-[15px] leading-relaxed">We're still writing a plain-words description of this career.</p>
+                </div>
               )}
             </div>
 
             {/* Salary */}
             <div className="px-6 sm:px-8">
               <div className="mb-3 flex flex-wrap items-center gap-2">
-                <h3 className="font-display text-lg font-bold">Monthly salary in Sri Lanka</h3>
-                <span className="text-xs text-ink/50">verified by the CGU</span>
-                {salary.some((s) => s.includes_demo) && <span className="chip bg-sun-100 text-sun-700">demo figures, not real</span>}
+                <h3 className="font-display text-lg font-bold">{(salary.filter((s) => s.sufficient).length ? salary.filter((s) => s.sufficient) : salary).some((s) => s.period !== "month") ? "Salary in Sri Lanka" : "Monthly salary in Sri Lanka"}</h3>
+                {salary.some((s) => s.sufficient) && (salary.filter((s) => s.sufficient).some((s) => s.includes_demo)
+                  ? <span className="chip bg-sun-100 text-sun-700">Demo figures, not real</span>
+                  : <span className="chip bg-leaf-50 text-leaf-700"><Icon name="check" className="mr-1 inline h-3.5 w-3.5" />Verified by the CGU</span>)}
               </div>
-              <SalaryBars rows={salary.filter((s) => s.sufficient)} />
+              <SalaryBars rows={salary.filter((s) => s.sufficient)} sharedMax={salaryScale} />
             </div>
 
             {/* Skill board */}
             <div className="px-6 pb-8 sm:px-8">
-              <SkillBoard have={gap.have_essential} missing={gap.missing_essential}
+              <SkillBoard have={gap.have_essential} missing={gap.missing_essential} evidenceBySkill={evidenceBySkill}
                           onOpen={(uri) => nav("/roadmap" + qs({ occupation: sel!, skill: uri }))} />
 
               {next.length > 0 && (
                 <div className="mt-8">
                   <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="font-display text-lg font-bold">Unlock these first</h3>
+                    <h3 className="font-display text-lg font-bold">Learn these first</h3>
                     <button className="text-sm font-semibold text-brand-600 hover:underline" onClick={() => nav("/roadmap" + qs({ occupation: sel! }))}>
                       See the full roadmap
                     </button>
@@ -175,7 +218,7 @@ export default function Careers() {
                             <a href={r.url} target="_blank" rel="noreferrer" className="mt-3 flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline">
                               <Icon name="external" className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{r.title}</span>
                             </a>
-                          ) : <p className="mt-3 text-xs text-ink/45">Resources coming soon</p>}
+                          ) : <SuggestResource skillUri={s.uri} label={s.label} />}
                         </div>
                       );
                     })}
@@ -184,9 +227,9 @@ export default function Careers() {
               )}
 
               <div className="mt-8 space-y-2">
-                <Drawer title="Skills to unlock" count={gap.missing_essential.length} tone="sun" skills={gap.missing_essential} />
-                <Drawer title="Skills you've unlocked" count={gap.have_essential.length} tone="leaf" skills={gap.have_essential} />
-                <Drawer title="Nice to have, to stand out" count={gap.missing_optional.length} tone="plain" skills={gap.missing_optional} />
+                <Drawer title="Key skills you don't have yet" count={gap.missing_essential.length} tone="sun" skills={gap.missing_essential} evidenceBySkill={evidenceBySkill} />
+                <Drawer title="Key skills you have" count={gap.have_essential.length} tone="leaf" skills={gap.have_essential} evidenceBySkill={evidenceBySkill} />
+                <Drawer title="Nice to have, to stand out" count={gap.missing_optional.length} tone="plain" skills={gap.missing_optional} evidenceBySkill={evidenceBySkill} />
               </div>
             </div>
           </section>
@@ -196,36 +239,81 @@ export default function Careers() {
   );
 }
 
-function SalaryBars({ rows }: { rows: Salary[] }) {
+function SalaryBars({ rows, sharedMax }: { rows: Salary[]; sharedMax: number | null }) {
+  const [sourcesOpen, setSourcesOpen] = useState(false);
+  const [exampleOpen, setExampleOpen] = useState(false);
   if (!rows.length) return <p className="rounded-2xl bg-paper p-4 text-sm text-ink/55">Not enough verified salary evidence for this role yet.</p>;
   const vals = rows.flatMap((r) => [r.median_min_lkr, r.median_max_lkr]).filter((n): n is number => n != null);
   if (!vals.length) return <p className="rounded-2xl bg-paper p-4 text-sm text-ink/55">Not enough verified salary evidence for this role yet.</p>;
-  const lo = Math.min(...vals);
-  const hi = Math.max(...vals);
-  const pad = (hi - lo) * 0.08 || 1;
-  const pos = (n: number) => ((n - (lo - pad)) / (hi - lo + 2 * pad)) * 100;
+  const step = (n: number) => n > 500_000 ? 100_000 : 50_000;
+  const roundMax = (n: number) => Math.ceil(n / step(n)) * step(n);
+  const hi = roundMax(sharedMax && sharedMax > 0 ? sharedMax : Math.max(...vals));
+  const pos = (n: number) => Math.max(0, Math.min(100, n / hi * 100));
+  const orderedRows = [...rows].sort((a, b) => {
+    const order: Record<string, number> = { entry: 0, mid: 1, senior: 2 };
+    return (order[a.experience_level] ?? 3) - (order[b.experience_level] ?? 3) || a.experience_level.localeCompare(b.experience_level);
+  });
+  const levelNames: Record<string, string> = { entry: "Entry level", mid: "Mid level", senior: "Senior" };
+  const levelName = (level: string) => levelNames[level] ?? level;
+  const includesDemo = rows.some((row) => row.includes_demo);
+  const observations = rows.reduce((sum, row) => sum + (includesDemo ? row.observations : row.real_observations), 0);
+  const periodValues = new Set(rows.map((row) => row.period));
+  const payValues = new Set(rows.map((row) => row.gross_or_net));
+  const periodName = (value: string) => value === "month" ? "Monthly" : value === "year" ? "Yearly" : value === "mixed" ? "Mixed period" : value;
+  const payName = (value: string) => value === "net" ? "take-home" : value;
+  const period = periodValues.size === 1 ? periodName(rows[0].period) : "Mixed period";
+  const payType = payValues.size === 1 ? payName(rows[0].gross_or_net) : "mixed";
+  const latest = rows.map((row) => row.latest_observation).filter((value): value is string => !!value).sort().at(-1);
+  const latestDate = latest ? new Date(`${latest}T00:00:00`) : null;
+  const latestLabel = latestDate ? new Intl.DateTimeFormat("en", { month: "short", year: "numeric" }).format(latestDate) : null;
+  const staleBoundary = new Date();
+  staleBoundary.setMonth(staleBoundary.getMonth() - 18);
+  const stale = !!latestDate && latestDate < staleBoundary;
   return (
     <div className="space-y-3">
-      {rows.map((s) => {
-        const a = s.median_min_lkr ?? lo, b = s.median_max_lkr ?? a;
+      <div className="flex items-start gap-2 text-xs text-ink/55">
+        <p className="flex-1">Typical range: the middle value of the lowest and highest salaries in each advert or survey. Real offers can be lower or higher.</p>
+        <div className="relative shrink-0">
+          <button type="button" aria-label="How the typical range is calculated" aria-expanded={exampleOpen} onClick={() => setExampleOpen((open) => !open)} className="grid h-6 w-6 place-items-center rounded-full border border-ink/20 font-bold text-ink/60">i</button>
+          {exampleOpen && <div role="note" className="absolute right-0 z-10 mt-1 w-64 rounded-xl border border-ink/10 bg-white p-3 text-xs text-ink shadow-lg">If 3 adverts offer 80k–120k, 90k–140k and 100k–150k, the typical range is 90k – 140k.</div>}
+        </div>
+      </div>
+      {orderedRows.map((s) => {
+        const a = s.median_min_lkr ?? 0, b = s.median_max_lkr ?? a;
+        const count = s.real_observations ?? s.observations;
+        const name = levelName(s.experience_level);
         return (
-          <div key={s.experience_level} className="grid grid-cols-[64px_1fr] items-center gap-x-3 gap-y-1 sm:grid-cols-[64px_1fr_210px]">
-            <span className="text-sm font-semibold capitalize">{s.experience_level}</span>
-            <div className="relative h-8 rounded-full bg-paper" title={`${s.observations} sources: ${s.sources.join(", ")}`}>
+          <div key={s.experience_level} role="img" aria-label={`${name}, typical ${lkr(a)} to ${lkr(b)} a month, median of ${count} source${count === 1 ? "" : "s"}.`} className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-x-3 gap-y-1 sm:grid-cols-[88px_minmax(0,1fr)]">
+            <span className="text-sm font-semibold">{name}</span>
+            <div className="relative h-8 rounded-full bg-paper">
+              {Array.from({ length: 5 }, (_, i) => <span key={i} aria-hidden="true" className="absolute inset-y-0 border-l border-ink/10" style={{ left: `${i * 25}%` }} />)}
               <div className="absolute inset-y-1.5 rounded-full bg-brand-500 transition-all duration-700"
                    style={{ left: `${pos(a)}%`, width: `${Math.max(pos(b) - pos(a), 3)}%` }} />
             </div>
-            <span className="col-start-2 text-sm font-semibold sm:col-start-auto">{lkr(a)} to {lkr(b)}</span>
+            <span className="col-start-2 min-w-0 text-sm font-semibold sm:col-start-2">Typical: {lkr(a)} – {lkr(b)}<span className="block font-normal text-ink/50">median of {count} source{count === 1 ? "" : "s"}</span></span>
           </div>
         );
       })}
+      <div className="grid grid-cols-[64px_minmax(0,1fr)] gap-x-3 sm:grid-cols-[88px_minmax(0,1fr)]">
+        <span />
+        <div className="flex justify-between text-[10px] text-ink/50">{Array.from({ length: 5 }, (_, i) => {
+          const value = hi * i / 4;
+          const label = value === 0 ? "0" : `${Math.round(value / 1000)}k`;
+          return <span key={i} className="relative"><span>{label}</span><span className="sr-only">Rs. {Math.round(value).toLocaleString("en-LK")}</span></span>;
+        })}</div>
+      </div>
+      <p className="text-xs text-ink/50">{period}, {payType}. Median of {observations} source{observations === 1 ? "" : "s"} reviewed by the CGU.{latestLabel ? ` Latest from ${latestLabel}${stale ? " · may be out of date" : ""}.` : ""}</p>
+      {rows.some((row) => row.sources.length > 0) && <div>
+        <button type="button" className="text-xs font-semibold text-brand-700 underline" aria-expanded={sourcesOpen} onClick={() => setSourcesOpen((open) => !open)}>Sources</button>
+        {sourcesOpen && <ul className="mt-2 space-y-2 text-xs text-ink/60">{orderedRows.map((row) => <li key={row.experience_level}><span className="font-semibold text-ink/75">{levelName(row.experience_level)}: </span>{row.sources.length ? row.sources.join(", ") : "No source names recorded"}</li>)}</ul>}
+      </div>}
     </div>
   );
 }
 
 /** Every essential skill is one tile. Owned tiles fill in, so the board fills up as the student learns. */
-function SkillBoard({ have, missing, onOpen }: { have: Skill[]; missing: Skill[]; onOpen: (uri: string) => void }) {
-  const tiles = [...have.map((s) => ({ ...s, owned: true })), ...missing.map((s) => ({ ...s, owned: false }))];
+function SkillBoard({ have, missing, evidenceBySkill, onOpen }: { have: Skill[]; missing: Skill[]; evidenceBySkill: Map<string, string[]>; onOpen: (uri: string) => void }) {
+  const tiles = [...have.map((s) => ({ ...s, owned: true, sources: evidenceBySkill.get(s.uri) ?? [] })), ...missing.map((s) => ({ ...s, owned: false, sources: [] as string[] }))];
   const [picked, setPicked] = useState<(typeof tiles)[number] | null>(null);
   return (
     <div>
@@ -234,36 +322,38 @@ function SkillBoard({ have, missing, onOpen }: { have: Skill[]; missing: Skill[]
           <h3 className="font-display text-lg font-bold">Your skill board</h3>
           <button className="text-sm font-semibold text-brand-600 hover:underline" onClick={() => onOpen("")}>Open as a map</button>
         </div>
-        <span className="flex items-center gap-4 text-xs font-medium text-ink/55">
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-leaf-500" />Unlocked</span>
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border-2 border-dashed border-ink/25" />Locked, for now</span>
-        </span>
+        <div className="grid w-full grid-cols-2 gap-x-3 gap-y-2 text-[11px] font-medium leading-snug text-ink/55 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-4 sm:text-xs">
+          <span className="flex min-w-0 items-center gap-1.5"><span className="h-3 w-3 shrink-0 rounded bg-leaf-500" />You have it</span>
+          <span className="flex min-w-0 items-center gap-1.5"><span className="h-3 w-3 shrink-0 rounded border-2 border-dashed border-ink/25" />Not yet</span>
+          <span className="col-span-2 flex min-w-0 items-center gap-1.5 sm:col-span-1"><EvidenceBadge sources={["github"]} iconOnly />Backed by GitHub, LinkedIn or a certificate</span>
+        </div>
       </div>
       <div className="flex flex-wrap gap-1.5" onMouseLeave={() => setPicked(null)}>
         {tiles.map((t, i) => {
           const g = groupOf(t.label);
           return (
-            <button key={t.uri} aria-label={`${t.label}: ${t.owned ? "unlocked" : "locked"}`} title={t.label}
+            <button key={t.uri} aria-label={`${t.label}: ${t.owned ? "you have this" : "not on your profile yet"}${t.sources.length ? ", backed by evidence" : ""}`} title={t.label}
                     onMouseEnter={() => setPicked(t)} onFocus={() => setPicked(t)} onClick={() => onOpen(t.uri)}
                     style={{ animationDelay: `${i * 18}ms` }}
-                    className={`grid h-9 w-9 animate-pop place-items-center rounded-lg transition hover:scale-110 sm:h-10 sm:w-10
+                    className={`relative grid h-9 w-9 animate-pop place-items-center rounded-lg transition hover:scale-110 sm:h-10 sm:w-10
                                 ${t.owned ? "bg-leaf-500 text-white" : "border-2 border-dashed border-ink/20 bg-white text-ink/35 hover:border-brand-400 hover:text-brand-600"}
                                 ${picked?.uri === t.uri ? "ring-4 ring-ink/15" : ""}`}>
               <Icon name={t.owned ? "check" : picked?.uri === t.uri ? g.icon : "lock"} className="h-4 w-4" />
+              {t.sources.length > 0 && <span className="absolute -top-1 -right-1"><EvidenceBadge sources={t.sources} iconOnly /></span>}
             </button>
           );
         })}
       </div>
       <p className="mt-3 h-6 text-sm" aria-live="polite">
         {picked
-          ? <><b>{picked.label}</b> <span className={picked.owned ? "text-leaf-700" : "text-brand-700"}>{picked.owned ? "is unlocked. Well done." : "is waiting to be unlocked"}</span></>
-          : <span className="text-ink/45">Point at a tile to peek, click it to open it on your skill map. {have.length} of {tiles.length} unlocked.</span>}
+          ? <><b>{picked.label}</b> <span className={picked.owned ? "text-leaf-700" : "text-brand-700"}>{picked.owned ? "you have this." : "not on your profile yet."}</span></>
+          : <span className="text-ink/45">Point at a tile to peek, click it to open it on your skill map. {have.length} of {tiles.length} on your profile.</span>}
       </p>
     </div>
   );
 }
 
-function Drawer({ title, count, tone, skills }: { title: string; count: number; tone: "sun" | "leaf" | "plain"; skills: Skill[] }) {
+function Drawer({ title, count, tone, skills, evidenceBySkill }: { title: string; count: number; tone: "sun" | "leaf" | "plain"; skills: Skill[]; evidenceBySkill: Map<string, string[]> }) {
   if (!count) return null;
   const chip = { sun: "bg-sun-50 text-sun-700", leaf: "bg-leaf-50 text-leaf-700", plain: "bg-paper text-ink/75" }[tone];
   const badge = { sun: "bg-sun-100 text-sun-700", leaf: "bg-leaf-100 text-leaf-700", plain: "bg-ink/8 text-ink/60" }[tone];
@@ -275,7 +365,7 @@ function Drawer({ title, count, tone, skills }: { title: string; count: number; 
         <Icon name="chevron" className="h-4 w-4 text-ink/40 transition group-open:rotate-90" />
       </summary>
       <div className="flex flex-wrap gap-1.5 px-4 pb-4">
-        {skills.map((s) => <span key={s.uri} className={`rounded-full px-2.5 py-1 text-[13px] font-medium ${chip}`}>{s.label}</span>)}
+        {skills.map((s) => <span key={s.uri} className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-medium ${chip}`}>{s.label}<EvidenceBadge sources={evidenceBySkill.get(s.uri) ?? []} iconOnly /></span>)}
       </div>
     </details>
   );

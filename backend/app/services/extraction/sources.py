@@ -130,10 +130,10 @@ def _raise_for_github(resp: httpx.Response, strict: bool = True) -> None:
 
 def github_documents(username: str, token: str | None = None, max_repos: int = 15,
                      client: httpx.Client | None = None, demo_dir: Path | None = None,
-                     refresh: bool = False) -> list[SourceDocument]:
+                     refresh: bool = False, allow_demo_github: bool = False) -> list[SourceDocument]:
     if not USERNAME.match(username):
         raise ValueError("Not a valid GitHub username")
-    if demo_dir is not None:
+    if allow_demo_github and demo_dir is not None:
         demo = github_demo_documents(username, demo_dir)
         if demo is not None:
             return demo
@@ -260,11 +260,31 @@ def linkedin_documents(filename: str, data: bytes) -> list[SourceDocument]:
     return sorted(docs, key=lambda d: [r for r, _ in order].index(d.ref))
 
 
-def pdf_text(data: bytes, max_pages: int = 5) -> str:
-    from pypdf import PdfReader
+PDF_DAMAGED = "That PDF is damaged or can't be read. Try saving or exporting it again."
+PDF_ENCRYPTED = "That PDF is password-protected. Remove the password and upload it again."
 
-    reader = PdfReader(io.BytesIO(data))
-    return "\n".join((p.extract_text() or "") for p in reader.pages[:max_pages])
+
+def pdf_text(data: bytes, max_pages: int = 5) -> str:
+    """Text layer of the first pages. Any PDF that can't be read raises ValueError (a 400, not a 500)."""
+    from pypdf import PdfReader
+    from pypdf.errors import FileNotDecryptedError
+
+    # A corrupt file can fail in many ways (pypdf's own errors, KeyError, struct.error,
+    # RecursionError, ...), either when opening it or only once a page is read, so catch broadly.
+    try:
+        reader = PdfReader(io.BytesIO(data))
+    except FileNotDecryptedError as e:
+        raise ValueError(PDF_ENCRYPTED) from e
+    except Exception as e:
+        raise ValueError(PDF_DAMAGED) from e
+    if reader.is_encrypted:
+        raise ValueError(PDF_ENCRYPTED)
+    try:
+        return "\n".join((p.extract_text() or "") for p in reader.pages[:max_pages])
+    except FileNotDecryptedError as e:
+        raise ValueError(PDF_ENCRYPTED) from e
+    except Exception as e:
+        raise ValueError(PDF_DAMAGED) from e
 
 
 def certificate_document(filename: str, data: bytes) -> SourceDocument:
@@ -274,10 +294,14 @@ def certificate_document(filename: str, data: bytes) -> SourceDocument:
     if len(text.strip()) < 20:  # scanned PDF or image: try OCR if installed
         try:
             import pytesseract
-            from PIL import Image
+            from PIL import Image, UnidentifiedImageError
 
             if data[:5] != b"%PDF-":
-                text = pytesseract.image_to_string(Image.open(io.BytesIO(data)))
+                try:
+                    image = Image.open(io.BytesIO(data))
+                except UnidentifiedImageError as e:
+                    raise ValueError("That file isn't a readable PDF or image.") from e
+                text = pytesseract.image_to_string(image)
         except ImportError:
             pass
     if not text.strip():

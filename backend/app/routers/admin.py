@@ -7,7 +7,7 @@
 from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, HttpUrl
+from pydantic import BaseModel, Field, HttpUrl
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -15,8 +15,8 @@ from ..db import get_db
 from ..graph import get_graph
 from ..graph.store import GraphStore
 from ..models import (
-    AuditLog, Department, LearningResource, Listing, ListingStatus, PrerequisiteReview, Report, ReviewStatus, Role,
-    SalaryObservation, User,
+    AuditLog, Department, LearningResource, Listing, ListingStatus, Message, PrerequisiteReview, Report, ReviewStatus, Role,
+    SalaryObservation, SessionRequest, User,
 )
 from ..security import require_role
 
@@ -74,6 +74,7 @@ class ResourceIn(BaseModel):
 
 class Decision(BaseModel):
     status: ReviewStatus
+    reason: str | None = Field(default=None, max_length=500)
 
 
 def sync_prerequisites(db: Session, graph: GraphStore) -> int:
@@ -97,21 +98,88 @@ def propose_prerequisite(body: PrerequisiteIn, user: User = Depends(require_role
     for uri in (body.prerequisite_skill_uri, body.dependent_skill_uri):
         if graph.skill(uri) is None:
             raise HTTPException(404, f"Unknown ESCO skill {uri}")
-    row = PrerequisiteReview(**{**body.model_dump(), "evidence_url": str(body.evidence_url)})
+    row = PrerequisiteReview(**{**body.model_dump(), "evidence_url": str(body.evidence_url)}, proposed_by=user.id, submitted_by=user.id)
     db.add(row)
     db.commit()
     return {"id": row.id}
 
 
 @cgu.get("/queue")
-def review_queue(db: Session = Depends(get_db)):
+def review_queue(db: Session = Depends(get_db), graph: GraphStore = Depends(get_graph)):
     pending = ReviewStatus.pending
+    prereqs = [row_dict(r) for r in db.scalars(select(PrerequisiteReview).where(PrerequisiteReview.review_status == pending))]
+    for r in prereqs:
+        r["prerequisite_label"] = (graph.skill(r["prerequisite_skill_uri"]) or type("S", (), {"label": r["prerequisite_skill_uri"]})()).label
+        r["dependent_label"] = (graph.skill(r["dependent_skill_uri"]) or type("S", (), {"label": r["dependent_skill_uri"]})()).label
+        occ = graph.occupation(r["scope"])
+        r["scope_label"] = "All careers" if r["scope"] == "global" else (occ.display_name if occ else r["scope"])
+        submitter = db.get(User, r["proposed_by"] or r["submitted_by"]) if (r["proposed_by"] or r["submitted_by"]) else None
+        r["submitted_by_name"] = (submitter.full_name or submitter.email) if submitter else None
+    salaries = [row_dict(r) for r in db.scalars(select(SalaryObservation).where(SalaryObservation.review_status == pending))]
+    for r in salaries:
+        occ = graph.occupation(r["occupation_uri"])
+        r["occupation_display_name"] = occ.display_name if occ else r["occupation_uri"]
+        proposer = db.get(User, r["submitted_by"]) if r["submitted_by"] else None
+        r["submitted_by_name"] = (proposer.full_name or proposer.email) if proposer else None
+    resources = [row_dict(r) for r in db.scalars(select(LearningResource).where(LearningResource.review_status == pending))]
+    for r in resources:
+        skill = graph.skill(r["skill_uri"])
+        r["skill_label"] = skill.label if skill else r["skill_uri"]
+        proposer_id = r["submitted_by"] or r["suggested_by"]
+        proposer = db.get(User, proposer_id) if proposer_id else None
+        r["submitted_by_name"] = (proposer.full_name or proposer.email) if proposer else None
+        proposer = db.get(User, r["suggested_by"]) if r["suggested_by"] else None
+        r["suggested_by_name"] = (proposer.full_name or proposer.email) if proposer else None
+        r["suggested_by_role"] = ("CGU staff" if proposer.role == Role.cgu else "Student") if proposer else None
+    reports = [row_dict(r) for r in db.scalars(select(Report).where(Report.status == "open"))]
+    for r in reports:
+        message = db.get(Message, r["message_id"]) if r["message_id"] else None
+        request = db.get(SessionRequest, message.request_id) if message else None
+        listing_id = r["listing_id"] or (request.listing_id if request else None)
+        listing = db.get(Listing, listing_id) if listing_id else None
+        tutor = db.get(User, listing.tutor_id) if listing else None
+        reporter = db.get(User, r["reporter_id"])
+        r.update(listing_id=listing_id, listing_title=listing.title if listing else None,
+                 tutor_public_name=(tutor.full_name or "A SkillPath tutor").split()[0] if tutor else None,
+                 message_body=message.body if message and not message.deleted else None,
+                 reporter_name=(reporter.full_name or reporter.email) if reporter else None)
     return {
-        "prerequisites": [row_dict(r) for r in db.scalars(select(PrerequisiteReview).where(PrerequisiteReview.review_status == pending))],
-        "salaries": [row_dict(r) for r in db.scalars(select(SalaryObservation).where(SalaryObservation.review_status == pending))],
-        "resources": [row_dict(r) for r in db.scalars(select(LearningResource).where(LearningResource.review_status == pending))],
-        "reports": [row_dict(r) for r in db.scalars(select(Report).where(Report.status == "open"))],
+        "prerequisites": prereqs, "salaries": salaries, "resources": resources, "reports": reports,
     }
+
+
+@cgu.get("/history")
+def review_history(limit: int = 50, db: Session = Depends(get_db), graph: GraphStore = Depends(get_graph)):
+    limit = max(1, min(limit, 200))
+    logs = db.scalars(select(AuditLog).where(AuditLog.action.like("review.%"))
+                      .order_by(AuditLog.created_at.desc(), AuditLog.id.desc()).limit(limit)).all()
+    result = []
+    for log in logs:
+        kind = log.action.removeprefix("review.")
+        try:
+            item_id = int(log.target or "")
+        except ValueError:
+            item_id = None
+        model = MODELS.get(kind)
+        row = db.get(model, item_id) if model and item_id is not None else None
+        reviewer = db.get(User, log.actor_id) if log.actor_id else None
+        if row is None:
+            summary = f"{kind.title()} #{log.target or 'unknown'}"
+        elif kind == "prerequisites":
+            first = graph.skill(row.prerequisite_skill_uri)
+            second = graph.skill(row.dependent_skill_uri)
+            summary = f"{first.label if first else row.prerequisite_skill_uri} → {second.label if second else row.dependent_skill_uri}"
+        elif kind == "salaries":
+            occ = graph.occupation(row.occupation_uri)
+            summary = f"{row.job_title} · {occ.display_name if occ else row.occupation_uri}"
+        else:
+            skill = graph.skill(row.skill_uri)
+            summary = f"{row.title} · {skill.label if skill else row.skill_uri}"
+        result.append({"id": log.id, "kind": kind, "target": log.target, "status": (log.detail or "").split(" | ", 1)[0],
+                       "reason": (log.detail or "").partition(" | ")[2] or None, "summary": summary,
+                       "reviewer_name": (reviewer.full_name or reviewer.email) if reviewer else "Deleted user",
+                       "created_at": log.created_at.isoformat() if log.created_at else None})
+    return result
 
 
 MODELS = {"prerequisites": PrerequisiteReview, "salaries": SalaryObservation, "resources": LearningResource}
@@ -120,14 +188,23 @@ MODELS = {"prerequisites": PrerequisiteReview, "salaries": SalaryObservation, "r
 @cgu.post("/{kind}/{item_id}/decision")
 def decide(kind: str, item_id: int, body: Decision, user: User = Depends(require_role(Role.cgu)),
            db: Session = Depends(get_db), graph: GraphStore = Depends(get_graph)):
+    if body.status == ReviewStatus.pending:
+        raise HTTPException(422, "A review decision must approve or reject the item")
     model = MODELS.get(kind)
     if model is None:
         raise HTTPException(404, "Unknown review type")
-    row = db.get(model, item_id)
+    row = db.scalar(select(model).where(model.id == item_id).with_for_update())
     if row is None:
         raise HTTPException(404, "Not found")
+    if row.review_status != ReviewStatus.pending:
+        raise HTTPException(409, "Already decided by someone else. Refresh the queue.")
+    submitter_id = (getattr(row, "proposed_by", None) or getattr(row, "suggested_by", None)
+                    or getattr(row, "submitted_by", None))
+    if submitter_id == user.id:
+        raise HTTPException(403, "You can't approve your own submission.")
     row.review_status, row.reviewer_id, row.reviewed_at = body.status, user.id, datetime.now(timezone.utc)
-    audit(db, user, f"review.{kind}", str(item_id), body.status.value)
+    detail = body.status.value + (f" | {body.reason.strip()}" if body.reason and body.reason.strip() else "")
+    audit(db, user, f"review.{kind}", str(item_id), detail)
     db.flush()
     if kind == "prerequisites":
         from ..services.roadmap import PrerequisiteCycle
@@ -141,28 +218,33 @@ def decide(kind: str, item_id: int, body: Decision, user: User = Depends(require
 
 
 @cgu.post("/salaries")
-def add_salary(body: SalaryIn, db: Session = Depends(get_db)):
-    row = SalaryObservation(**{**body.model_dump(), "source_url": str(body.source_url)})
+def add_salary(body: SalaryIn, user: User = Depends(require_role(Role.cgu)), db: Session = Depends(get_db)):
+    row = SalaryObservation(**{**body.model_dump(), "source_url": str(body.source_url)}, submitted_by=user.id)
     db.add(row)
     db.commit()
     return {"id": row.id}
 
 
 @cgu.post("/resources")
-def add_resource(body: ResourceIn, db: Session = Depends(get_db)):
-    row = LearningResource(**{**body.model_dump(), "url": str(body.url)})
+def add_resource(body: ResourceIn, user: User = Depends(require_role(Role.cgu)), db: Session = Depends(get_db)):
+    row = LearningResource(**{**body.model_dump(), "url": str(body.url)}, submitted_by=user.id)
     db.add(row)
     db.commit()
     return {"id": row.id}
 
 
+class HideListingIn(BaseModel):
+    reason: str | None = None
+
+
 @cgu.post("/listings/{listing_id}/hide")
-def hide_listing(listing_id: int, user: User = Depends(require_role(Role.cgu)), db: Session = Depends(get_db)):
+def hide_listing(listing_id: int, body: HideListingIn | None = None, user: User = Depends(require_role(Role.cgu)), db: Session = Depends(get_db)):
     listing = db.get(Listing, listing_id)
     if listing is None:
         raise HTTPException(404, "Not found")
     listing.status = ListingStatus.hidden
-    audit(db, user, "moderation.hide_listing", str(listing_id))
+    reason = body.reason.strip()[:500] if body and body.reason else ""
+    audit(db, user, "moderation.hide_listing", str(listing_id), reason or None)
     db.commit()
     return {"ok": True}
 

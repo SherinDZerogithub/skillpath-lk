@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { api, getToken, setToken } from "./api";
-import { AVATAR, Icon, Logo, ToastProvider, usePrefs } from "./ui";
+import { AVATAR, AvatarColour, Icon, Logo, ToastProvider, usePrefs } from "./ui";
 import Login from "./pages/Login";
 import Profile from "./pages/Profile";
 import Careers from "./pages/Careers";
@@ -20,14 +20,20 @@ const NAV = [
 ] as const;
 
 export default function App() {
+  const [, setPrefs] = usePrefs();
   const [me, setMe] = useState<Me | null>(null);
   const [checked, setChecked] = useState(false);
   const [demo, setDemo] = useState(false);
-  const [demoHidden, setDemoHidden] = useState(false);
   useEffect(() => { api<{ demo_data_loaded: boolean }>("/demo-status").then((d) => setDemo(d.demo_data_loaded)).catch(() => {}); }, []);
 
   const load = () =>
-    api<Me>("/auth/me").then(setMe).catch(() => setMe(null)).finally(() => setChecked(true));
+    api<Me>("/auth/me").then(async (account) => {
+      setMe(account);
+      try {
+        const profile = await api<{ avatar_colour: AvatarColour | null }>("/profile");
+        setPrefs({ avatar: profile.avatar_colour ?? "sun" });
+      } catch { /* Keep the local first-paint cache if profile loading fails. */ }
+    }).catch(() => setMe(null)).finally(() => setChecked(true));
   useEffect(() => { getToken() ? load() : setChecked(true); }, []);
 
   if (!checked) return null;
@@ -55,14 +61,11 @@ export default function App() {
           </nav>
           <UserMenu me={me} onSignOut={signOut} />
         </div>
-        {demo && !demoHidden && (
+        {demo && (
           <div className="border-t border-sun-200 bg-sun-50">
             <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-1.5 text-xs text-sun-700">
               <Icon name="flag" className="h-3.5 w-3.5 shrink-0" />
               <span className="flex-1">Demo data is loaded. Anything marked demo (students, salaries, prerequisites, listings) is synthetic, not research results.</span>
-              <button className="rounded-full p-1 hover:bg-sun-100" aria-label="Hide demo notice" onClick={() => setDemoHidden(true)}>
-                <Icon name="x" className="h-3.5 w-3.5" />
-              </button>
             </div>
           </div>
         )}

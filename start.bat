@@ -54,9 +54,6 @@ echo   OTP e-mails .... http://localhost:8025   (Mailpit)
 echo   API docs ....... http://localhost:8000/docs
 echo   Neo4j Browser .. http://localhost:7474   (user neo4j / password skillpath-dev)
 echo.
-echo   Demo sign-ins: demo.nimal@sjp.ac.lk (student), demo.cgu@sjp.ac.lk (CGU),
-echo                  demo.itadmin@sjp.ac.lk (IT admin). Codes arrive in Mailpit.
-echo.
 echo   Stop with stop.bat. Your data stays until you run clean-all.bat.
 start "" http://localhost:5173
 start "" http://localhost:8025

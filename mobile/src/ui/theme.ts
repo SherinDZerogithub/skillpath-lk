@@ -23,5 +23,13 @@ export const colors = {
   demoSoft: '#FFF6CC',
 };
 
+export const avatarColours = {
+  sun: { bg: '#F5B82E', fg: '#1F1A17' },
+  brand: { bg: '#0E7C74', fg: '#FFFFFF' },
+  hib: { bg: '#E0475F', fg: '#FFFFFF' },
+  leaf: { bg: '#2E9E5B', fg: '#FFFFFF' },
+  sky: { bg: '#36A091', fg: '#FFFFFF' },
+} as const;
+
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 };
 export const radius = { sm: 8, md: 12, lg: 18, pill: 999 };

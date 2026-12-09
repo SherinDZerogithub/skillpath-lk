@@ -1,5 +1,12 @@
 const TOKEN_KEY = "skillpath_token";
 
+export class ApiError extends Error {
+  constructor(message: string, public readonly status: number, public readonly detail?: Record<string, unknown>) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 export function getToken(): string | null {
   try { return localStorage.getItem(TOKEN_KEY); } catch { return null; }
 }
@@ -20,7 +27,7 @@ export async function api<T = any>(path: string, opts: RequestInit & { json?: un
   if (res.status === 401) setToken(null);
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}));
-    throw new Error(typeof detail.detail === "string" ? detail.detail : `Request failed (${res.status})`);
+    throw new ApiError(typeof detail.detail === "string" ? detail.detail : `Request failed (${res.status})`, res.status, detail);
   }
   return res.json();
 }

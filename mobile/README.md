@@ -2,7 +2,7 @@
 
 The Android version of SkillPath LK. It is a second client for the **same FastAPI backend** in `../backend`, so the
 web app and the Android app share one PostgreSQL/PostGIS database, one Neo4j knowledge graph and one CGU/IT Admin
-governance model. Nothing in the backend had to change.
+governance model.
 
 | Layer | Technology |
 |---|---|
@@ -37,11 +37,18 @@ get **Review**; IT Admin accounts get **IT Admin**.
    (or double-click `start-mobile.bat` in the project root). Scan the QR code with Expo Go.
 4. On the sign-in screen tap **Server** and enter `http://<your PC's IPv4 address>:8000`
    (`ipconfig` on Windows shows it, e.g. `http://192.168.1.25:8000`). Tap **Test & save**.
-5. Sign in with `demo.nimal@sjp.ac.lk`; the 6-digit code is in Mailpit on the PC: http://localhost:8025.
+5. Sign in with your university e-mail; the 6-digit code is in Mailpit on the PC: http://localhost:8025.
 
 If the phone can't reach the server: allow port 8000 through Windows Defender Firewall for *Private* networks,
 and make sure the Wi-Fi is set to *Private*, not *Public*. Campus Wi-Fi often blocks device-to-device traffic; use a
 phone hotspot with the PC connected to it instead.
+
+## Demo mode (optional)
+
+The normal test build starts without demo records. For a supervisor demo, set `SEED_DEMO=true` before starting
+Docker Compose (for example, `$env:SEED_DEMO="true"; docker compose up -d --build`). Demo sign-ins are
+`demo.nimal@sjp.ac.lk` (student), `demo.cgu@sjp.ac.lk` (CGU reviewer), and `demo.itadmin@sjp.ac.lk` (IT admin).
+Their one-time codes appear in Mailpit at http://localhost:8025.
 
 ## Run it on the Android emulator
 

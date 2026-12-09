@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Api from '@/api/endpoints';
 import type { ChatMessage, RequestStatus } from '@/api/types';
 import { STATUS_LABEL } from '@/lib/format';
-import { Badge, Button, ErrorBox, Field, P, Row } from '@/ui/components';
+import { Avatar, Badge, Button, ErrorBox, Field, P, Row } from '@/ui/components';
 import { colors } from '@/ui/theme';
 
 export default function Chat() {
@@ -21,6 +21,7 @@ export default function Chat() {
   const list = useRef<FlatList<ChatMessage>>(null);
 
   const requests = useQuery({ queryKey: ['requests'], queryFn: Api.myRequests });
+  const config = useQuery({ queryKey: ['public-config'], queryFn: Api.publicConfig });
   const req = requests.data?.find((r) => r.id === requestId);
   const role = req?.role ?? params.role;
   const status = (req?.status ?? params.status ?? 'requested') as RequestStatus;
@@ -54,6 +55,10 @@ export default function Chat() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['left', 'right', 'bottom']}>
       <Stack.Screen options={{ title: req?.listing_title ?? params.title ?? 'Conversation' }} />
       <View style={{ padding: 12, gap: 8, borderBottomWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+        {req && <Row style={{ alignItems: 'center' }}>
+          <Avatar name={req.other_name} colour={req.other_avatar_colour} size={34} />
+          <P style={{ fontWeight: '700' }}>with {req.other_name}</P>
+        </Row>}
         <Row style={{ justifyContent: 'space-between' }}>
           <P small muted>{role === 'tutor' ? 'You are the tutor' : 'You are the learner'}</P>
           <Badge tone={status === 'accepted' || status === 'completed' ? 'have' : closed ? 'missing' : 'progress'} label={STATUS_LABEL[status] ?? status} />
@@ -73,6 +78,7 @@ export default function Chat() {
           )}
         </Row>
         {setStatus.error && <ErrorBox error={setStatus.error} />}
+        {config.data?.allow_paid_sessions && (req?.price_lkr ?? 0) > 0 && <P small muted>Payment is arranged between students. SkillPath doesn't handle money, refunds or disputes.</P>}
         {req?.note && <P small muted>Request note: “{req.note}”</P>}
       </View>
 

@@ -161,7 +161,8 @@ def seed(db: Session) -> dict[str, int]:
         loc = db.scalars(select(PostalLocation).where(PostalLocation.postal_code == p["postal_code"])).first()
         area = select(PostalLocation.point).where(PostalLocation.id == loc.id).scalar_subquery() if loc else None
         listing = Listing(tutor_id=users[key].id, skill_uri=labels[label], title=title,
-                          description=f"{title}. Demo listing by a fictional student.", price_lkr=price, mode=mode,
+                          description=f"{title}. Demo listing by a fictional student.",
+                          price_lkr=price if S.allow_paid_sessions else 0, mode=mode,
                           area=area, area_label=f"{loc.place_name}, {loc.province}" if loc else None, is_demo=True)
         db.add(listing)
         db.flush()

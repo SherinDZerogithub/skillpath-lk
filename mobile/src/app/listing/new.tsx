@@ -1,5 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
+﻿import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import * as Api from '@/api/endpoints';
@@ -10,8 +10,11 @@ import { SkillPicker } from '@/ui/SkillPicker';
 import { colors } from '@/ui/theme';
 
 export default function NewListing() {
+  const { allowPaid: allowPaidParam } = useLocalSearchParams<{ allowPaid?: string }>();
+  const allowPaid = allowPaidParam === 'true';
   const qc = useQueryClient();
   const profile = useQuery({ queryKey: ['profile'], queryFn: Api.getProfile });
+  const location = useQuery({ queryKey: ['marketplace-location'], queryFn: Api.marketplaceLocation });
   const mine = (profile.data?.skills ?? []).filter((s) => s.confirmed);
   const uniqueMine = [...new Map(mine.map((s) => [s.skill_uri, s])).values()];
 
@@ -22,7 +25,7 @@ export default function NewListing() {
   const [mode, setMode] = useState<ListingMode>('online');
 
   const create = useMutation({
-    mutationFn: () => Api.createListing({ skill_uri: skill!.uri, title: title.trim(), description: description.trim(), price_lkr: Number(price || 0), mode }),
+    mutationFn: () => Api.createListing({ skill_uri: skill!.uri, title: title.trim(), description: description.trim(), price_lkr: allowPaid ? Number(price || 0) : 0, mode }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['listings'] });
       router.back();
@@ -35,7 +38,7 @@ export default function NewListing() {
       <Card>
         <P style={{ fontWeight: '700' }}>Skill you will teach</P>
         {skill ? (
-          <Chip label={`${skill.label}  ✕`} selected onPress={() => setSkill(null)} />
+          <Chip label={`${skill.label}  âœ•`} selected onPress={() => setSkill(null)} />
         ) : (
           <>
             {uniqueMine.length > 0 && (
@@ -55,13 +58,14 @@ export default function NewListing() {
       <Card>
         <Field label="Title" placeholder="e.g. Python basics for first-years" value={title} onChangeText={setTitle} maxLength={200} />
         <Field label="Description" multiline placeholder="What will you cover? Who is it for? How long is a session?" value={description} onChangeText={setDescription} maxLength={4000} />
-        <Field label="Price per session (LKR)" keyboardType="numeric" value={price} onChangeText={(t) => setPrice(t.replace(/[^\d.]/g, ''))} hint="0 = free. Maximum LKR 100,000." />
+        {allowPaid && <Field label="Price per session (LKR)" keyboardType="numeric" value={price} onChangeText={(t) => setPrice(t.replace(/[^\d.]/g, ''))} hint="Payment is arranged between students. SkillPath doesn't handle money, refunds or disputes." />}
         <P style={{ fontWeight: '700' }}>How you meet</P>
         <Row style={{ flexWrap: 'wrap' }}>
           {(Object.keys(MODE_LABEL) as ListingMode[]).map((m) => <Chip key={m} label={MODE_LABEL[m]} selected={mode === m} onPress={() => setMode(m)} />)}
         </Row>
-        {mode !== 'online' && !profile.data?.postal_code && (
-          <P small style={{ color: colors.progress }}>Add your postal code in Profile so nearby students can find in-person sessions.</P>
+        {!allowPaid && <P small muted>Sessions are free while SkillPath is being tested.</P>}
+        {mode !== 'online' && location.data?.status !== 'ok' && (
+          <P small style={{ color: colors.progress }}>Add your postal code in Profile so nearby students can find this session. Without it, it won't appear in distance searches.</P>
         )}
       </Card>
       {create.error && <ErrorBox error={create.error} />}
@@ -69,3 +73,4 @@ export default function NewListing() {
     </Screen>
   );
 }
+

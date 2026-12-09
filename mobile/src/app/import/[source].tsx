@@ -69,7 +69,7 @@ function GitHubForm({ initial, onResult }: { initial: string; onResult: (r: Extr
         onChangeText={setName}
         autoCapitalize="none"
         autoCorrect={false}
-        hint="Only public repositories are read. Demo usernames (demo-nimal, demo-kasun …) work offline."
+        hint="Only public repositories are read. Offline demo profiles work only when supervisor demo mode is enabled."
       />
       <Checkbox checked={refresh} onPress={() => setRefresh(!refresh)} label="Read GitHub again" sub="Skip the 30-minute cache (uses more of GitHub's hourly limit)" />
       {run.isPending && <Loading label="Reading repositories and extracting skills…" />}

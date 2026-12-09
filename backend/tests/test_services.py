@@ -1,8 +1,29 @@
+from datetime import date
+from types import SimpleNamespace
+
 import pytest
 
 from app.services.extraction.dictionary import DictionaryExtractor
 from app.services.gap import skill_gap
 from app.services.roadmap import PrerequisiteCycle, _closure_edges, build_roadmap, topological_layers
+from app.services.salary import summarise
+
+
+def test_salary_summary_counts_real_and_demo_rows_separately():
+    def row(is_demo: bool, day: int):
+        return SimpleNamespace(occupation_uri="occupation:1", experience_level="entry", is_demo=is_demo,
+                               min_lkr=1000, max_lkr=2000, source_name=f"Source {day}",
+                               observation_date=date(2026, 1, day), period="month", gross_or_net="gross")
+
+    mixed = summarise([row(True, 1), row(True, 2), row(False, 3)])[0]
+    assert not mixed.sufficient and mixed.real_observations == 1 and mixed.demo_observations == 2
+    assert mixed.latest_observation == date(2026, 1, 3) and mixed.includes_demo
+
+    real = summarise([row(False, 1), row(False, 2), row(False, 3)])[0]
+    assert real.sufficient and real.real_observations == 3 and not real.includes_demo
+
+    demo = summarise([row(True, 1), row(True, 2), row(True, 3)])[0]
+    assert demo.sufficient and demo.demo_observations == 3 and demo.includes_demo
 
 
 def test_graph_meets_objective_2_targets(graph):

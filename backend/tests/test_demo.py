@@ -10,14 +10,31 @@ from app.services.extraction.sources import github_documents
 
 
 def test_demo_github_profile_is_read_offline():
-    docs = github_documents("demo-nimal", demo_dir=get_settings().github_demo_dir)
+    docs = github_documents("demo-nimal", demo_dir=get_settings().github_demo_dir, allow_demo_github=True)
     assert {d.ref for d in docs} == {"library-api", "react-dashboard"}
     assert "Spring Boot" in docs[0].text
 
 
 def test_unknown_demo_profile_is_an_error():
     with pytest.raises(ValueError):
-        github_documents("demo-nobody", demo_dir=get_settings().github_demo_dir)
+        github_documents("demo-nobody", demo_dir=get_settings().github_demo_dir, allow_demo_github=True)
+
+
+def test_demo_username_uses_github_api_when_offline_profiles_are_disabled(tmp_path):
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url.path)
+        if request.url.path == "/users/demo-nimal":
+            return httpx.Response(200, json={"type": "User"})
+        if request.url.path == "/users/demo-nimal/repos":
+            return httpx.Response(200, json=[])
+        return httpx.Response(404)
+
+    client = httpx.Client(base_url="https://api.github.com", transport=httpx.MockTransport(handler))
+    docs = github_documents("demo-nimal", client=client, demo_dir=tmp_path, allow_demo_github=False)
+    assert docs == []
+    assert calls == ["/users/demo-nimal", "/users/demo-nimal/repos"]
 
 
 def test_github_organization_profiles_use_org_endpoint():
@@ -53,6 +70,8 @@ def test_seed_demo_loads_orders_roadmaps_and_wipes_cleanly(client, caplog, graph
 
     status = client.get("/api/demo-status").json()
     assert status["demo_data_loaded"]
+    scale = client.get("/api/careers/salary/scale")
+    assert scale.status_code == 200 and scale.json()["max_lkr"] is not None
 
     # a demo student signs in (dev OTP) and gets an ordered roadmap with linked resources
     h = login(client, caplog, "demo.ishara@sjp.ac.lk")

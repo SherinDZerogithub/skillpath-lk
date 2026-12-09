@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { api, setToken } from "../api";
-import { Icon, Logo, Ring, Spinner } from "../ui";
+import { api, Career, setToken } from "../api";
+import { Icon, Logo, Spinner } from "../ui";
 
 export default function Login({ onSignedIn }: { onSignedIn: () => void }) {
   const [email, setEmail] = useState("");
@@ -9,8 +9,16 @@ export default function Login({ onSignedIn }: { onSignedIn: () => void }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [wait, setWait] = useState(0);
+  const [careerCount, setCareerCount] = useState<number | null>(null);
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   const code = digits.join("");
+  const careerMessage = careerCount === null
+    ? "See how close you are to popular IT careers, with Sri Lankan salary data where available"
+    : `See how close you are to ${careerCount} IT careers, with Sri Lankan salary data where available`;
+
+  useEffect(() => {
+    api<Career[]>("/careers").then((careers) => setCareerCount(careers.length)).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!wait) return;
@@ -72,7 +80,7 @@ export default function Login({ onSignedIn }: { onSignedIn: () => void }) {
           <ul className="mt-8 space-y-4 text-base text-white/85">
             {[
               ["github", "Pull your skills straight from GitHub, LinkedIn and certificates"],
-              ["careers", "See how close you are to ten Sri Lankan IT careers"],
+              ["careers", careerMessage],
               ["roadmap", "Follow a step-by-step roadmap, and learn alongside other students"],
             ].map(([icon, text]) => (
               <li key={icon} className="flex items-start gap-3">
@@ -82,11 +90,23 @@ export default function Login({ onSignedIn }: { onSignedIn: () => void }) {
             ))}
           </ul>
         </div>
-        <div className="relative flex w-fit items-center gap-4 rounded-2xl bg-white/10 p-4 pr-6 backdrop-blur">
-          <Ring value={0.62} size={56} stroke={6} tone="sun"><span className="text-sm font-bold">62%</span></Ring>
-          <div>
-            <p className="text-sm font-semibold">Software Engineer</p>
-            <p className="text-xs text-white/70">An example match. Yours appears after you add skills.</p>
+        <div className="relative rounded-2xl bg-white/10 p-4 backdrop-blur">
+          <p className="mb-3 text-xs font-semibold text-white/70">How it works</p>
+          <div className="relative grid grid-cols-3">
+            <svg className="pointer-events-none absolute inset-x-0 top-[18px] h-px w-full" aria-hidden>
+              <line x1="16.67%" y1="0.5" x2="83.33%" y2="0.5" stroke="white" strokeOpacity=".65" strokeWidth="1" strokeDasharray="2 8" />
+            </svg>
+            <span aria-hidden className="how-it-works-dot pointer-events-none absolute top-[14px] z-10 h-2 w-2 rounded-full bg-[#f5b82e]" />
+            {([
+              ["github", "Add your skills"],
+              ["careers", "See your career matches"],
+              ["roadmap", "Follow your roadmap"],
+            ] as const).map(([icon, label]) => (
+              <div key={icon} className="relative z-[1] flex flex-col items-center gap-2 text-center">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-white/12"><Icon name={icon} className="h-4 w-4" /></span>
+                <span className="text-xs text-white/85">{label}</span>
+              </div>
+            ))}
           </div>
         </div>
       </aside>
@@ -97,6 +117,7 @@ export default function Login({ onSignedIn }: { onSignedIn: () => void }) {
           <div className="mb-8 flex items-center gap-3 lg:hidden">
             <Logo className="h-10 w-10" /><span className="display text-xl">SkillPath LK</span>
           </div>
+          <p className="mb-6 rounded-xl bg-brand-50 p-3 text-sm text-brand-800 lg:hidden">{careerMessage}</p>
 
           {!sent ? (
             <form onSubmit={(e) => { e.preventDefault(); sendCode(); }} className="space-y-5">

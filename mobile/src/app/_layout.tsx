@@ -36,6 +36,7 @@ function RootStack() {
         <Stack.Screen name="add-skill" options={{ title: 'Add a skill', presentation: 'modal' }} />
         <Stack.Screen name="import/[source]" options={{ title: 'Import skills' }} />
         <Stack.Screen name="career" options={{ title: 'Career' }} />
+        <Stack.Screen name="suggest-resource" options={{ title: 'Suggest a resource', presentation: 'modal' }} />
         <Stack.Screen name="listing/new" options={{ title: 'Offer a session' }} />
         <Stack.Screen name="listing/[id]" options={{ title: 'Session' }} />
         <Stack.Screen name="chat/[id]" options={{ title: 'Conversation' }} />

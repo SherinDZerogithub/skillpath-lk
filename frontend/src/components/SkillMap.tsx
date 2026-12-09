@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Confetti, Icon, SKILL_GROUPS, groupOf } from "../ui";
+import SuggestResource from "./SuggestResource";
 
+// The user-facing label for the internal "unlocked" status is "You have it".
 export type MapStatus = "unlocked" | "learning" | "locked";
 export type MapResource = { title: string; provider: string; url: string; is_local: boolean; cost_lkr: number | null };
-export type MapNode = { uri: string; label: string; status: MapStatus; step: number | null; resources: MapResource[] };
+export type MapNode = { uri: string; label: string; status: MapStatus; step: number | null; resources: MapResource[]; evidence?: boolean; evidenceSources?: string[] };
 
 /* Geometry: one ring per status. Moving a skill forward moves it closer to the career in the middle. */
 const W = 900, H = 680, CX = W / 2, CY = H / 2;
@@ -58,9 +60,10 @@ function layout(nodes: MapNode[]) {
 
 const short = (s: string, n = 24) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 
-export default function SkillMap({ career, nodes, focus, onSet, busy }: {
+export default function SkillMap({ career, nodes, focus, onSet, busy, onSuggest }: {
   career: string; nodes: MapNode[]; focus?: string | null; busy?: boolean;
   onSet: (uri: string, label: string, s: "not_started" | "in_progress" | "completed") => void;
+  onSuggest?: (uri: string, label: string) => void;
 }) {
   const { placed, hubs } = useMemo(() => layout(nodes), [nodes]);
   const [sel, setSel] = useState<string | null>(focus ?? null);
@@ -93,7 +96,7 @@ export default function SkillMap({ career, nodes, focus, onSet, busy }: {
                     className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition
                                 ${hidden.has(s) ? "border-ink/10 text-ink/35 line-through" : "border-ink/15 text-ink/75 hover:border-ink/30"}`}>
               <span className={`h-3 w-3 rounded-full ${s === "unlocked" ? "bg-leaf-500" : s === "learning" ? "bg-sun-400" : "border-2 border-dashed border-ink/30"}`} />
-              {s === "unlocked" ? "Unlocked" : s === "learning" ? "Learning" : "Locked"} {counts[s]}
+              {s === "unlocked" ? "You have it" : s === "learning" ? "Learning" : "Not yet"} {counts[s]}
             </button>
           ))}
           <span className="ml-auto hidden text-xs text-ink/45 sm:block">The closer to the middle, the closer you are to the career.</span>
@@ -101,7 +104,7 @@ export default function SkillMap({ career, nodes, focus, onSet, busy }: {
 
         <div ref={scroller} className="-mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
         <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto h-auto w-full min-w-[620px] max-w-[980px] select-none" role="img"
-             aria-label={`Skill map for ${career}: ${counts.unlocked} unlocked, ${counts.learning} learning, ${counts.locked} locked`}
+             aria-label={`Skill map for ${career}: ${counts.unlocked} on your profile, ${counts.learning} learning, ${counts.locked} not yet on your profile`}
              onClick={() => setSel(null)}>
           {/* status rings */}
           {STATUS_ORDER.map((s) => (
@@ -127,7 +130,7 @@ export default function SkillMap({ career, nodes, focus, onSet, busy }: {
           {/* category hubs */}
           {hubs.map((h) => (
             <g key={h.id} transform={`translate(${h.x},${h.y})`} opacity={activeGroup && activeGroup !== h.id ? 0.45 : 1}>
-              <title>{`${h.name}: ${h.unlocked} of ${h.count} unlocked`}</title>
+              <title>{`${h.name}: ${h.unlocked} of ${h.count} on your profile`}</title>
               <circle r={17} fill={HUB_FILL[h.id] ?? "#eee"} stroke="white" strokeWidth={3} />
               <text textAnchor="middle" dy="4" fontSize="11" fontWeight="700" fill="#17233b">{h.unlocked}/{h.count}</text>
             </g>
@@ -151,7 +154,7 @@ export default function SkillMap({ career, nodes, focus, onSet, busy }: {
             const dim = activeGroup && activeGroup !== p.group && !isSel;
             const showLabel = p.status !== "unlocked" || isSel || isHover;
             return (
-              <g key={p.uri} role="button" tabIndex={hidden.has(p.status) ? -1 : 0} aria-label={`${p.label}, ${p.status}`}
+              <g key={p.uri} role="button" tabIndex={hidden.has(p.status) ? -1 : 0} aria-label={`${p.label}, ${p.status === "unlocked" ? "You have it" : p.status === "learning" ? "Learning" : "Not yet"}`}
                  style={{ transform: `translate(${p.x}px, ${p.y}px)`, transition: "transform 700ms cubic-bezier(.2,.8,.2,1), opacity 200ms", cursor: "pointer",
                           opacity: hidden.has(p.status) ? 0 : dim ? 0.3 : 1, pointerEvents: hidden.has(p.status) ? "none" : undefined }}
                  onClick={(e) => { e.stopPropagation(); setSel(p.uri); }}
@@ -163,6 +166,7 @@ export default function SkillMap({ career, nodes, focus, onSet, busy }: {
                         stroke={p.status === "locked" ? "rgba(23,35,59,.35)" : "white"} strokeWidth={2}
                         strokeDasharray={p.status === "locked" ? "3 3" : undefined} style={{ transition: "r 150ms" }} />
                 {p.status === "unlocked" && <path d="M-4.5 0.5l3 3 6-6.5" fill="none" stroke="white" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />}
+                {p.evidence && <g transform="translate(9,-11)"><title>{`Backed by evidence: ${(p.evidenceSources ?? []).map((s) => s === "github" ? "GitHub" : s === "linkedin" ? "LinkedIn" : "a certificate").join(", ")}`}</title><circle r="6" fill="#e7f7ed" stroke="white" strokeWidth="1.5" /><path d="M-2 0l1.4 1.5L2.5-2" fill="none" stroke="#24824a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></g>}
                 {showLabel && p.status === "learning" && !isSel && !isHover && (() => {
                   const w = short(p.label).length * 6.9 + 14;
                   return <rect x={p.right ? p.lx - p.x - 7 : p.lx - p.x - w + 7} y={p.ly - p.y - 13} width={w} height={19} rx={9.5} fill="#fdedc2" />;
@@ -195,7 +199,7 @@ export default function SkillMap({ career, nodes, focus, onSet, busy }: {
 
             {selected.status === "unlocked" ? (
               <p className="flex items-center gap-2 rounded-2xl bg-leaf-50 p-3 text-sm font-semibold text-leaf-700">
-                <Icon name="check" className="h-4 w-4" /> Unlocked. It's on your profile.
+                <Icon name="check" className="h-4 w-4" /> On your profile.
               </p>
             ) : (
               <div className="grid grid-cols-3 gap-1 rounded-full bg-ink/5 p-1" role="group" aria-label={`Progress for ${selected.label}`}>
@@ -212,6 +216,7 @@ export default function SkillMap({ career, nodes, focus, onSet, busy }: {
                 })}
               </div>
             )}
+            {selected.evidence && <p className="rounded-2xl bg-leaf-50 px-3 py-2 text-[11px] font-semibold text-leaf-700">Backed by evidence: {(selected.evidenceSources ?? []).map((s) => s === "github" ? "GitHub" : s === "linkedin" ? "LinkedIn" : "a certificate").join(", ")}</p>}
 
             {selected.resources.length > 0 ? (
               <ul className="space-y-1">
@@ -224,9 +229,10 @@ export default function SkillMap({ career, nodes, focus, onSet, busy }: {
                     </a>
                   </li>
                 ))}
+                <li><SuggestResource skillUri={selected.uri} label={selected.label} buttonText="Suggest another" /></li>
               </ul>
-            ) : selected.status !== "unlocked" && (
-              <p className="text-sm text-ink/50">No approved learning resources yet. Peer sessions are a good place to ask.</p>
+            ) : (
+              <div className="space-y-2"><p className="text-sm text-ink/50">No approved learning resources yet.</p><SuggestResource skillUri={selected.uri} label={selected.label} /></div>
             )}
           </div>
         ) : (
@@ -235,8 +241,8 @@ export default function SkillMap({ career, nodes, focus, onSet, busy }: {
             <ul className="space-y-2.5 text-sm text-ink/70">
               <li className="flex gap-2.5"><span className="mt-1 h-3 w-3 shrink-0 rounded-full bg-leaf-500" />Green dots in the inner ring are skills you already have.</li>
               <li className="flex gap-2.5"><span className="mt-1 h-3 w-3 shrink-0 rounded-full bg-sun-400" />Yellow dots are skills you're learning right now.</li>
-              <li className="flex gap-2.5"><span className="mt-1 h-3 w-3 shrink-0 rounded-full border-2 border-dashed border-ink/30" />Dashed dots on the outside are still locked.</li>
-              <li className="flex gap-2.5"><span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-brand-100 text-[8px] font-bold">3/7</span>Small circles group skills by type and count how many you've unlocked.</li>
+              <li className="flex gap-2.5"><span className="mt-1 h-3 w-3 shrink-0 rounded-full border-2 border-dashed border-ink/30" />Dashed dots on the outside are not yet on your profile.</li>
+              <li className="flex gap-2.5"><span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-brand-100 text-[8px] font-bold">3/7</span>Small circles group skills by type and count how many are on your profile.</li>
             </ul>
             <p className="rounded-2xl bg-paper p-3 text-sm font-medium">Click any dot to see resources and move it a ring closer.</p>
             {counts.unlocked > 0 && (

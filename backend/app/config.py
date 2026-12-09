@@ -44,9 +44,14 @@ class Settings(BaseSettings):
     github_token: str | None = None  # raises GitHub REST limit from 60 to 5,000 requests/hour
     # Offline demo profiles: GitHub usernames starting with "demo-" are read from <dir>/<username>.json
     github_demo_dir: Path = REPO_ROOT / "data" / "demo" / "github"
+    allow_demo_github: bool = False
 
     # Feature flags for supervisor-dependent scope
     enable_cssi: bool = False  # Country-Based Salary Sequence Integration (needs supervisor approval)
+    show_demo_salaries: bool = True
+    allow_paid_sessions: bool = False
+    research_info_url: str | None = None
+    research_consent_version: str = "v1"
 
     cors_origins: list[str] = ["http://localhost:5173"]
 

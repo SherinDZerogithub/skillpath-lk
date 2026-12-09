@@ -82,6 +82,9 @@ class StudentProfile(Base):
     riasec_code: Mapped[str | None] = mapped_column(String(6))  # e.g. "IRC" from onboarding
     postal_code: Mapped[str | None] = mapped_column(String(10))  # GeoNames LK postal code (approximate area only)
     research_consent: Mapped[bool] = mapped_column(Boolean, default=False)
+    research_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    research_consent_version: Mapped[str | None] = mapped_column(String(20))
+    avatar_colour: Mapped[str | None] = mapped_column(String(10))
 
     user: Mapped[User] = relationship(back_populates="profile")
     skills: Mapped[list["StudentSkill"]] = relationship(back_populates="profile", cascade="all, delete-orphan")
@@ -138,6 +141,7 @@ class SalaryObservation(Base):
     review_status: Mapped[ReviewStatus] = mapped_column(Enum(ReviewStatus), default=ReviewStatus.pending)
     reviewer_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    submitted_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
 
 
 class LearningResource(Base):
@@ -154,6 +158,9 @@ class LearningResource(Base):
     review_status: Mapped[ReviewStatus] = mapped_column(Enum(ReviewStatus), default=ReviewStatus.pending)
     reviewer_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    suggested_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    submitted_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    note: Mapped[str | None] = mapped_column(Text)
 
 
 class PrerequisiteReview(Base):
@@ -171,6 +178,8 @@ class PrerequisiteReview(Base):
     review_status: Mapped[ReviewStatus] = mapped_column(Enum(ReviewStatus), default=ReviewStatus.pending)
     reviewer_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    proposed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    submitted_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
 
 
 # ---------- Objective 4: verified peer skill marketplace ----------
@@ -222,8 +231,9 @@ class Message(Base):
     __tablename__ = "messages"
     id: Mapped[int] = mapped_column(primary_key=True)
     request_id: Mapped[int] = mapped_column(ForeignKey("session_requests.id"), index=True)
-    sender_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    sender_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     body: Mapped[str] = mapped_column(Text)
+    deleted: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

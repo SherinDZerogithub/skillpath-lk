@@ -1,14 +1,16 @@
 from dataclasses import asdict
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
-from sqlalchemy import select
+from pydantic import BaseModel, Field, HttpUrl
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from ..config import get_settings
 from ..db import get_db
 from ..graph import get_graph
 from ..graph.store import GraphStore
-from ..models import LearningResource, ReviewStatus, SalaryObservation, User
+from ..models import AuditLog, LearningResource, ReviewStatus, SalaryObservation, User
 from ..security import current_user
 from ..services.gap import compare_careers, skill_gap
 from ..services.roadmap import PrerequisiteCycle, build_roadmap
@@ -16,6 +18,42 @@ from ..services.salary import summarise
 from .profile import confirmed_skill_uris
 
 router = APIRouter(tags=["careers"])
+
+
+class ResourceSuggestionIn(BaseModel):
+    title: str = Field(min_length=1, max_length=300)
+    url: HttpUrl
+    skill_uri: str = Field(min_length=1, max_length=300)
+    why: str | None = Field(default=None, max_length=500)
+
+
+@router.post("/resources/suggest", status_code=201)
+def suggest_resource(body: ResourceSuggestionIn, user: User = Depends(current_user),
+                     db: Session = Depends(get_db), graph: GraphStore = Depends(get_graph)):
+    if graph.skill(body.skill_uri) is None:
+        raise HTTPException(404, "Unknown ESCO skill")
+    url = str(body.url)
+    if len(url) > 500:
+        raise HTTPException(422, "Resource link must be 500 characters or fewer")
+    if db.scalars(select(LearningResource.id).where(
+            LearningResource.skill_uri == body.skill_uri, LearningResource.url == url)).first() is not None:
+        raise HTTPException(409, "Someone already suggested this link.")
+    pending = db.scalar(select(func.count()).select_from(LearningResource).where(
+        LearningResource.suggested_by == user.id, LearningResource.review_status == ReviewStatus.pending))
+    if pending >= 10:
+        raise HTTPException(429, "You have 10 suggestions waiting for review.")
+    title = body.title.strip()
+    if not title:
+        raise HTTPException(422, "Title is required")
+    provider = urlsplit(url).hostname or ""
+    row = LearningResource(title=title, provider=provider[:200], url=url,
+                           skill_uri=body.skill_uri, review_status=ReviewStatus.pending,
+                           suggested_by=user.id, note=body.why)
+    db.add(row)
+    db.flush()
+    db.add(AuditLog(actor_id=user.id, action="suggest.resource", target=str(row.id)))
+    db.commit()
+    return {"id": row.id}
 
 
 class SkillOut(BaseModel):
@@ -105,7 +143,20 @@ def roadmap(occupation_uri: str, include_optional: bool = False, user: User = De
 
 @router.get("/careers/salary")
 def salary(occupation_uri: str, db: Session = Depends(get_db)):
-    rows = db.scalars(select(SalaryObservation).where(
+    query = select(SalaryObservation).where(
         SalaryObservation.occupation_uri == occupation_uri,
-        SalaryObservation.review_status == ReviewStatus.approved)).all()
+        SalaryObservation.review_status == ReviewStatus.approved)
+    if not get_settings().show_demo_salaries:
+        query = query.where(SalaryObservation.is_demo.is_(False))
+    rows = db.scalars(query).all()
     return [asdict(s) for s in summarise(rows)]
+
+
+@router.get("/careers/salary/scale")
+def salary_scale(db: Session = Depends(get_db)):
+    query = select(SalaryObservation).where(SalaryObservation.review_status == ReviewStatus.approved)
+    if not get_settings().show_demo_salaries:
+        query = query.where(SalaryObservation.is_demo.is_(False))
+    summaries = summarise(db.scalars(query).all())
+    values = [s.median_max_lkr for s in summaries if s.sufficient and s.median_max_lkr is not None]
+    return {"max_lkr": max(values) if values else None}

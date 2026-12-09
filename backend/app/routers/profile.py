@@ -1,16 +1,18 @@
 import re
+from datetime import datetime, timezone
 
 import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import or_, select, update, delete
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
 from ..db import get_db
 from ..graph import get_graph
 from ..graph.store import GraphStore
-from ..models import Milestone, MilestoneStatus, SkillSource, StudentProfile, StudentSkill, User
+from ..models import (AuditLog, Department, LearningResource, Listing, Message, Milestone, MilestoneStatus, OtpCode, PostalLocation,
+                      Report, SessionRequest, SkillSource, StudentProfile, StudentSkill, User)
 from ..security import current_user
 from ..services.extraction import get_extractor
 from ..services.extraction.dictionary import normalise
@@ -22,6 +24,8 @@ from ..services.extraction.sources import (
 router = APIRouter(prefix="/profile", tags=["profile"])
 MAX_UPLOAD = 5 * 1024 * 1024
 MAX_LINKEDIN_ZIP = 50 * 1024 * 1024   # the full LinkedIn archive includes messages etc.
+ROADMAP_EVIDENCE = "completed roadmap milestone"
+AVATAR_COLOURS = {"sun", "brand", "hib", "leaf", "sky"}
 
 
 def profile_of(db: Session, user: User) -> StudentProfile:
@@ -46,6 +50,7 @@ class ProfileUpdate(BaseModel):
     riasec_code: str | None = None
     postal_code: str | None = None
     research_consent: bool | None = None
+    avatar_colour: str | None = Field(default=None, pattern="^(sun|brand|hib|leaf|sky)$")
 
 
 class SkillIn(BaseModel):
@@ -81,15 +86,24 @@ class MilestoneIn(BaseModel):
 @router.get("")
 def get_profile(user: User = Depends(current_user), db: Session = Depends(get_db), graph: GraphStore = Depends(get_graph)):
     p = profile_of(db, user)
+    if p.research_consent and p.research_consent_version != get_settings().research_consent_version:
+        # An old information sheet does not authorize use under the current version.
+        p.research_consent = False
+        p.research_consent_at = None
     db.commit()
     skills = db.scalars(select(StudentSkill).where(StudentSkill.profile_id == p.id)).all()
     labels = graph.skills({s.skill_uri for s in skills})
+    department = db.get(Department, user.department_id) if user.department_id else None
     return {
         "email": user.email, "full_name": user.full_name, "github_username": p.github_username,
         "target_occupation_uri": p.target_occupation_uri, "riasec_code": p.riasec_code,
-        "postal_code": p.postal_code, "research_consent": p.research_consent,
+        "postal_code": p.postal_code, "research_consent": p.research_consent, "avatar_colour": p.avatar_colour,
+        "research_consent_at": p.research_consent_at, "research_consent_version": p.research_consent_version,
+        "department": department.name if department else None, "faculty": department.faculty if department else None,
         "skills": [{"skill_uri": s.skill_uri, "label": labels[s.skill_uri].label if s.skill_uri in labels else s.skill_uri,
-                    "source": s.source.value, "confirmed": s.confirmed, "evidence_text": s.evidence_text}
+                    "source": s.source.value, "origin": "roadmap" if s.source == SkillSource.manual and s.evidence_text == ROADMAP_EVIDENCE
+                    else "typed" if s.source == SkillSource.manual else s.source.value,
+                    "confirmed": s.confirmed, "evidence_text": s.evidence_text}
                    for s in skills],
     }
 
@@ -98,11 +112,96 @@ def get_profile(user: User = Depends(current_user), db: Session = Depends(get_db
 def update_profile(body: ProfileUpdate, user: User = Depends(current_user), db: Session = Depends(get_db)):
     p = profile_of(db, user)
     data = body.model_dump(exclude_unset=True)
+    postal_code = data.get("postal_code")
+    if postal_code and not db.scalars(select(PostalLocation).where(PostalLocation.postal_code == postal_code)).first():
+        raise HTTPException(422, "We don't recognise that postal code. Check it, or leave it empty.")
     if "full_name" in data:
         user.full_name = data.pop("full_name")
+    if "research_consent" in data:
+        consent = data["research_consent"]
+        if consent and (not p.research_consent or p.research_consent_version != get_settings().research_consent_version):
+            p.research_consent_at = datetime.now(timezone.utc)
+            p.research_consent_version = get_settings().research_consent_version
+        elif not consent and p.research_consent:
+            p.research_consent_at = None
     for k, v in data.items():
         setattr(p, k, v)
     db.commit()
+    return {"ok": True}
+
+
+@router.get("/export")
+def export_profile(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    p = profile_of(db, user)
+    db.commit()
+    department = db.get(Department, user.department_id) if user.department_id else None
+    skills = db.scalars(select(StudentSkill).where(StudentSkill.profile_id == p.id).order_by(StudentSkill.id)).all()
+    milestones = db.scalars(select(Milestone).where(Milestone.profile_id == p.id).order_by(Milestone.id)).all()
+    listings = db.scalars(select(Listing).where(Listing.tutor_id == user.id).order_by(Listing.id)).all()
+    requests = db.execute(select(SessionRequest, Listing).join(Listing, Listing.id == SessionRequest.listing_id).where(
+        or_(SessionRequest.learner_id == user.id, Listing.tutor_id == user.id)).order_by(SessionRequest.id)).all()
+    session_rows = []
+    for req, listing in requests:
+        messages = db.scalars(select(Message).where(Message.request_id == req.id).order_by(Message.id)).all()
+        session_rows.append({"id": req.id, "listing_id": req.listing_id, "listing_title": listing.title,
+            "learner_id": req.learner_id, "status": req.status.value, "note": req.note,
+            "proposed_time": req.proposed_time, "created_at": req.created_at,
+            "messages": [{"id": m.id, "sender": "you" if m.sender_id == user.id else "other student",
+                          "body": "[message deleted]" if m.deleted else m.body, "created_at": m.created_at} for m in messages]})
+    reports = db.scalars(select(Report).where(Report.reporter_id == user.id).order_by(Report.id)).all()
+    profile = {k: getattr(p, k) for k in ("id", "user_id", "github_username", "target_occupation_uri", "riasec_code", "postal_code",
+        "research_consent", "research_consent_at", "research_consent_version", "avatar_colour")}
+    return {"account": {"email": user.email, "full_name": user.full_name, "role": user.role.value,
+            "created_at": user.created_at, "department": department.name if department else None},
+        "profile": profile,
+        "skills": [{"id": s.id, "skill_uri": s.skill_uri, "source": s.source.value, "evidence_text": s.evidence_text,
+                    "confidence": s.confidence, "confirmed": s.confirmed, "created_at": s.created_at} for s in skills],
+        "milestones": [{"id": m.id, "occupation_uri": m.occupation_uri, "skill_uri": m.skill_uri,
+                        "status": m.status.value, "updated_at": m.updated_at} for m in milestones],
+        "listings": [{"id": l.id, "skill_uri": l.skill_uri, "title": l.title, "description": l.description,
+                      "price_lkr": l.price_lkr, "mode": l.mode, "area_label": l.area_label, "status": l.status.value,
+                      "created_at": l.created_at} for l in listings],
+        "session_requests": session_rows,
+        "reports": [{"reason": r.reason, "listing_id": r.listing_id, "message_id": r.message_id,
+                     "status": r.status, "created_at": r.created_at} for r in reports],
+        "exported_at": datetime.now(timezone.utc)}
+
+
+class DeleteAccountIn(BaseModel):
+    confirm: str
+
+
+@router.delete("/account")
+def delete_account(body: DeleteAccountIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if user.role.value in ("cgu", "it_admin"):
+        raise HTTPException(403, "Staff accounts are removed by the IT Admin.")
+    if body.confirm != "DELETE":
+        raise HTTPException(422, "Type DELETE to confirm account removal.")
+    try:
+        own_listing_ids = select(Listing.id).where(Listing.tutor_id == user.id)
+        own_request_ids = select(SessionRequest.id).where(
+            or_(SessionRequest.learner_id == user.id, SessionRequest.listing_id.in_(own_listing_ids)))
+        # Preserve surviving threads, while removing this user's message contents.
+        db.execute(update(Message).where(Message.sender_id == user.id, ~Message.request_id.in_(own_request_ids))
+                   .values(body="", deleted=True, sender_id=None))
+        db.execute(delete(Report).where(Report.reporter_id == user.id))
+        db.execute(update(Report).where(Report.listing_id.in_(own_listing_ids)).values(listing_id=None))
+        db.execute(update(Report).where(Report.message_id.in_(select(Message.id).where(Message.request_id.in_(own_request_ids)))).values(message_id=None))
+        db.execute(update(Report).where(Report.handled_by == user.id).values(handled_by=None))
+        db.execute(delete(Message).where(Message.request_id.in_(own_request_ids)))
+        db.execute(delete(SessionRequest).where(SessionRequest.id.in_(own_request_ids)))
+        db.execute(delete(Listing).where(Listing.tutor_id == user.id))
+        profile = db.scalars(select(StudentProfile).where(StudentProfile.user_id == user.id)).first()
+        if profile is not None:
+            db.delete(profile)
+        db.execute(delete(OtpCode).where(OtpCode.email == user.email))
+        db.execute(update(AuditLog).where(AuditLog.actor_id == user.id).values(actor_id=None))
+        db.execute(update(LearningResource).where(LearningResource.suggested_by == user.id).values(suggested_by=None))
+        db.delete(user)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     return {"ok": True}
 
 
@@ -226,7 +325,8 @@ def extract_github(body: GitHubScanIn | None = None, user: User = Depends(curren
         raise HTTPException(400, "Type your GitHub username first")
     try:
         s = get_settings()
-        docs = github_documents(p.github_username, s.github_token, demo_dir=s.github_demo_dir, refresh=body.refresh)
+        docs = github_documents(p.github_username, s.github_token, demo_dir=s.github_demo_dir,
+                                refresh=body.refresh, allow_demo_github=s.allow_demo_github)
     except ValueError as e:
         raise HTTPException(400, str(e))
     except GitHubRateLimited as e:
@@ -318,6 +418,16 @@ def set_milestone(body: MilestoneIn, user: User = Depends(current_user), db: Ses
         db.add(m)
     m.status = body.status
     if body.status == MilestoneStatus.completed:
-        _upsert_skill(db, p, body.skill_uri, SkillSource.manual, "completed roadmap milestone")
+        manual = db.scalars(select(StudentSkill).where(
+            StudentSkill.profile_id == p.id, StudentSkill.skill_uri == body.skill_uri,
+            StudentSkill.source == SkillSource.manual)).first()
+        # Preserve an existing typed manual entry; the unique key allows only one manual row per skill.
+        if manual is None or manual.evidence_text == ROADMAP_EVIDENCE:
+            _upsert_skill(db, p, body.skill_uri, SkillSource.manual, ROADMAP_EVIDENCE)
+    else:
+        for row in db.scalars(select(StudentSkill).where(
+                StudentSkill.profile_id == p.id, StudentSkill.skill_uri == body.skill_uri,
+                StudentSkill.source == SkillSource.manual, StudentSkill.evidence_text == ROADMAP_EVIDENCE)):
+            db.delete(row)
     db.commit()
     return {"ok": True}
