@@ -1,15 +1,17 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
+import { router, Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
+import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAuth } from '@/auth/AuthContext';
-import { Loading, Screen } from '@/ui/components';
+import { Button, Card, Empty, Loading, P, Screen } from '@/ui/components';
 import { colors } from '@/ui/theme';
 
 function RootStack() {
-  const { ready, user } = useAuth();
+  const { ready, bootError, retry, signOut, user } = useAuth();
+  const pathname = usePathname();
   if (!ready) {
     return (
       <Screen scroll={false}>
@@ -18,10 +20,11 @@ function RootStack() {
     );
   }
   return (
+    <View style={{ flex: 1 }}>
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: colors.primary },
-        headerTintColor: '#fff',
+        headerTintColor: colors.onPrimary,
         headerTitleStyle: { fontWeight: '700' },
         contentStyle: { backgroundColor: colors.bg },
       }}
@@ -44,6 +47,20 @@ function RootStack() {
       </Stack.Protected>
       <Stack.Screen name="server" options={{ title: 'Server address' }} />
     </Stack>
+    {bootError && pathname !== '/server' && (
+      <View style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}>
+        <Screen>
+          <Card>
+            <Empty icon="cloud-offline-outline" title="Can't reach SkillPath" body="Check your internet connection. If you're using a local server, make sure it's running." />
+            <P muted small>{bootError}</P>
+            <Button title="Try again" icon="refresh" onPress={() => void retry()} loading={!ready} />
+            <Button title="Change server address" variant="secondary" icon="server-outline" onPress={() => router.push('/server')} />
+            <Button title="Sign out" variant="ghost" onPress={() => void signOut()} />
+          </Card>
+        </Screen>
+      </View>
+    )}
+    </View>
   );
 }
 

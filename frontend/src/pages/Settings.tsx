@@ -1,7 +1,8 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { api, Career } from "../api";
-import { AVATAR, AvatarColour, Icon, PageHeader, Spinner, Switch, usePrefs, useToast } from "../ui";
+import { cleanGithubUser, isValidGithubUser } from "../githubUser";
+import { AVATAR, AvatarColour, Icon, LoadError, PageHeader, Spinner, Switch, usePrefs, useToast } from "../ui";
 
 type Profile = { email: string; full_name: string | null; github_username: string | null; target_occupation_uri: string | null;
   postal_code: string | null; research_consent: boolean; research_consent_at: string | null; research_consent_version: string | null;
@@ -19,9 +20,18 @@ export default function SettingsPage({ me, onAccountChanged, onSignOut }: {
   me: { email: string; role: string }; onAccountChanged: () => void; onSignOut: () => void;
 }) {
   const [p, setP] = useState<Profile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [careers, setCareers] = useState<Career[]>([]);
   const [publicConfig, setPublicConfig] = useState<{ research_info_url: string | null; research_consent_version: string } | null>(null);
-  const load = () => api<Profile>("/profile").then(setP);
+  const toast = useToast();
+  const load = () => {
+    setLoadError("");
+    if (!p) setLoading(true);
+    return api<Profile>("/profile").then(setP).catch((e: unknown) => {
+      if (p) toast((e as Error).message, "error"); else setLoadError((e as Error).message);
+    }).finally(() => setLoading(false));
+  };
   useEffect(() => {
     load();
     api<Career[]>("/careers").then(setCareers).catch(() => {});
@@ -33,7 +43,8 @@ export default function SettingsPage({ me, onAccountChanged, onSignOut }: {
     if (p && hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
   }, [!!p, hash]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!p) return <div className="h-96 animate-pulse rounded-3xl bg-ink/5" />;
+  if (!p && loading) return <div className="h-96 animate-pulse rounded-3xl bg-ink/5" />;
+  if (!p) return <LoadError message={loadError} onRetry={() => void load()} retrying={loading} />;
 
   return (
     <>
@@ -103,8 +114,8 @@ function ProfileSection({ p, me, careers, onSaved }: { p: Profile; me: { email: 
   useEffect(() => setF(initial), [p]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const name = f.full_name.trim();
-  const gh = f.github_username.trim().replace(/^@/, "");
-  const ghInvalid = gh !== "" && !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(gh);
+  const gh = cleanGithubUser(f.github_username);
+  const ghInvalid = gh !== "" && !isValidGithubUser(gh);
   const changed = name !== initial.full_name.trim() || gh !== initial.github_username || f.target_occupation_uri !== initial.target_occupation_uri;
 
   async function save(e: React.FormEvent) {
@@ -141,11 +152,11 @@ function ProfileSection({ p, me, careers, onSaved }: { p: Profile; me: { email: 
           </div>
           <div>
             <p className="mb-1.5 text-xs font-semibold text-ink/55">Avatar colour</p>
-            <div className="flex gap-1.5" role="radiogroup" aria-label="Avatar colour">
+            <div className="flex gap-1.5 pointer-coarse:gap-4" role="radiogroup" aria-label="Avatar colour">
               {(Object.keys(AVATAR) as AvatarColour[]).map((c) => (
                 <button key={c} type="button" role="radio" aria-checked={prefs.avatar === c} aria-label={c}
                         onClick={() => void changeAvatar(c)}
-                        className={`h-7 w-7 rounded-full transition ${AVATAR[c]} ${prefs.avatar === c ? "ring-4 ring-ink/20" : "hover:scale-110"}`} />
+                        className={`hit-44 h-7 w-7 rounded-full transition ${AVATAR[c]} ${prefs.avatar === c ? "ring-4 ring-ink/20" : "hover:scale-110"}`} />
               ))}
             </div>
           </div>
@@ -220,17 +231,28 @@ function PrivacySection({ p, config, onSaved }: { p: Profile; config: { research
 
   // Everything the app shows about you, gathered into one file you can keep.
   async function download() {
+    if (exporting) return;
     setExporting(true);
     try {
       const exported = await api("/profile/export");
       const blob = new Blob([JSON.stringify(exported, null, 2)],
         { type: "application/json" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `skillpath-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+      const url = URL.createObjectURL(blob);
+      const date = new Date();
+      const localDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      a.href = url;
+      a.download = `skillpath-my-data-${localDate}.json`;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(a.href);
-      toast("Your data file is downloading");
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      toast("Your data file is ready. Check your downloads.");
+    } catch (err) {
+      const message = err instanceof Error && err.message
+        ? err.message
+        : "We couldn't prepare your data file. Please try again.";
+      toast(message, "error");
     } finally { setExporting(false); }
   }
 

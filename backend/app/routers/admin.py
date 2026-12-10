@@ -269,11 +269,32 @@ def users(db: Session = Depends(get_db)):
     return [{"id": u.id, "email": u.email, "role": u.role.value, "active": u.is_active} for u in db.scalars(select(User))]
 
 
+LAST_IT_ADMIN = "This is the last active IT admin account."
+
+
+def _ensure_not_last_it_admin(db: Session, target: User):
+    """Refuse to remove the last active IT admin, or nobody could manage accounts any more.
+
+    The active IT admin rows are locked, so two admins demoting each other at the same time can't
+    both succeed: the second waits for the first to commit, then sees one fewer admin."""
+    ids = db.scalars(
+        select(User.id).where(User.role == Role.it_admin, User.is_active.is_(True)).order_by(User.id).with_for_update()
+    ).all()
+    if target.id in ids and len(ids) <= 1:
+        raise HTTPException(409, LAST_IT_ADMIN)
+
+
 @it.post("/users/{user_id}/role")
 def set_role(user_id: int, body: RoleIn, actor: User = Depends(require_role(Role.it_admin)), db: Session = Depends(get_db)):
     u = db.get(User, user_id)
     if u is None:
         raise HTTPException(404, "Not found")
+    if user_id == actor.id and body.role != Role.it_admin:
+        raise HTTPException(409, "You can't change your own role.")
+    if u.role == body.role:
+        return {"ok": True}
+    if u.role == Role.it_admin and u.is_active:
+        _ensure_not_last_it_admin(db, u)
     u.role = body.role
     audit(db, actor, "account.role", str(user_id), body.role.value)
     db.commit()
@@ -285,6 +306,12 @@ def set_active(user_id: int, active: bool, actor: User = Depends(require_role(Ro
     u = db.get(User, user_id)
     if u is None:
         raise HTTPException(404, "Not found")
+    if user_id == actor.id and not active:
+        raise HTTPException(409, "You can't deactivate your own account.")
+    if u.is_active == active:
+        return {"ok": True}
+    if not active and u.role == Role.it_admin:
+        _ensure_not_last_it_admin(db, u)
     u.is_active = active
     audit(db, actor, "account.active", str(user_id), str(active))
     db.commit()

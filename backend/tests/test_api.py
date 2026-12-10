@@ -60,6 +60,55 @@ def test_profile_export_has_all_sections_and_hides_other_email(client, caplog):
     assert "private-other@sjp.ac.lk" not in exported.text
 
 
+def test_research_consent_requires_information_sheet(client, caplog, monkeypatch):
+    from app.config import get_settings
+
+    settings = get_settings()
+    h = login(client, caplog, "consent-student@sjp.ac.lk")
+
+    # No information sheet: giving consent is refused and nothing is recorded.
+    monkeypatch.setattr(settings, "research_info_url", None)
+    monkeypatch.setattr(settings, "research_consent_version", "v1")
+    r = client.patch("/api/profile", headers=h, json={"research_consent": True})
+    assert r.status_code == 422
+    assert r.json()["detail"] == "Research consent can't be given until the information sheet is available."
+    p = client.get("/api/profile", headers=h).json()
+    assert p["research_consent"] is False and p["research_consent_at"] is None
+
+    # With a sheet: accepted, and tied to the sheet's version.
+    monkeypatch.setattr(settings, "research_info_url", "https://example.org/info-sheet.pdf")
+    assert client.patch("/api/profile", headers=h, json={"research_consent": True}).status_code == 200
+    p = client.get("/api/profile", headers=h).json()
+    assert p["research_consent"] is True
+    assert p["research_consent_at"] is not None and p["research_consent_version"] == "v1"
+
+    # Re-sending existing valid consent is fine even if the sheet is later taken down.
+    monkeypatch.setattr(settings, "research_info_url", None)
+    assert client.patch("/api/profile", headers=h, json={"research_consent": True}).status_code == 200
+
+    # Withdrawing always works, even without a sheet.
+    assert client.patch("/api/profile", headers=h, json={"research_consent": False}).status_code == 200
+    p = client.get("/api/profile", headers=h).json()
+    assert p["research_consent"] is False and p["research_consent_at"] is None
+
+    # A new sheet version invalidates old consent; the student must consent again.
+    monkeypatch.setattr(settings, "research_info_url", "https://example.org/info-sheet.pdf")
+    assert client.patch("/api/profile", headers=h, json={"research_consent": True}).status_code == 200
+    monkeypatch.setattr(settings, "research_consent_version", "v2")
+    p = client.get("/api/profile", headers=h).json()
+    assert p["research_consent"] is False
+    monkeypatch.setattr(settings, "research_info_url", None)
+    assert client.patch("/api/profile", headers=h, json={"research_consent": True}).status_code == 422
+    monkeypatch.setattr(settings, "research_info_url", "https://example.org/info-sheet-v2.pdf")
+    assert client.patch("/api/profile", headers=h, json={"research_consent": True}).status_code == 200
+    p = client.get("/api/profile", headers=h).json()
+    assert p["research_consent"] is True and p["research_consent_version"] == "v2"
+    # Withdrawing still works after a version change.
+    monkeypatch.setattr(settings, "research_info_url", None)
+    assert client.patch("/api/profile", headers=h, json={"research_consent": False}).status_code == 200
+    assert client.get("/api/profile", headers=h).json()["research_consent"] is False
+
+
 def test_account_deletion_preserves_thread_and_invalidates_token(client):
     from app.db import get_engine
     from app.models import (AuditLog, LearningResource, Listing, Message, Milestone, MilestoneStatus, OtpCode, Report, RequestStatus,
@@ -349,6 +398,50 @@ def test_marketplace_is_free_only_by_default(client, caplog, graph, monkeypatch)
     assert client.get("/api/config").json()["allow_paid_sessions"] is False
 
 
+def test_marketplace_my_listings_close_reopen_hidden_and_detail(client, caplog, graph, monkeypatch):
+    from app.config import get_settings
+    from app.db import get_engine
+    from app.models import Listing, ListingStatus, SessionRequest, RequestStatus, User
+    monkeypatch.setattr(get_settings(), "allow_paid_sessions", True)
+    tutor = login(client, caplog, "manage-tutor@sjp.ac.lk")
+    learner = login(client, caplog, "manage-learner@sjp.ac.lk")
+    other = login(client, caplog, "manage-other@sjp.ac.lk")
+    skill = graph.search_skills("JavaScript")[0].uri
+    lid = client.post("/api/marketplace/listings", headers=tutor, json={"skill_uri": skill, "title": "Manage me", "description": "Description", "price_lkr": 0, "mode": "online"}).json()["id"]
+    assert client.get(f"/api/marketplace/listings/{lid}", headers=other).status_code == 200
+    with Session(get_engine()) as db:
+        owner = db.query(User).filter_by(email="manage-tutor@sjp.ac.lk").one()
+        row = db.get(Listing, lid)
+        db.add_all([SessionRequest(listing_id=lid, learner_id=db.query(User).filter_by(email="manage-learner@sjp.ac.lk").one().id, status=RequestStatus.requested),
+                    SessionRequest(listing_id=lid, learner_id=db.query(User).filter_by(email="manage-other@sjp.ac.lk").one().id, status=RequestStatus.accepted)])
+        db.commit()
+    mine = client.get("/api/marketplace/listings/mine", headers=tutor).json()
+    assert mine[0]["id"] == lid and mine[0]["open_requests"] == 2
+    assert client.patch(f"/api/marketplace/listings/{lid}", headers=other, json={"title": "No"}).status_code == 403
+    assert client.patch(f"/api/marketplace/listings/{lid}", headers=tutor, json={"status": "closed"}).status_code == 200
+    assert lid not in [x["id"] for x in client.get("/api/marketplace/listings", headers=other).json()]
+    assert client.post(f"/api/marketplace/listings/{lid}/requests", headers=other, json={}).status_code == 404
+    assert client.get(f"/api/marketplace/listings/{lid}", headers=other).status_code == 404
+    assert client.patch(f"/api/marketplace/listings/{lid}", headers=tutor, json={"status": "active"}).status_code == 200
+    assert lid in [x["id"] for x in client.get("/api/marketplace/listings", headers=other).json()]
+    with Session(get_engine()) as db:
+        db.get(Listing, lid).status = ListingStatus.hidden
+        db.commit()
+    assert client.get("/api/marketplace/listings/mine", headers=tutor).json()[0]["status"] == "hidden"
+    assert client.patch(f"/api/marketplace/listings/{lid}", headers=tutor, json={"title": "Edit"}).status_code == 409
+    assert client.patch(f"/api/marketplace/listings/{lid}", headers=tutor, json={"status": "active"}).status_code == 409
+
+
+def test_marketplace_patch_enforces_paid_rule(client, caplog, graph, monkeypatch):
+    from app.config import get_settings
+    monkeypatch.setattr(get_settings(), "allow_paid_sessions", True)
+    tutor = login(client, caplog, "patch-paid-tutor@sjp.ac.lk")
+    skill = graph.search_skills("JavaScript")[0].uri
+    lid = client.post("/api/marketplace/listings", headers=tutor, json={"skill_uri": skill, "title": "Free", "description": "Description", "price_lkr": 0, "mode": "online"}).json()["id"]
+    monkeypatch.setattr(get_settings(), "allow_paid_sessions", False)
+    assert client.patch(f"/api/marketplace/listings/{lid}", headers=tutor, json={"price_lkr": 500}).status_code == 422
+
+
 def test_marketplace_unnamed_tutor_uses_public_fallback(client, caplog, graph):
     tutor = login(client, caplog, "unnamedtutor@sjp.ac.lk")
     learner = login(client, caplog, "fallbacklearner@sjp.ac.lk")
@@ -391,6 +484,106 @@ def test_marketplace_open_requests_are_unique_per_listing(client, caplog, graph)
     assert retry.status_code == 200
 
 
+def test_marketplace_request_proposed_time_is_validated_and_returned(client, caplog, graph):
+    from datetime import datetime, timedelta, timezone
+    tutor = login(client, caplog, "proposed-time-tutor@sjp.ac.lk")
+    learner = login(client, caplog, "proposed-time-learner@sjp.ac.lk")
+    skill = graph.search_skills("JavaScript")[0].uri
+    lid = client.post("/api/marketplace/listings", headers=tutor, json={
+        "skill_uri": skill, "title": "Proposed time", "description": "When", "price_lkr": 0, "mode": "online"}).json()["id"]
+    url = f"/api/marketplace/listings/{lid}/requests"
+    now = datetime.now(timezone.utc)
+
+    def rejected(value, message):
+        response = client.post(url, headers=learner, json={"proposed_time": value})
+        assert response.status_code == 422, (value, response.text)
+        assert response.json()["detail"][0]["msg"] == message
+
+    rejected((now - timedelta(days=1)).isoformat(), "Pick a time in the future.")
+    rejected("1999-01-01T10:00:00+05:30", "Pick a time in the future.")
+    rejected((now + timedelta(days=2)).replace(tzinfo=None).isoformat(), "Send the time with a timezone.")
+    rejected((now + timedelta(days=181)).isoformat(), "Pick a time within the next 6 months.")
+    assert client.get("/api/marketplace/requests", headers=learner).json() == []
+
+    sri_lanka = timezone(timedelta(hours=5, minutes=30))
+    proposed = (now + timedelta(days=3)).astimezone(sri_lanka).replace(microsecond=0)
+    created = client.post(url, headers=learner, json={"proposed_time": proposed.isoformat()})
+    assert created.status_code == 200, created.text
+    for who in (learner, tutor):
+        rows = client.get("/api/marketplace/requests", headers=who).json()
+        assert [r["id"] for r in rows] == [created.json()["id"]]
+        assert datetime.fromisoformat(rows[0]["proposed_time"]) == proposed
+
+    assert client.post(f"/api/marketplace/requests/{created.json()['id']}/status", params={"status": "cancelled"}, headers=learner).status_code == 200
+    # A time a couple of minutes ago is clock drift, not the past.
+    drift = client.post(url, headers=learner, json={"proposed_time": (now - timedelta(minutes=2)).isoformat()})
+    assert drift.status_code == 200, drift.text
+    assert client.post(f"/api/marketplace/requests/{drift.json()['id']}/status", params={"status": "cancelled"}, headers=learner).status_code == 200
+    no_time = client.post(url, headers=learner, json={})
+    assert no_time.status_code == 200
+    rows = {r["id"]: r for r in client.get("/api/marketplace/requests", headers=learner).json()}
+    assert rows[no_time.json()["id"]]["proposed_time"] is None
+
+
+def test_marketplace_request_status_transitions(client, caplog, graph):
+    from app.db import get_engine
+    from app.models import RequestStatus, SessionRequest, User
+    tutor = login(client, caplog, "transition-tutor@sjp.ac.lk")
+    learner = login(client, caplog, "transition-learner@sjp.ac.lk")
+    skill = graph.search_skills("JavaScript")[0].uri
+    lid = client.post("/api/marketplace/listings", headers=tutor, json={
+        "skill_uri": skill, "title": "Transitions", "description": "Rules", "price_lkr": 0, "mode": "online"}).json()["id"]
+    with Session(get_engine()) as db:
+        learner_id = db.query(User).filter_by(email="transition-learner@sjp.ac.lk").one().id
+
+    def request_in(status):
+        # Seed directly so each case starts from a known state, whatever the open-request rule says.
+        with Session(get_engine()) as db:
+            req = SessionRequest(listing_id=lid, learner_id=learner_id, status=RequestStatus(status))
+            db.add(req)
+            db.commit()
+            return req.id
+
+    def set_status(rid, status, who):
+        return client.post(f"/api/marketplace/requests/{rid}/status", params={"status": status}, headers=who)
+
+    def status_of(rid):
+        with Session(get_engine()) as db:
+            return db.get(SessionRequest, rid).status.value
+
+    allowed = [("requested", "accepted", tutor), ("requested", "declined", tutor), ("requested", "cancelled", learner),
+               ("accepted", "completed", tutor), ("accepted", "cancelled", learner)]
+    for start, target, who in allowed:
+        rid = request_in(start)
+        assert set_status(rid, target, who).status_code == 200, (start, target)
+        assert status_of(rid) == target
+
+    blocked = [("completed", "cancelled", learner), ("cancelled", "accepted", tutor), ("requested", "completed", tutor),
+               ("declined", "accepted", tutor), ("completed", "declined", tutor), ("accepted", "declined", tutor),
+               ("accepted", "requested", learner), ("cancelled", "requested", tutor)]
+    for start, target, who in blocked:
+        rid = request_in(start)
+        response = set_status(rid, target, who)
+        assert response.status_code == 409, (start, target, response.text)
+        assert response.json()["detail"] == f"This session is already {start}."
+        assert status_of(rid) == start
+
+    for start in ("accepted", "completed"):
+        rid = request_in(start)
+        who = tutor
+        assert set_status(rid, start, who).json() == {"ok": True}
+        assert status_of(rid) == start
+    rid = request_in("cancelled")
+    assert set_status(rid, "cancelled", learner).json() == {"ok": True}
+
+    wrong_role = [("requested", "accepted", learner), ("requested", "declined", learner), ("accepted", "completed", learner),
+                  ("requested", "cancelled", tutor), ("accepted", "cancelled", tutor), ("completed", "cancelled", tutor)]
+    for start, target, who in wrong_role:
+        rid = request_in(start)
+        assert set_status(rid, target, who).status_code == 403, (start, target)
+        assert status_of(rid) == start
+
+
 def test_marketplace_location_validation_and_distance_without_postal(client, caplog, graph):
     learner = login(client, caplog, "location-learner@sjp.ac.lk")
     assert client.get("/api/marketplace/location", headers=learner).json() == {"status": "missing", "area_label": None}
@@ -417,3 +610,148 @@ def test_marketplace_location_validation_and_distance_without_postal(client, cap
     result = client.get("/api/marketplace/listings", params={"within_km": 5}, headers=learner)
     assert result.headers.get("x-distance-filter") == "ignored"
     assert result.status_code == 200 and listing["id"] in [item["id"] for item in result.json()]
+
+
+def test_marketplace_get_one_listing(client, caplog, graph):
+    from app.db import get_engine
+    from app.models import Listing, ListingStatus
+    tutor = login(client, caplog, "detail-tutor@sjp.ac.lk")
+    student = login(client, caplog, "detail-student@sjp.ac.lk")
+    login(client, caplog, "detail-cgu@sjp.ac.lk")
+    set_role("detail-cgu@sjp.ac.lk", "cgu")
+    cgu = login(client, caplog, "detail-cgu@sjp.ac.lk")
+    client.patch("/api/profile", json={"postal_code": "10250"}, headers=tutor)    # Nugegoda
+    client.patch("/api/profile", json={"postal_code": "20000"}, headers=student)  # Kandy
+    skill = graph.search_skills("JavaScript")[0].uri
+    lid = client.post("/api/marketplace/listings", headers=tutor, json={
+        "skill_uri": skill, "title": "Detail me", "description": "One listing", "price_lkr": 0, "mode": "in_person"}).json()["id"]
+
+    r = client.get(f"/api/marketplace/listings/{lid}", headers=student)
+    assert r.status_code == 200
+    body = r.json()
+    from_search = next(x for x in client.get("/api/marketplace/listings", headers=student).json() if x["id"] == lid)
+    assert body == from_search
+    assert set(body) == {"id", "title", "description", "price_lkr", "mode", "skill_uri", "skill_label", "area_label",
+                         "tutor", "distance_km"}
+    assert set(body["tutor"]) == {"name", "department", "avatar_colour", "sessions_completed"}
+    assert body["title"] == "Detail me" and body["price_lkr"] == 0 and body["mode"] == "in_person"
+    assert body["skill_label"] != skill and body["area_label"] == "Nugegoda, Colombo"
+    assert body["distance_km"] > 50
+    assert "detail-tutor@sjp.ac.lk" not in str(body)
+
+    with Session(get_engine()) as db:
+        db.get(Listing, lid).status = ListingStatus.hidden
+        db.commit()
+    assert client.get(f"/api/marketplace/listings/{lid}", headers=student).status_code == 404
+    assert client.get(f"/api/marketplace/listings/{lid}", headers=tutor).status_code == 200
+    assert client.get(f"/api/marketplace/listings/{lid}", headers=cgu).status_code == 200
+    assert client.get("/api/marketplace/listings/999999999", headers=student).status_code == 404
+
+
+def _only_it_admin(email):
+    """Make `email` the only IT admin, so the last-admin rule applies to it."""
+    from app.db import get_engine
+    from app.models import Role, User
+    with Session(get_engine()) as db:
+        db.execute(update(User).where(User.role == Role.it_admin, User.email != email).values(role=Role.student))
+        db.execute(update(User).where(User.email == email).values(role=Role.it_admin, is_active=True))
+        db.commit()
+
+
+def _audit_count(action, target):
+    from app.db import get_engine
+    from app.models import AuditLog
+    with Session(get_engine()) as db:
+        return db.query(AuditLog).filter_by(action=action, target=str(target)).count()
+
+
+def test_it_admin_cannot_lock_themselves_or_everyone_out(client, caplog):
+    import pytest
+    from fastapi import HTTPException
+
+    from app.db import get_engine
+    from app.models import User
+    from app.routers.admin import RoleIn, set_active, set_role
+
+    h_student = login(client, caplog, "locked.student@sjp.ac.lk")
+    login(client, caplog, "only.admin@sjp.ac.lk")
+    _only_it_admin("only.admin@sjp.ac.lk")
+    h_admin = login(client, caplog, "only.admin@sjp.ac.lk")
+    by_email = {u["email"]: u for u in client.get("/api/it-admin/users", headers=h_admin).json()}
+    me, student = by_email["only.admin@sjp.ac.lk"]["id"], by_email["locked.student@sjp.ac.lk"]["id"]
+
+    # Self-deactivate and self-demote are refused.
+    r = client.post(f"/api/it-admin/users/{me}/active", params={"active": False}, headers=h_admin)
+    assert r.status_code == 409 and r.json()["detail"] == "You can't deactivate your own account."
+    r = client.post(f"/api/it-admin/users/{me}/role", json={"role": "student"}, headers=h_admin)
+    assert r.status_code == 409 and r.json()["detail"] == "You can't change your own role."
+
+    # Unchanged values succeed without a new audit row.
+    before = _audit_count("account.role", me)
+    assert client.post(f"/api/it-admin/users/{me}/role", json={"role": "it_admin"}, headers=h_admin).json() == {"ok": True}
+    assert client.post(f"/api/it-admin/users/{me}/active", params={"active": True}, headers=h_admin).json() == {"ok": True}
+    assert _audit_count("account.role", me) == before and _audit_count("account.active", me) == 0
+
+    # Normal deactivate: the student is signed out at once and can't sign in; reactivate restores access.
+    assert client.get("/api/profile", headers=h_student).status_code == 200
+    before = _audit_count("account.active", student)
+    assert client.post(f"/api/it-admin/users/{student}/active", params={"active": False}, headers=h_admin).status_code == 200
+    assert client.get("/api/profile", headers=h_student).status_code == 401
+    assert client.post(f"/api/it-admin/users/{student}/active", params={"active": False}, headers=h_admin).status_code == 200
+    assert _audit_count("account.active", student) == before + 1
+    assert client.post(f"/api/it-admin/users/{student}/active", params={"active": True}, headers=h_admin).status_code == 200
+    assert client.get("/api/profile", headers=h_student).status_code == 200
+    assert _audit_count("account.active", student) == before + 2
+
+    # The last active IT admin can't be deactivated or demoted by anyone. Over HTTP the actor is
+    # itself an active IT admin, so this is only reachable directly (or by a race between two admins).
+    with Session(get_engine()) as db:
+        actor = db.get(User, student)
+        for call in (lambda: set_active(me, False, actor, db), lambda: set_role(me, RoleIn(role="cgu"), actor, db)):
+            with pytest.raises(HTTPException) as e:
+                call()
+            assert e.value.status_code == 409 and e.value.detail == "This is the last active IT admin account."
+            db.rollback()
+
+    # With a second active IT admin, the first can be demoted and deactivated.
+    login(client, caplog, "second.admin@sjp.ac.lk")
+    set_role("second.admin@sjp.ac.lk", "it_admin")
+    h_second = login(client, caplog, "second.admin@sjp.ac.lk")
+    assert client.post(f"/api/it-admin/users/{me}/active", params={"active": False}, headers=h_second).status_code == 200
+    assert client.get("/api/it-admin/users", headers=h_admin).status_code == 401
+    assert client.post(f"/api/it-admin/users/{me}/active", params={"active": True}, headers=h_second).status_code == 200
+    assert client.post(f"/api/it-admin/users/{me}/role", json={"role": "student"}, headers=h_second).status_code == 200
+
+
+
+def test_profile_update_validates_and_normalises_details(client, caplog):
+    h = login(client, caplog, "details-check@sjp.ac.lk")
+
+    def patch(**body):
+        return client.patch("/api/profile", headers=h, json=body)
+
+    def details():
+        p = client.get("/api/profile", headers=h).json()
+        return p["full_name"], p["github_username"], p["postal_code"]
+
+    # Over-long values are a 422, not a database error.
+    assert patch(full_name="a" * 201).status_code == 422
+    assert patch(github_username="a" * 40).status_code == 422
+    # Only a bare GitHub username is accepted.
+    for bad in ("@serini", "https://github.com/serini", "serini perera", "serini/", "-serini"):
+        assert patch(github_username=bad).status_code == 422, bad
+    for bad in ("102", "1025", "102500", "10a50"):
+        assert patch(postal_code=bad).status_code == 422, bad
+    assert details() == (None, None, None)   # nothing invalid was stored
+
+    # Valid values save (surrounding spaces are trimmed); 200 characters is still allowed.
+    assert patch(full_name="  Serini Perera  ", github_username=" serini-p ", postal_code=" 10250 ").status_code == 200
+    assert details() == ("Serini Perera", "serini-p", "10250")
+    assert patch(full_name="a" * 200).status_code == 200
+    # Empty strings clear the fields.
+    assert patch(full_name="", github_username="", postal_code="").status_code == 200
+    assert details() == (None, None, None)
+
+    # The GitHub scan doesn't save a username it can't use.
+    assert client.post("/api/profile/extract/github", headers=h, json={"username": "bad name"}).status_code == 400
+    assert details()[1] is None

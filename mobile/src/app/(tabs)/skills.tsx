@@ -52,7 +52,7 @@ export default function Skills() {
         <Badge tone="have" label={`${grouped.length}`} />
       </Row>
       {profile.isLoading && <Loading />}
-      {profile.error && <ErrorBox error={profile.error} onRetry={() => profile.refetch()} />}
+      {profile.error && <ErrorBox error={profile.error} onRetry={() => profile.refetch()} retrying={profile.isRefetching} />}
       {remove.error && <ErrorBox error={remove.error} />}
       {profile.data && grouped.length === 0 && (
         <Empty icon="ribbon-outline" title="No skills yet" body="Import from GitHub, LinkedIn or a certificate, or add skills yourself." />

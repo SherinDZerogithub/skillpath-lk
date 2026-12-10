@@ -1,27 +1,30 @@
 /** One function per backend route. Paths match backend/app/routers/*.py (all under /api). */
 import { api, fileForm, PickedFile } from './client';
 import type {
-  AdminUser, ChatMessage, CompareRow, ConfirmItem, DemoStatus, ExtractionResult, GapResult, Health, Listing, ListingIn,
-  MarketplaceLocation, Me, MilestoneStatus, Occupation, Profile, ProfileUpdate, RequestStatus, ReviewQueue, ReviewStatus, Role, Roadmap,
+  AdminUser, ChatMessage, CompareRow, ConfirmItem, DemoStatus, ExtractionResult, GapResult, Health, Listing, ListingIn, MyListing,
+  MarketplaceLocation, Me, MilestoneStatus, Occupation, Profile, ProfileUpdate, RequestStatus, ReviewHistoryRow, ReviewQueue, ReviewStatus, Role, Roadmap,
   SalarySummary, SessionRequestRow, Skill, TokenOut, PublicConfig,
 } from './types';
 
 // ---- system ----
 export const health = () => api<Health>('GET', '/health', { timeoutMs: 8000 });
-export const publicConfig = () => api<PublicConfig>('GET', '/config');
+export const config = () => api<PublicConfig>('GET', '/config');
+// Kept for existing screens that read research consent configuration separately.
+export const publicConfig = config;
 export const demoStatus = () => api<DemoStatus>('GET', '/demo-status');
 
 // ---- auth (routers/auth.py) ----
 export const requestOtp = (email: string) => api<{ detail: string }>('POST', '/auth/request-otp', { body: { email } });
 export const verifyOtp = (email: string, code: string) =>
   api<TokenOut>('POST', '/auth/verify-otp', { body: { email, code } });
-export const me = () => api<Me>('GET', '/auth/me');
+export const me = (timeoutMs?: number) => api<Me>('GET', '/auth/me', timeoutMs ? { timeoutMs } : undefined);
 
 // ---- profile (routers/profile.py) ----
 export const getProfile = () => api<Profile>('GET', '/profile');
 export const updateProfile = (body: ProfileUpdate) => api<{ ok: boolean }>('PATCH', '/profile', { body });
 export const exportProfile = () => api<Record<string, unknown>>('GET', '/profile/export');
-export const deleteAccount = () => api<{ ok: boolean }>('DELETE', '/profile/account', { body: { confirm: 'DELETE' } });
+/** 403 for CGU / IT admin accounts, 422 unless confirm is exactly "DELETE". */
+export const deleteAccount = (confirm: string) => api<{ ok: boolean }>('DELETE', '/profile/account', { body: { confirm } });
 export const addSkill = (skill_uri: string) => api<{ ok: boolean }>('POST', '/profile/skills', { body: { skill_uri } });
 export const removeSkill = (skill_uri: string) =>
   api<{ ok: boolean }>('DELETE', '/profile/skills', { query: { skill_uri } });
@@ -55,12 +58,18 @@ export const suggestResource = (body: { title: string; url: string; skill_uri: s
   api<{ id: number }>('POST', '/resources/suggest', { body });
 export const salary = (occupation_uri: string) =>
   api<SalarySummary[]>('GET', '/careers/salary', { query: { occupation_uri } });
+/** Highest sufficient median across all careers, so every career's bars share one scale (as on web). */
+export const salaryScale = () => api<{ max_lkr: number | null }>('GET', '/careers/salary/scale');
 export const graphStats = () => api<Record<string, number>>('GET', '/graph/stats');
 
 // ---- marketplace (routers/marketplace.py) ----
 export const marketplaceLocation = () => api<MarketplaceLocation>('GET', '/marketplace/location');
 export const searchListings = (f: { skill_uri?: string; max_price_lkr?: number; within_km?: number }) =>
   api<Listing[]>('GET', '/marketplace/listings', { query: f });
+export const myListings = () => api<MyListing[]>('GET', '/marketplace/listings/mine');
+export const getListing = (id: number) => api<Listing>('GET', `/marketplace/listings/${id}`);
+export const updateListing = (id: number, body: Partial<Pick<MyListing, 'title' | 'description' | 'mode' | 'price_lkr' | 'status'>>) =>
+  api<MyListing>('PATCH', `/marketplace/listings/${id}`, { body });
 export const createListing = (body: ListingIn) => api<{ id: number }>('POST', '/marketplace/listings', { body });
 export const requestSession = (listingId: number, note?: string, proposed_time?: string) =>
   api<{ id: number }>('POST', `/marketplace/listings/${listingId}/requests`, {
@@ -77,12 +86,11 @@ export const report = (reason: string, target: { listing_id?: number; message_id
 
 // ---- CGU (routers/admin.py, prefix /cgu) ----
 export type ReviewKind = 'prerequisites' | 'salaries' | 'resources';
-export type ReviewHistoryRow = { id: number; kind: ReviewKind; target: string | null; status: string; reason: string | null; summary: string; reviewer_name: string; created_at: string | null };
 export const reviewQueue = () => api<ReviewQueue>('GET', '/cgu/queue');
 export const reviewHistory = (limit = 50) => api<ReviewHistoryRow[]>('GET', '/cgu/history', { query: { limit } });
 export const decide = (kind: ReviewKind, id: number, status: ReviewStatus, reason?: string) =>
-  api<{ ok: boolean }>('POST', `/cgu/${kind}/${id}/decision`, { body: { status, reason } });
-export const hideListing = (id: number, reason?: string) => api<{ ok: boolean }>('POST', `/cgu/listings/${id}/hide`, { body: reason ? { reason } : undefined });
+  api<{ ok: boolean }>('POST', `/cgu/${kind}/${id}/decision`, { body: { status, reason: reason || null } });
+export const hideListing = (id: number, reason?: string) => api<{ ok: boolean }>('POST', `/cgu/listings/${id}/hide`, { body: { reason: reason || null } });
 export const closeReport = (id: number, outcome: 'actioned' | 'dismissed') =>
   api<{ ok: boolean }>('POST', `/cgu/reports/${id}`, { query: { outcome } });
 

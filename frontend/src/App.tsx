@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { api, getToken, setToken } from "./api";
-import { AVATAR, AvatarColour, Icon, Logo, ToastProvider, usePrefs } from "./ui";
+import { api, ApiError, getToken, onUnauthorized, setToken } from "./api";
+import { AVATAR, AvatarColour, AppSplash, Icon, Logo, ToastProvider, usePrefs } from "./ui";
 import Login from "./pages/Login";
 import Profile from "./pages/Profile";
 import Careers from "./pages/Careers";
@@ -21,35 +21,101 @@ const NAV = [
 
 export default function App() {
   const [, setPrefs] = usePrefs();
+  const location = useLocation();
   const [me, setMe] = useState<Me | null>(null);
   const [checked, setChecked] = useState(false);
+  const [startupError, setStartupError] = useState(false);
+  const [startupSlow, setStartupSlow] = useState(false);
   const [demo, setDemo] = useState(false);
+  const [demoNoticeHidden, setDemoNoticeHidden] = useState(() => {
+    try { return window.sessionStorage.getItem("skillpath_demo_notice_hidden") === "1"; }
+    catch { return false; }
+  });
+  const demoPillRef = useRef<HTMLButtonElement>(null);
+  const demoCloseRef = useRef<HTMLButtonElement>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const [returnTo, setReturnTo] = useState("/profile");
+  const startupCheck = useRef(false);
   useEffect(() => { api<{ demo_data_loaded: boolean }>("/demo-status").then((d) => setDemo(d.demo_data_loaded)).catch(() => {}); }, []);
+  useEffect(() => {
+    if (!demo) return;
+    (demoNoticeHidden ? demoPillRef : demoCloseRef).current?.focus();
+  }, [demo, demoNoticeHidden]);
 
-  const load = () =>
-    api<Me>("/auth/me").then(async (account) => {
+  const setDemoNoticeCollapsed = (collapsed: boolean) => {
+    setDemoNoticeHidden(collapsed);
+    try {
+      if (collapsed) window.sessionStorage.setItem("skillpath_demo_notice_hidden", "1");
+      else window.sessionStorage.removeItem("skillpath_demo_notice_hidden");
+    } catch { /* Session storage may be unavailable in private or restricted contexts. */ }
+  };
+
+  const signOut = () => { setToken(null); setMe(null); };
+  useEffect(() => onUnauthorized(() => {
+    if (!startupCheck.current) return;
+    const current = location.pathname + location.search;
+    const knownRoutes = ["/profile", "/careers", "/roadmap", "/marketplace", "/settings", "/review"];
+    setReturnTo(knownRoutes.includes(location.pathname) ? current : "/profile");
+    signOut();
+    setSessionExpired(true);
+  }), [location.pathname, location.search]);
+
+  const load = async () => {
+    setStartupError(false);
+    setChecked(false);
+    try {
+      const account = await api<Me>("/auth/me");
       setMe(account);
-      try {
-        const profile = await api<{ avatar_colour: AvatarColour | null }>("/profile");
-        setPrefs({ avatar: profile.avatar_colour ?? "sun" });
-      } catch { /* Keep the local first-paint cache if profile loading fails. */ }
-    }).catch(() => setMe(null)).finally(() => setChecked(true));
-  useEffect(() => { getToken() ? load() : setChecked(true); }, []);
+      setChecked(true);
+      void api<{ avatar_colour: AvatarColour | null }>("/profile")
+        .then((profile) => setPrefs({ avatar: profile.avatar_colour ?? "sun" }))
+        .catch(() => { /* Keep the local first-paint cache if profile loading fails. */ });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        setMe(null);
+        setStartupError(false);
+      } else {
+        setStartupError(true);
+      }
+      throw error;
+    } finally {
+      setChecked(true);
+    }
+  };
+  useEffect(() => {
+    if (getToken()) {
+      startupCheck.current = false;
+      void load().catch(() => {}).finally(() => { startupCheck.current = true; });
+    } else { startupCheck.current = true; setChecked(true); }
+  }, []);
+  useEffect(() => {
+    if (checked || startupError) { setStartupSlow(false); return; }
+    const timer = window.setTimeout(() => setStartupSlow(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, [checked, startupError]);
 
-  if (!checked) return null;
-  if (!me) return <ToastProvider><Login onSignedIn={load} /></ToastProvider>;
+  if (!checked) return <AppSplash slow={startupSlow} onRetry={() => { void load().catch(() => {}); }} />;
+  if (startupError) return <AppSplash error onRetry={() => { void load().catch(() => {}); }} />;
+  if (!me) return <ToastProvider><Login onSignedIn={load} sessionExpired={sessionExpired} returnTo={returnTo} /></ToastProvider>;
 
   const nav = me.role === "cgu" ? [...NAV, { to: "/review", label: "CGU review", icon: "review" } as const] : NAV;
-  const signOut = () => { setToken(null); setMe(null); };
-
   return (
     <ToastProvider>
       <header className="sticky top-0 z-30 border-b border-ink/8 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-          <NavLink to="/profile" className="flex items-center gap-2.5">
-            <Logo />
-            <span className="display text-lg">SkillPath <span className="text-brand-600">LK</span></span>
-          </NavLink>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <NavLink to="/profile" className="flex min-w-0 items-center gap-2.5">
+              <Logo />
+              <span className="display whitespace-nowrap text-lg">SkillPath <span className="text-brand-600">LK</span></span>
+            </NavLink>
+            {demo && demoNoticeHidden && (
+              <button ref={demoPillRef} type="button" onClick={() => setDemoNoticeCollapsed(false)}
+                aria-expanded="false" aria-controls="demo-data-notice"
+                className="shrink-0 rounded-full bg-sun-100 px-2 py-1 text-[11px] font-semibold text-sun-700">
+                Demo
+              </button>
+            )}
+          </div>
           <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
             {nav.map((n) => (
               <NavLink key={n.to} to={n.to} className={({ isActive }) =>
@@ -62,10 +128,17 @@ export default function App() {
           <UserMenu me={me} onSignOut={signOut} />
         </div>
         {demo && (
-          <div className="border-t border-sun-200 bg-sun-50">
-            <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-1.5 text-xs text-sun-700">
+          <div id="demo-data-notice" hidden={demoNoticeHidden} role="note" aria-label="Demo data notice" className="border-t border-sun-200 bg-sun-50">
+            <div className="mx-auto flex min-h-7 max-w-6xl items-center gap-2 px-4 py-1 text-[11px] text-sun-700 sm:gap-3 sm:py-1.5 sm:text-xs">
               <Icon name="flag" className="h-3.5 w-3.5 shrink-0" />
-              <span className="flex-1">Demo data is loaded. Anything marked demo (students, salaries, prerequisites, listings) is synthetic, not research results.</span>
+              <span className="min-w-0 flex-1 whitespace-nowrap sm:whitespace-normal">
+                <span className="sm:hidden">Demo data loaded: anything marked demo is synthetic.</span>
+                <span className="hidden sm:inline">Demo data is loaded. Anything marked demo (students, salaries, prerequisites, listings) is synthetic, not research results.</span>
+              </span>
+              <button ref={demoCloseRef} type="button" onClick={() => setDemoNoticeCollapsed(true)} aria-label="Hide demo notice"
+                className="grid h-6 w-6 shrink-0 place-items-center rounded-full hover:bg-sun-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sun-700">
+                <Icon name="x" className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
         )}

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { api, Career, setToken } from "../api";
 import { Icon, Logo, Spinner } from "../ui";
 
-export default function Login({ onSignedIn }: { onSignedIn: () => void }) {
+export default function Login({ onSignedIn, sessionExpired = false, returnTo = "/profile" }: { onSignedIn: () => Promise<void>; sessionExpired?: boolean; returnTo?: string }) {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
   const [sent, setSent] = useState(false);
@@ -42,7 +44,8 @@ export default function Login({ onSignedIn }: { onSignedIn: () => void }) {
     try {
       const r = await api<{ access_token: string }>("/auth/verify-otp", { method: "POST", json: { email, code: c } });
       setToken(r.access_token);
-      onSignedIn();
+      await onSignedIn();
+      navigate(returnTo, { replace: true });
     } catch (err) {
       setError((err as Error).message);
       setDigits(Array(6).fill(""));
@@ -118,6 +121,8 @@ export default function Login({ onSignedIn }: { onSignedIn: () => void }) {
             <Logo className="h-10 w-10" /><span className="display text-xl">SkillPath LK</span>
           </div>
           <p className="mb-6 rounded-xl bg-brand-50 p-3 text-sm text-brand-800 lg:hidden">{careerMessage}</p>
+
+          {sessionExpired && <p role="status" className="mb-5 rounded-xl bg-brand-50 p-3 text-sm text-brand-800">Your session has expired. Sign in again to continue.</p>}
 
           {!sent ? (
             <form onSubmit={(e) => { e.preventDefault(); sendCode(); }} className="space-y-5">

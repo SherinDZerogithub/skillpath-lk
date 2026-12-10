@@ -65,8 +65,22 @@ Expo builds it in the cloud and gives you a download link for the `.apk`. Profil
 (`preview` = APK, `production` = Play Store AAB). To build on your own PC instead: `npx expo run:android`
 (needs Android Studio and the Android SDK).
 
-The APK allows plain `http://` (set in `app.json` via `expo-build-properties`) so it can talk to the local Docker
-backend. Before a real deployment, serve the API over `https://` and remove `usesCleartextTraffic`.
+### Build variants and plain HTTP
+
+`app.config.ts` reads `APP_VARIANT` (set per profile in `eas.json`; unset means `development`):
+
+- **development** and **preview** builds allow plain `http://` (`usesCleartextTraffic` via `expo-build-properties`),
+  so the APK, the emulator (`http://10.0.2.2:8000`) and `npm run usb` (`adb reverse`, `http://localhost:8000`)
+  can talk to the local Docker backend.
+- **production** (Play Store AAB) turns cleartext off and needs `EXPO_PUBLIC_API_URL=https://…`. The build fails
+  early with a clear error if it is missing or not `https://`. Set it as an EAS environment variable
+  for the production environment:
+  `npx eas-cli@latest env:create --environment production --name EXPO_PUBLIC_API_URL --value https://<your api host>`.
+  In the app, the server screen refuses `http://` addresses in this build, and a stored `http://` address from a
+  test install is ignored.
+
+Check what a variant resolves to with `npx expo config --type public` (for example,
+`APP_VARIANT=production EXPO_PUBLIC_API_URL=https://api.example.lk npx expo config --type public`).
 
 To bake in a server address instead of typing it, create `mobile/.env` with
 `EXPO_PUBLIC_API_URL=http://192.168.1.25:8000` before `npx expo start` or a build.

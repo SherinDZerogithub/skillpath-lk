@@ -36,6 +36,7 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## Rules
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
+- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.config.ts` and config plugins.
+- `app.config.ts` switches on `APP_VARIANT` (`development` | `preview` | `production`, set per profile in `eas.json`; unset = development). Development and preview allow cleartext `http://` for local testing (emulator `10.0.2.2`, LAN IP, `npm run usb` with `adb reverse`). Production disables it and requires `EXPO_PUBLIC_API_URL=https://…` (the config throws otherwise). At runtime use `isProduction` from `src/lib/config.ts`; `src/api/client.ts` refuses `http://` servers in production.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md

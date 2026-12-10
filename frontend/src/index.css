@@ -30,12 +30,15 @@
   --color-sun-400: #f5b82e;
   --color-sun-500: #e09d12;
   --color-sun-700: #8f5f06;
+  --color-sun-800: #734c05;
 
   --color-hib-50: #fdeef1;
   --color-hib-100: #fad5dc;
+  --color-hib-300: #f3a1b0;
   --color-hib-400: #ea6a7f;
   --color-hib-500: #e0475f;
   --color-hib-700: #a82a3f;
+  --color-hib-800: #8a2234;
 
   --color-leaf-50: #eaf7ef;
   --color-leaf-100: #cdeedb;
@@ -70,6 +73,19 @@
 }
 
 @layer components {
+  @media (pointer: coarse) {
+    .hit-44 { position: relative; }
+    .hit-44::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 44px;
+      height: 44px;
+      transform: translate(-50%, -50%);
+    }
+  }
+
   .confetti-bit { @apply absolute h-2 w-1.5; animation: burst 900ms cubic-bezier(.15,.7,.3,1) forwards; }
   .wiggle { animation: wiggle 500ms ease-in-out; }
   /* Surfaces: big sections get the large radius, items inside get smaller ones. */

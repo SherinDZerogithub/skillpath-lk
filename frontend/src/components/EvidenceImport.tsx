@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import { api } from "../api";
+import { cleanGithubUser, isValidGithubUser, stripGithubPrefix } from "../githubUser";
+import { ExternalLink, Icon } from "../ui";
 
 type Tab = "github" | "linkedin" | "certificate";
 type Evidence = { source: string; ref: string; url: string; kind: "skill" | "language" | "topic" | "text"; snippet: string };
@@ -83,8 +85,10 @@ export default function EvidenceImport({ have, githubUsername, onChanged }: {
     try {
       let r: Result;
       if (t === "github") {
-        const name = username.trim();
+        const name = cleanGithubUser(username);
         if (!name) throw new Error("Type your GitHub username first.");
+        if (!isValidGithubUser(name)) throw new Error("That doesn't look like a GitHub username.");
+        setUsername(name);
         r = await api("/profile/extract/github", { method: "POST", json: { username: name, refresh } });
         setEditingUser(false);
         onChanged();   // the username is saved to the profile
@@ -174,6 +178,8 @@ export default function EvidenceImport({ have, githubUsername, onChanged }: {
   const tabError = error?.tab === tab ? error.text : "";
   const tabNotice = notice?.tab === tab ? notice.text : "";
   const isDemo = username.startsWith("demo-");
+  const ghName = cleanGithubUser(username);
+  const ghInvalid = ghName !== "" && !isValidGithubUser(ghName);
 
   return (
     <section className="card flex min-w-0 flex-col gap-4">
@@ -197,26 +203,30 @@ export default function EvidenceImport({ have, githubUsername, onChanged }: {
       {tab === "github" && (editingUser ? (
         <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); scan(); }}>
           <label htmlFor="gh-user" className="text-sm font-medium">Your GitHub username</label>
-          <div className="flex gap-2">
-            <div className="flex flex-1 items-center rounded-lg border border-ink/20 focus-within:ring-2 focus-within:ring-brand-500">
-              <span className="flex items-center gap-1.5 border-r border-ink/10 px-3 text-sm text-ink/40">
-                <GitHubMark /> github.com/
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <div className={`flex min-w-0 flex-1 items-center rounded-lg border focus-within:ring-2 focus-within:ring-brand-500
+                             ${ghInvalid ? "border-sun-400" : "border-ink/20"}`}>
+              <span aria-hidden className="flex shrink-0 items-center gap-1.5 self-stretch border-r border-ink/10 px-3 text-sm text-ink/40">
+                <GitHubMark /><span className="hidden sm:inline">github.com/</span>
               </span>
-              <input id="gh-user" className="w-full rounded-r-lg px-3 py-2 text-sm focus:outline-none" autoComplete="off"
-                     placeholder="username" value={username} onChange={(e) => setUsername(e.target.value)} />
+              <input id="gh-user" className="min-h-11 w-full min-w-0 rounded-r-lg px-3 py-2 text-base focus:outline-none sm:text-sm"
+                     autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="text"
+                     aria-invalid={ghInvalid} aria-describedby={ghInvalid ? "gh-user-error gh-user-hint" : "gh-user-hint"}
+                     placeholder="username" value={username} onChange={(e) => setUsername(stripGithubPrefix(e.target.value))} />
             </div>
-            <button className="btn flex items-center gap-2" disabled={busy !== "" || !username.trim()}>
+            <button className="btn min-h-11 w-full sm:w-auto" disabled={busy !== "" || !ghName || ghInvalid}>
               {busy === "scan" && <Spinner />} Scan
             </button>
           </div>
-          <p className="text-xs text-ink/55">
+          {ghInvalid && <p id="gh-user-error" className="text-xs text-sun-700">That doesn't look like a GitHub username.</p>}
+          <p id="gh-user-hint" className="text-xs text-ink/55">
             Only public repositories are read: their languages, topics and README files. Nothing is posted to GitHub.
             {githubUsername && <> <button type="button" className="text-brand-600 hover:underline"
               onClick={() => { setUsername(githubUsername); setEditingUser(false); }}>Cancel</button></>}
           </p>
         </form>
       ) : (
-        <div className="flex items-center gap-3 rounded-xl border border-ink/10 p-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-ink/10 p-3">
           {isDemo ? (
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-paper text-ink/55"><GitHubMark className="h-5 w-5" /></span>
           ) : (
@@ -225,12 +235,14 @@ export default function EvidenceImport({ have, githubUsername, onChanged }: {
           )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">@{username}{isDemo && <span className="ml-2 rounded bg-sun-100 px-1.5 text-[11px] text-sun-700">demo profile</span>}</p>
-            <p className="text-xs text-ink/55">
-              {isDemo ? "Offline demo repositories" : <a className="hover:underline" href={`https://github.com/${username}`} target="_blank" rel="noreferrer">github.com/{username} ↗</a>}
-              {" · "}<button className="text-brand-600 hover:underline" onClick={() => setEditingUser(true)}>change</button>
-            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink/55">
+              {isDemo ? <span>Offline demo repositories</span>
+                : <a className="min-w-0 truncate hover:underline" href={`https://github.com/${username}`} target="_blank" rel="noreferrer">github.com/{username} ↗</a>}
+              <button type="button" className="btn-ghost min-h-8 px-3 py-1 text-xs text-brand-700 pointer-coarse:min-h-11"
+                      aria-label="Change GitHub username" onClick={() => setEditingUser(true)}>change</button>
+            </div>
           </div>
-          <button className="btn flex items-center gap-2" disabled={busy !== ""} onClick={() => scan(!!result)}>
+          <button className="btn min-h-11 w-full sm:w-auto sm:min-w-38" disabled={busy !== ""} onClick={() => scan(!!result)}>
             {busy === "scan" ? <><Spinner /> Scanning…</> : result ? "Scan again" : "Scan repositories"}
           </button>
         </div>
@@ -351,8 +363,8 @@ export default function EvidenceImport({ have, githubUsername, onChanged }: {
 
           {pending.length > 0 && (
             <div className="flex items-center gap-3 text-xs text-ink/55">
-              <button className="text-brand-600 hover:underline" onClick={() => selectAll(true)}>Tick suggested</button>
-              <button className="text-brand-600 hover:underline" onClick={() => selectAll(false)}>Untick all</button>
+              <button className="text-brand-600 hover:underline pointer-coarse:px-3 pointer-coarse:py-2" onClick={() => selectAll(true)}>Tick suggested</button>
+              <button className="text-brand-600 hover:underline pointer-coarse:px-3 pointer-coarse:py-2" onClick={() => selectAll(false)}>Untick all</button>
               <span className="ml-auto">Tick the skills that are really yours</span>
             </div>
           )}
@@ -380,8 +392,8 @@ export default function EvidenceImport({ have, githubUsername, onChanged }: {
                       <p className="mt-0.5 text-xs text-ink/55">
                         {!ambiguous && s.text.toLowerCase() !== s.options[0].label.toLowerCase() && <>Found as “{s.text}” · </>}
                         {whereFound(s)}
-                        {" · "}<button className="text-brand-600 hover:underline" onClick={() => setOpen(expanded ? null : s.key)}>
-                          {expanded ? "hide" : "show where"}</button>
+                        {" · "}<button className="text-brand-600 hover:underline pointer-coarse:px-3 pointer-coarse:py-2" onClick={() => setOpen(expanded ? null : s.key)}>
+                        {expanded ? "hide" : "show where"}</button>
                       </p>
                       {ambiguous && (
                         <div className="mt-2 flex flex-wrap gap-1.5">
@@ -389,7 +401,7 @@ export default function EvidenceImport({ have, githubUsername, onChanged }: {
                             const on = sel.includes(o.uri), had = have.has(o.uri);
                             return (
                               <button key={o.uri} disabled={had} onClick={() => toggleOption(s, o.uri)}
-                                      className={`rounded-full border px-2.5 py-1 text-xs transition disabled:opacity-50 ${on
+                                      className={`rounded-full border px-2.5 py-1 text-xs transition pointer-coarse:px-3 pointer-coarse:py-2 disabled:opacity-50 ${on
                                         ? "border-brand-600 bg-brand-600 text-white" : "border-ink/20 bg-white hover:border-brand-400"}`}>
                                 {on ? "✓ " : ""}{o.label}{had && " (have it)"}
                               </button>
@@ -402,7 +414,7 @@ export default function EvidenceImport({ have, githubUsername, onChanged }: {
                           {s.evidence.map((e) => (
                             <li key={e.ref} className="text-xs">
                               <span className="font-medium text-ink/80">
-                                {e.url ? <a className="hover:underline" href={e.url} target="_blank" rel="noreferrer">{e.ref} ↗</a> : e.ref}
+                                {e.url ? <ExternalLink url={e.url} className="hover:underline">{e.ref} ↗</ExternalLink> : e.ref}
                               </span>
                               <span className="block text-ink/55"><Highlight text={e.snippet} words={s.texts} /></span>
                             </li>
@@ -410,8 +422,8 @@ export default function EvidenceImport({ have, githubUsername, onChanged }: {
                         </ul>
                       )}
                     </div>
-                    <button className="rounded p-1 text-ink/20 hover:bg-paper hover:text-ink/65" title="Not mine, hide it"
-                            aria-label={`Hide ${s.text}`} onClick={() => patch(tab, { hidden: [...cur.hidden, s.key] })}>✕</button>
+                    <button className="hit-44 rounded p-1 text-ink/40 hover:bg-paper hover:text-ink/65" title="Not mine, hide it"
+                            aria-label={`Hide ${s.text}`} onClick={() => patch(tab, { hidden: [...cur.hidden, s.key] })}><Icon name="x" className="h-4 w-4" /></button>
                   </div>
                 </li>
               );

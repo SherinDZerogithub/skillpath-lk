@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import or_, select, update, delete
 from sqlalchemy.orm import Session
 
@@ -26,6 +26,8 @@ MAX_UPLOAD = 5 * 1024 * 1024
 MAX_LINKEDIN_ZIP = 50 * 1024 * 1024   # the full LinkedIn archive includes messages etc.
 ROADMAP_EVIDENCE = "completed roadmap milestone"
 AVATAR_COLOURS = {"sun", "brand", "hib", "leaf", "sky"}
+GITHUB_USERNAME_PATTERN = r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$"   # same rule as the web and mobile forms
+GITHUB_USERNAME = re.compile(GITHUB_USERNAME_PATTERN)
 
 
 def profile_of(db: Session, user: User) -> StudentProfile:
@@ -44,13 +46,24 @@ def confirmed_skill_uris(db: Session, user: User) -> set[str]:
 
 
 class ProfileUpdate(BaseModel):
-    full_name: str | None = None
-    github_username: str | None = None
+    # Limits match the columns (users.full_name String(200), student_profiles.github_username String(100)),
+    # so an over-long value is a 422 here instead of a database error (a 500 on PostgreSQL).
+    full_name: str | None = Field(default=None, max_length=200)
+    # Just the username: "@serini", "https://github.com/serini" or "serini/" are rejected, not stored.
+    github_username: str | None = Field(default=None, max_length=39, pattern=GITHUB_USERNAME_PATTERN)
     target_occupation_uri: str | None = None
     riasec_code: str | None = None
-    postal_code: str | None = None
+    postal_code: str | None = Field(default=None, pattern=r"^\d{5}$")   # Sri Lankan postal codes have 5 digits
     research_consent: bool | None = None
     avatar_colour: str | None = Field(default=None, pattern="^(sun|brand|hib|leaf|sky)$")
+
+    @field_validator("full_name", "github_username", "postal_code", mode="before")
+    @classmethod
+    def blank_is_none(cls, v):
+        """Trim, and treat an empty value as None, so clearing a field still works."""
+        if isinstance(v, str):
+            return v.strip() or None
+        return v
 
 
 class SkillIn(BaseModel):
@@ -119,9 +132,14 @@ def update_profile(body: ProfileUpdate, user: User = Depends(current_user), db: 
         user.full_name = data.pop("full_name")
     if "research_consent" in data:
         consent = data["research_consent"]
-        if consent and (not p.research_consent or p.research_consent_version != get_settings().research_consent_version):
+        settings = get_settings()
+        has_valid_consent = p.research_consent and p.research_consent_version == settings.research_consent_version
+        if consent and not has_valid_consent:
+            # Consent without access to the participant information sheet is not informed consent.
+            if not settings.research_info_url:
+                raise HTTPException(422, "Research consent can't be given until the information sheet is available.")
             p.research_consent_at = datetime.now(timezone.utc)
-            p.research_consent_version = get_settings().research_consent_version
+            p.research_consent_version = settings.research_consent_version
         elif not consent and p.research_consent:
             p.research_consent_at = None
     for k, v in data.items():
@@ -319,6 +337,8 @@ def extract_github(body: GitHubScanIn | None = None, user: User = Depends(curren
     body = body or GitHubScanIn()
     if body.username is not None:
         name = body.username.strip().removeprefix("@").rstrip("/").rsplit("/", 1)[-1]  # accepts a profile URL too
+        if name and not GITHUB_USERNAME.match(name):
+            raise HTTPException(400, "That doesn't look like a GitHub username.")
         p.github_username = name or None
         db.commit()
     if not p.github_username:

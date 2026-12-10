@@ -1,6 +1,7 @@
 /**
- * Hands a listing from the search list to its detail screen. The backend has no "get one listing"
- * route, so the detail screen shows the row the student tapped.
+ * Rows from the last search, kept so the listing detail screen can show the tapped row instantly
+ * (React Query initialData). The detail screen always refetches GET /marketplace/listings/{id}, so this
+ * is only a head start: after a reload it is empty and the screen simply loads the listing.
  */
 import type { Listing } from '@/api/types';
 

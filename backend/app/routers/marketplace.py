@@ -1,10 +1,11 @@
 """Objective 4: university-verified peer skill marketplace with approximate location filtering."""
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.responses import JSONResponse
 from geoalchemy2.functions import ST_Distance, ST_DWithin
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+from pydantic_core import PydanticCustomError
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
@@ -13,11 +14,14 @@ from ..config import get_settings
 from ..graph import get_graph
 from ..graph.store import GraphStore
 from ..models import (
-    Department, Listing, ListingStatus, Message, PostalLocation, Report, RequestStatus, SessionRequest, StudentProfile, User,
+    Department, Listing, ListingStatus, Message, PostalLocation, Report, RequestStatus, Role, SessionRequest, StudentProfile, User,
 )
 from ..security import current_user
 
 router = APIRouter(prefix="/marketplace", tags=["marketplace"])
+
+# Roles that may open any listing (to review reports), whatever its status.
+MODERATOR_ROLES = {Role.cgu, Role.it_admin}
 
 
 def public_name(user: User) -> str:
@@ -44,9 +48,37 @@ class ListingIn(BaseModel):
     mode: str = Field(pattern="^(online|in_person|both)$")
 
 
+class ListingPatch(BaseModel):
+    title: str | None = Field(default=None, max_length=200)
+    description: str | None = Field(default=None, max_length=4000)
+    price_lkr: float | None = Field(default=None, ge=0, le=100000)
+    mode: str | None = Field(default=None, pattern="^(online|in_person|both)$")
+    status: str | None = Field(default=None, pattern="^(active|closed)$")
+
+
+# How far a learner's clock may run ahead of the server's before a "now" time counts as past,
+# and how far ahead a session may be proposed.
+PROPOSED_TIME_DRIFT = timedelta(minutes=5)
+PROPOSED_TIME_HORIZON = timedelta(days=180)
+
+
 class RequestIn(BaseModel):
     note: str | None = Field(default=None, max_length=1000)
     proposed_time: datetime | None = None
+
+    @field_validator("proposed_time")
+    @classmethod
+    def _check_proposed_time(cls, value: datetime | None) -> datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise PydanticCustomError("proposed_time", "Send the time with a timezone.")
+        now = datetime.now(timezone.utc)
+        if value < now - PROPOSED_TIME_DRIFT:
+            raise PydanticCustomError("proposed_time", "Pick a time in the future.")
+        if value > now + PROPOSED_TIME_HORIZON:
+            raise PydanticCustomError("proposed_time", "Pick a time within the next 6 months.")
+        return value
 
 
 class MessageIn(BaseModel):
@@ -69,6 +101,30 @@ def _postal(db: Session, user: User) -> PostalLocation | None:
 def _point_of(loc: PostalLocation):
     """SQL expression for a postal location's point (keeps geography values inside PostGIS)."""
     return select(PostalLocation.point).where(PostalLocation.id == loc.id).scalar_subquery()
+
+
+def _listings_out(db: Session, graph: GraphStore, rows: list[tuple[Listing, float | None]]) -> list[dict]:
+    """Public JSON for listings, given (listing, distance in metres or None) pairs. Batches the lookups."""
+    labels = graph.skills({l.skill_uri for l, _ in rows})
+    tutor_ids = {l.tutor_id for l, _ in rows}
+    people = _public_people(db, tutor_ids)
+    completed = dict(db.execute(select(Listing.tutor_id, func.count(SessionRequest.id))
+        .join(SessionRequest, SessionRequest.listing_id == Listing.id)
+        .where(Listing.tutor_id.in_(tutor_ids), SessionRequest.status == RequestStatus.completed)
+        .group_by(Listing.tutor_id)).all()) if tutor_ids else {}
+    return [{
+        "id": l.id, "title": l.title, "description": l.description, "price_lkr": float(l.price_lkr), "mode": l.mode,
+        "skill_uri": l.skill_uri, "skill_label": labels[l.skill_uri].label if l.skill_uri in labels else l.skill_uri,
+        "area_label": l.area_label,
+        "tutor": {**people.get(l.tutor_id, {"name": "A SkillPath student", "department": None, "avatar_colour": "sun"}),
+                  "sessions_completed": completed.get(l.tutor_id, 0)},
+        "distance_km": round(distance_m / 1000, 1) if distance_m is not None else None,
+    } for l, distance_m in rows]
+
+
+def _listing_out(db: Session, graph: GraphStore, user: User, listing: Listing, distance_m: float | None) -> dict:
+    """Public JSON for one listing; the same fields search_listings returns for each row."""
+    return _listings_out(db, graph, [(listing, distance_m)])[0]
 
 
 @router.get("/location")
@@ -120,21 +176,64 @@ def search_listings(response: Response, skill_uri: str | None = None, max_price_
             q = q.where(or_(Listing.mode == "online", ST_DWithin(Listing.area, here, within_km * 1000)))
         q = q.order_by(dist.asc().nulls_last())
     rows = db.execute(q.limit(100)).all()
-    labels = graph.skills({r[0].skill_uri for r in rows})
-    tutor_ids = {r[0].tutor_id for r in rows}
-    people = _public_people(db, tutor_ids)
-    completed = dict(db.execute(select(Listing.tutor_id, func.count(SessionRequest.id))
-        .join(SessionRequest, SessionRequest.listing_id == Listing.id)
-        .where(Listing.tutor_id.in_(tutor_ids), SessionRequest.status == RequestStatus.completed)
-        .group_by(Listing.tutor_id)).all()) if tutor_ids else {}
-    return [{
-        "id": l.id, "title": l.title, "description": l.description, "price_lkr": float(l.price_lkr), "mode": l.mode,
-        "skill_uri": l.skill_uri, "skill_label": labels[l.skill_uri].label if l.skill_uri in labels else l.skill_uri,
-        "area_label": l.area_label,
-        "tutor": {**people.get(l.tutor_id, {"name": "A SkillPath student", "department": None, "avatar_colour": "sun"}),
-                  "sessions_completed": completed.get(l.tutor_id, 0)},
-        "distance_km": round(r[1] / 1000, 1) if dist is not None and len(r) > 1 and r[1] is not None else None,
-    } for r in rows for l in [r[0]]]
+    return _listings_out(db, graph, [(r[0], r[1] if dist is not None and len(r) > 1 else None) for r in rows])
+
+
+@router.get("/listings/mine")
+def my_listings(user: User = Depends(current_user), db: Session = Depends(get_db), graph: GraphStore = Depends(get_graph)):
+    rows = db.scalars(select(Listing).where(Listing.tutor_id == user.id).order_by(Listing.created_at.desc(), Listing.id.desc())).all()
+    labels = graph.skills({l.skill_uri for l in rows})
+    counts = dict(db.execute(select(SessionRequest.listing_id, func.count(SessionRequest.id))
+        .where(SessionRequest.listing_id.in_([l.id for l in rows]), SessionRequest.status.in_([RequestStatus.requested, RequestStatus.accepted]))
+        .group_by(SessionRequest.listing_id)).all()) if rows else {}
+    return [{"id": l.id, "title": l.title, "description": l.description, "skill_uri": l.skill_uri,
+             "skill_label": labels[l.skill_uri].label if l.skill_uri in labels else l.skill_uri,
+             "price_lkr": float(l.price_lkr), "mode": l.mode, "area_label": l.area_label,
+             "status": l.status.value, "created_at": l.created_at, "open_requests": counts.get(l.id, 0)} for l in rows]
+
+
+@router.get("/listings/{listing_id}")
+def get_listing(listing_id: int, user: User = Depends(current_user), db: Session = Depends(get_db), graph: GraphStore = Depends(get_graph)):
+    """One listing, as search returns it. Hidden, closed and (in free-only mode) paid listings are 404 except
+    for their owner and for moderators, who need to see reported listings."""
+    l = db.get(Listing, listing_id)
+    if l is None:
+        raise HTTPException(404, "Listing not found")
+    visible = l.status == ListingStatus.active and (get_settings().allow_paid_sessions or l.price_lkr == 0)
+    if not visible and l.tutor_id != user.id and user.role not in MODERATOR_ROLES:
+        raise HTTPException(404, "Listing not found")
+    distance_m = None
+    me = _postal(db, user)
+    if me is not None:
+        distance_m = db.scalar(select(ST_Distance(Listing.area, _point_of(me))).where(Listing.id == l.id))
+    return _listing_out(db, graph, user, l, distance_m)
+
+
+@router.patch("/listings/{listing_id}")
+def update_listing(listing_id: int, body: ListingPatch, user: User = Depends(current_user), db: Session = Depends(get_db), graph: GraphStore = Depends(get_graph)):
+    l = db.get(Listing, listing_id)
+    if l is None:
+        raise HTTPException(404, "Listing not found")
+    if l.tutor_id != user.id:
+        raise HTTPException(403, "Not your listing")
+    if l.status == ListingStatus.hidden:
+        raise HTTPException(409, "This listing was hidden by the Career Guidance Unit.")
+    values = body.model_dump(exclude_unset=True, exclude_none=True)
+    if "status" in values:
+        values["status"] = ListingStatus(values["status"])
+    if values.get("price_lkr", l.price_lkr) > 0 and not get_settings().allow_paid_sessions:
+        raise HTTPException(422, "Peer sessions are free during the test period.")
+    for key, value in values.items():
+        setattr(l, key, value)
+    if ("mode" in values or values.get("status") == ListingStatus.active):
+        loc = _postal(db, user)
+        l.area = _point_of(loc) if loc else None
+        l.area_label = f"{loc.place_name}, {loc.district}" if loc else None
+    db.commit()
+    labels = graph.skills({l.skill_uri})
+    return {"id": l.id, "title": l.title, "description": l.description, "price_lkr": float(l.price_lkr), "mode": l.mode,
+            "skill_uri": l.skill_uri, "skill_label": labels[l.skill_uri].label if l.skill_uri in labels else l.skill_uri, "area_label": l.area_label,
+            "status": l.status.value}
 
 
 @router.post("/listings/{listing_id}/requests")
@@ -181,9 +280,22 @@ def my_requests(user: User = Depends(current_user), db: Session = Depends(get_db
     return [{"id": r.id, "listing_id": l.id, "listing_title": l.title, "status": r.status.value,
              "price_lkr": float(l.price_lkr),
              "role": "tutor" if l.tutor_id == user.id else "learner", "note": r.note,
+             "proposed_time": r.proposed_time.isoformat() if r.proposed_time else None,
              "other_name": people.get(l.tutor_id if r.learner_id == user.id else r.learner_id, {}).get("name", "A SkillPath student"),
              "other_avatar_colour": people.get(l.tutor_id if r.learner_id == user.id else r.learner_id, {}).get("avatar_colour", "sun"),
              "newest_message_id": newest.get(r.id)} for r, l in rows]
+
+
+# The single source of truth for peer-session status changes. The web and mobile apps mirror this table
+# (frontend/src/pages/Marketplace.tsx, mobile/src/lib/marketplace.ts) only to decide which buttons to show.
+# Who may make each change is checked separately: the tutor accepts, declines and completes; the learner cancels.
+ALLOWED_TRANSITIONS: dict[RequestStatus, frozenset[RequestStatus]] = {
+    RequestStatus.requested: frozenset({RequestStatus.accepted, RequestStatus.declined, RequestStatus.cancelled}),
+    RequestStatus.accepted: frozenset({RequestStatus.completed, RequestStatus.cancelled}),
+    RequestStatus.completed: frozenset(),
+    RequestStatus.declined: frozenset(),
+    RequestStatus.cancelled: frozenset(),
+}
 
 
 @router.post("/requests/{request_id}/status")
@@ -195,6 +307,10 @@ def set_request_status(request_id: int, status: RequestStatus, user: User = Depe
         raise HTTPException(403, "Only the tutor can do that")
     if status == RequestStatus.cancelled and user.id != req.learner_id:
         raise HTTPException(403, "Only the learner can cancel")
+    if req.status == status:
+        return {"ok": True}
+    if status not in ALLOWED_TRANSITIONS[req.status]:
+        raise HTTPException(409, f"This session is already {req.status.value}.")
     req.status = status
     db.commit()
     return {"ok": True}

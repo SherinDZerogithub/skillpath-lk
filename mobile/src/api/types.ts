@@ -156,8 +156,9 @@ export interface SalarySummary {
   sufficient: boolean;
   includes_demo: boolean;
   latest_observation: string | null;
-  period: string;
-  gross_or_net: string;
+  /** 'mixed' when the approved observations for this level use different periods. */
+  period: 'month' | 'year' | 'mixed';
+  gross_or_net: 'gross' | 'net' | 'mixed';
 }
 
 export interface Listing {
@@ -181,6 +182,15 @@ export interface ListingIn {
   mode: ListingMode;
 }
 
+export interface MyListing extends ListingIn {
+  id: number;
+  skill_label: string;
+  area_label: string | null;
+  status: 'active' | 'hidden' | 'closed';
+  created_at: string;
+  open_requests: number;
+}
+
 export interface MarketplaceLocation {
   status: 'ok' | 'missing' | 'unknown';
   area_label: string | null;
@@ -193,9 +203,13 @@ export interface SessionRequestRow {
   status: RequestStatus;
   role: 'tutor' | 'learner';
   note: string | null;
+  /** ISO 8601 with timezone, or null when the learner didn't propose a time. */
+  proposed_time: string | null;
   other_name: string;
   other_avatar_colour: AvatarColour;
   price_lkr: number;
+  /** Highest message id in this conversation, or null when there are no messages yet. */
+  newest_message_id: number | null;
 }
 
 export interface ChatMessage {
@@ -223,6 +237,18 @@ export interface ReviewQueue {
   salaries: Row[];
   resources: Row[];
   reports: Row[];
+}
+
+/** One recent CGU decision from GET /cgu/history. status: approved | rejected | actioned | dismissed | hidden … */
+export interface ReviewHistoryRow {
+  id: number;
+  kind: string;
+  target: string | null;
+  status: string;
+  reason: string | null;
+  summary: string;
+  reviewer_name: string;
+  created_at: string | null;
 }
 
 export interface AdminUser {

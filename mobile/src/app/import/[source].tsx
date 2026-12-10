@@ -3,12 +3,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as DocumentPicker from 'expo-document-picker';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import type { PickedFile } from '@/api/client';
 import * as Api from '@/api/endpoints';
 import type { ConfirmItem, ExtractionResult, SkillSource, Suggestion } from '@/api/types';
 import { methodLabel } from '@/lib/format';
+import { linkHost, openExternal } from '@/lib/openLink';
 import { Badge, Button, Card, Checkbox, Empty, ErrorBox, Field, H2, Loading, P, Row, Screen, Segmented } from '@/ui/components';
 import { colors } from '@/ui/theme';
 
@@ -112,7 +113,7 @@ function LinkedInForm({ onResult }: { onResult: (r: ExtractionResult) => void })
             Positions, Certifications, Education), or your profile's “Save to PDF” file. Up to 50 MB.
           </P>
           <Button title="Choose ZIP or PDF" icon="cloud-upload-outline" onPress={() => runFile.mutate()} loading={runFile.isPending} />
-          <Pressable onPress={() => Linking.openURL('https://www.linkedin.com/mypreferences/d/download-my-data')}>
+          <Pressable accessibilityRole="link" accessibilityHint="Opens linkedin.com in your browser" onPress={() => openExternal('https://www.linkedin.com/mypreferences/d/download-my-data')}>
             <Text style={{ color: colors.primary, fontWeight: '600' }}>Open LinkedIn's data download page</Text>
           </Pressable>
         </>
@@ -193,7 +194,7 @@ function Review({ result, source, haveUris, onAgain }: { result: ExtractionResul
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
           <H2>{result.suggestions.length} possible skills</H2>
-          <Badge tone="gold" label={methodLabel(result.method)} />
+          <Badge tone="optional" label={methodLabel(result.method)} />
         </Row>
         <P muted small>
           From {result.documents.length} document(s). Ticked items are the obvious matches; check the rest yourself. Tap a card to see where it was found.
@@ -229,9 +230,7 @@ function Review({ result, source, haveUris, onAgain }: { result: ExtractionResul
                   <View key={e.ref} style={{ backgroundColor: colors.bg, padding: 10, borderRadius: 8, gap: 2 }}>
                     <Text style={{ fontSize: 12, fontWeight: '700', color: colors.muted }}>{e.ref}</Text>
                     <Text style={{ fontSize: 13, color: colors.text }}>{e.snippet}</Text>
-                    {e.url && (
-                      <Text style={{ fontSize: 12, color: colors.primary }} onPress={() => Linking.openURL(e.url!)}>Open source</Text>
-                    )}
+                    {e.url && <SourceLink url={e.url} />}
                   </View>
                 ))}
               </View>
@@ -250,5 +249,24 @@ function Review({ result, source, haveUris, onAgain }: { result: ExtractionResul
       />
       <Button title="Start over" variant="ghost" onPress={onAgain} />
     </View>
+  );
+}
+
+/** "Open source" on imported evidence: host shown, only http(s) is tappable. */
+function SourceLink({ url }: { url: string }) {
+  const host = linkHost(url);
+  if (!host) {
+    return (
+      <Row style={{ flexWrap: 'wrap' }}>
+        <Text selectable style={{ fontSize: 12, color: colors.muted, flexShrink: 1 }}>{url}</Text>
+        <Badge tone="missing" label="invalid link" />
+      </Row>
+    );
+  }
+  return (
+    <Text accessibilityRole="link" accessibilityHint={`Opens ${host} in your browser`}
+      style={{ fontSize: 12, color: colors.primary }} onPress={() => openExternal(url)}>
+      Open source<Text style={{ color: colors.muted }}> · {host}</Text>
+    </Text>
   );
 }

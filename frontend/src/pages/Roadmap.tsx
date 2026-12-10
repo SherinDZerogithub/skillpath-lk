@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api, Career, qs, Skill } from "../api";
-import { Confetti, EVIDENCE_SOURCES, Icon, PageHeader, Ring, SkillsInfo, useToast } from "../ui";
+import { Confetti, EVIDENCE_SOURCES, Icon, LoadError, PageHeader, Ring, SkillsInfo, useToast } from "../ui";
 import SkillMap, { MapNode } from "../components/SkillMap";
 import SuggestResource from "../components/SuggestResource";
 
@@ -16,22 +16,59 @@ const STATES: { id: Status; label: string }[] = [
 
 export default function RoadmapPage() {
   const toast = useToast();
+  const confirmTitleId = useId();
+  const confirmDescriptionId = useId();
+  const notYetRef = useRef<HTMLButtonElement>(null);
+  const confirmRef = useRef<HTMLButtonElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   const [params, setParams] = useSearchParams();
   const [careers, setCareers] = useState<Career[]>([]);
+  const [careersLoading, setCareersLoading] = useState(true);
+  const [careersError, setCareersError] = useState("");
   const [goal, setGoal] = useState<string | null | undefined>(undefined);   // undefined = profile not loaded yet
   // Wait for the profile before falling back, so the page doesn't load one roadmap and then jump to the goal.
   const occ = params.get("occupation") ?? (goal === undefined ? undefined : goal ?? careers[0]?.uri);
   const [rm, setRm] = useState<Roadmap | null>(null);
+  const [rmLoading, setRmLoading] = useState(true);
+  const [rmError, setRmError] = useState("");
   const [status, setStatus] = useState<Record<string, Status>>({});
+  const statusRef = useRef(status);
   const [optional, setOptional] = useState(false);
-  const [justDone, setJustDone] = useState<string | null>(null);
+  const [celebration, setCelebration] = useState<{ uri: string; at: number } | null>(null);
+  const occRef = useRef(occ);
+  const optionalRef = useRef(optional);
+  const loadSeq = useRef(0);
+  const reloadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mounted = useRef(false);
+  occRef.current = occ;
+  optionalRef.current = optional;
+  statusRef.current = status;
 
   const [stepCheer, setStepCheer] = useState<number | null>(null);
   const [have, setHave] = useState<Skill[]>([]);
   const [evidenceBySkill, setEvidenceBySkill] = useState<Map<string, string[]>>(new Map());
   const [skillLabels, setSkillLabels] = useState<Map<string, string>>(new Map());
+  const rememberLabels = (pairs: [string, string][]) => {
+    setSkillLabels((current) => {
+      let next: Map<string, string> | undefined;
+      for (const [uri, label] of pairs) {
+        if (label && label !== uri && !current.has(uri)) {
+          next ??= new Map(current);
+          next.set(uri, label);
+        }
+      }
+      return next ?? current;
+    });
+  };
   const [pendingDone, setPendingDone] = useState<{ uri: string; label: string } | null>(null);
-  const [suggesting, setSuggesting] = useState<Skill | null>(null);
+  useEffect(() => {
+    if (pendingDone) notYetRef.current?.focus();
+  }, [pendingDone]);
+  const closeDoneConfirmation = () => {
+    setPendingDone(null);
+    returnFocusRef.current?.focus();
+    returnFocusRef.current = null;
+  };
   const view = params.get("view") === "list" ? "list" : "map";
   const setParam = (k: string, v: string | null) => {
     const next = new URLSearchParams(params);
@@ -39,12 +76,20 @@ export default function RoadmapPage() {
     if (k === "occupation") next.delete("skill");
     setParams(next, { replace: true });
   };
+  const loadCareers = () => {
+    setCareersError(""); setCareersLoading(true);
+    api<Career[]>("/careers").then(setCareers).catch((e: unknown) => setCareersError((e as Error).message)).finally(() => setCareersLoading(false));
+  };
   useEffect(() => {
-    api<Career[]>("/careers").then(setCareers);
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  useEffect(() => {
+    loadCareers();
     api<Profile>("/profile").then((p) => {
       setGoal(p.target_occupation_uri);
       const evidence = new Map<string, string[]>();
-      setSkillLabels(new Map(p.skills.map((s) => [s.skill_uri, s.label ?? s.skill_uri])));
+      rememberLabels(p.skills.map((s) => [s.skill_uri, s.label ?? s.skill_uri]));
       p.skills.forEach(({ skill_uri, source }) => {
         if (!EVIDENCE_SOURCES.has(source)) return;
         const sources = evidence.get(skill_uri) ?? [];
@@ -55,36 +100,87 @@ export default function RoadmapPage() {
     }).catch(() => setGoal(null));
   }, []);
   const load = () => {
-    if (!occ) return;
-    api<Roadmap>("/careers/roadmap" + qs({ occupation_uri: occ, include_optional: optional })).then(setRm);
-    api<Record<string, Status>>("/profile/milestones" + qs({ occupation_uri: occ })).then(setStatus);
-    api<{ have_essential: Skill[]; have_optional: Skill[] }>("/careers/gap" + qs({ occupation_uri: occ }))
-      .then((g) => setHave(optional ? [...g.have_essential, ...g.have_optional] : g.have_essential)).catch(() => {});
+    const requestedOcc = occRef.current;
+    const requestedOptional = optionalRef.current;
+    const seq = ++loadSeq.current;
+    const isCurrent = () => seq === loadSeq.current
+      && requestedOcc === occRef.current && requestedOptional === optionalRef.current;
+    if (!requestedOcc) { setRmLoading(true); return; }
+    setRm(null); setRmError(""); setRmLoading(true);
+    api<Roadmap>("/careers/roadmap" + qs({ occupation_uri: requestedOcc, include_optional: requestedOptional })).then((r) => {
+      if (!isCurrent()) return;
+      rememberLabels(r.steps.flatMap((step) => step.map((s) => [s.uri, s.label] as [string, string])));
+      setRm(r);
+    })
+      .catch((e: unknown) => { if (isCurrent()) setRmError((e as Error).message); })
+      .finally(() => { if (isCurrent()) setRmLoading(false); });
+    api<Record<string, Status>>("/profile/milestones" + qs({ occupation_uri: requestedOcc }))
+      .then((result) => { if (isCurrent()) setStatus(result); }).catch(() => {});
+    api<{ have_essential: Skill[]; have_optional: Skill[] }>("/careers/gap" + qs({ occupation_uri: requestedOcc }))
+      .then((g) => {
+        if (!isCurrent()) return;
+        rememberLabels([...g.have_essential, ...g.have_optional].map((s) => [s.uri, s.label]));
+        setHave(requestedOptional ? [...g.have_essential, ...g.have_optional] : g.have_essential);
+      }).catch(() => {});
   };
-  useEffect(load, [occ, optional]);
+  const loadRef = useRef(load);
+  loadRef.current = load;
+  useEffect(() => {
+    if (reloadTimer.current !== null) {
+      clearTimeout(reloadTimer.current);
+      reloadTimer.current = null;
+    }
+    load();
+    return () => {
+      ++loadSeq.current;
+      if (reloadTimer.current !== null) {
+        clearTimeout(reloadTimer.current);
+        reloadTimer.current = null;
+      }
+    };
+  }, [occ, optional]);
 
   async function setTo(uri: string, label: string, s: Status, confirmed = false) {
-    if (s === "completed" && !confirmed) { setPendingDone({ uri, label }); return; }
-    setPendingDone(null);
-    const before = status[uri] ?? "not_started";
-    if (before === s) return;
-    setStatus((m) => ({ ...m, [uri]: s }));            // feels instant; the server confirms below
+    rememberLabels([[uri, label]]);
+    if (s === "completed" && !confirmed) {
+      returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setPendingDone({ uri, label });
+      return;
+    }
+    if (confirmed) closeDoneConfirmation();
+    else setPendingDone(null);
+    const occupation = occ;
+    const before = statusRef.current[uri] ?? "not_started";
+    if (before === s && occRef.current === occupation) return;
+    if (occRef.current === occupation) setStatus((m) => ({ ...m, [uri]: s })); // feels instant; the server confirms below
     const step = rm?.steps.findIndex((st) => st.some((x) => x.uri === uri)) ?? -1;
     const stepNowDone = s === "completed" && step >= 0
       && rm!.steps[step].every((x) => x.uri === uri || status[x.uri] === "completed");
-    if (s === "completed") { setJustDone(uri); if (stepNowDone) setStepCheer(step); }
+    if (s === "completed") { setCelebration({ uri, at: Date.now() }); if (stepNowDone) setStepCheer(step); }
     try {
-      await api("/profile/milestones", { method: "PUT", json: { occupation_uri: occ, skill_uri: uri, status: s } });
+      await api("/profile/milestones", { method: "PUT", json: { occupation_uri: occupation, skill_uri: uri, status: s } });
       if (s === "completed") {
         toast(`${label} marked done. Added to My skills as self-reported.`, "ok", {
-          label: "Undo", run: () => { void setTo(uri, label, "in_progress", true); },
+          label: "Undo", run: () => { void setTo(uri, label, before, true); },
         });
         // Completed skills join the profile and drop off the roadmap; let the celebration play first.
-        setTimeout(load, 1100);
-      } else load();
+        if (mounted.current) {
+          if (reloadTimer.current !== null) clearTimeout(reloadTimer.current);
+          reloadTimer.current = setTimeout(() => {
+            reloadTimer.current = null;
+            if (mounted.current) loadRef.current();
+          }, 1100);
+        }
+      } else {
+        if (confirmed) {
+          const restoredLabel = STATES.find((state) => state.id === s)?.label ?? s;
+          toast(`${label} moved back to ${restoredLabel}`, "info");
+        }
+        load();
+      }
     } catch (e) {
-      setStatus((m) => ({ ...m, [uri]: before }));
-      if (s === "completed") { setJustDone(null); setStepCheer(null); }
+      if (occRef.current === occupation) setStatus((m) => ({ ...m, [uri]: before }));
+      if (s === "completed") { setCelebration(null); setStepCheer(null); }
       toast((e as Error).message, "error");
     }
   }
@@ -113,7 +209,6 @@ export default function RoadmapPage() {
 
   return (
     <>
-      {suggesting && <SuggestResource skillUri={suggesting.uri} label={suggesting.label} />}
       <PageHeader title="Your roadmap"
         aside={
           <div className="inline-flex rounded-full bg-white p-1 shadow-sm ring-1 ring-ink/8" role="tablist" aria-label="Roadmap view">
@@ -168,19 +263,32 @@ export default function RoadmapPage() {
       {view === "map" && rm && career && (mapNodes.length > 0) && (
         <div className="mb-10">
           <SkillMap key={occ} career={career.display_name} nodes={mapNodes} focus={params.get("skill")}
-                    onSet={(uri, label, st) => setTo(uri, label, st)} onSuggest={(uri, label) => setSuggesting({ uri, label })} />
+                    celebrate={celebration} onSet={(uri, label, st) => setTo(uri, label, st)} />
         </div>
       )}
 
       {pendingDone && (
-        <div role="dialog" aria-label={`Confirm marking ${pendingDone.label} done`} className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-lg rounded-2xl border border-ink/10 bg-white p-4 shadow-xl sm:bottom-8">
-          <p className="font-semibold">Mark {pendingDone.label} as done?</p>
-          <p className="mt-1 text-sm text-ink/65">It'll be added to My skills as self-reported and count toward your career match. You can undo it any time.</p>
-          <div className="mt-3 flex justify-end gap-2">
-            <button className="btn-ghost" onClick={() => setPendingDone(null)}>Not yet</button>
-            <button className="btn" onClick={() => setTo(pendingDone.uri, pendingDone.label, "completed", true)}>Yes, I've learned it</button>
+        <>
+          <div aria-hidden="true" onClick={closeDoneConfirmation} className="fixed inset-0 z-[44] bg-ink/20 sm:hidden" />
+          <div role="alertdialog" aria-modal="true" aria-labelledby={confirmTitleId} aria-describedby={confirmDescriptionId}
+               onKeyDown={(e) => {
+                 if (e.key === "Escape") { e.preventDefault(); closeDoneConfirmation(); }
+                 if (e.key === "Tab") {
+                   const first = notYetRef.current;
+                   const last = confirmRef.current;
+                   if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+                   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+                 }
+               }}
+               className="fixed inset-x-4 bottom-24 z-[45] mx-auto max-w-lg rounded-2xl border border-ink/10 bg-white p-4 shadow-xl sm:bottom-8">
+            <p id={confirmTitleId} className="font-semibold">Mark {pendingDone.label} as done?</p>
+            <p id={confirmDescriptionId} className="mt-1 text-sm text-ink/65">It'll be added to My skills as self-reported and count toward your career match. You can undo it any time.</p>
+            <div className="mt-3 flex justify-end gap-2">
+              <button ref={notYetRef} className="btn-ghost" onClick={closeDoneConfirmation}>Not yet</button>
+              <button ref={confirmRef} className="btn" onClick={() => setTo(pendingDone.uri, pendingDone.label, "completed", true)}>Yes, I've learned it</button>
+            </div>
           </div>
-        </div>
+        </>
       )}
 
       {view === "list" && rm && !rm.ordered_by_prerequisites && rm.steps.length > 0 && (
@@ -211,7 +319,7 @@ export default function RoadmapPage() {
                 </div>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {step.map((s) => (
-                    <SkillCard key={s.uri} skill={s} status={status[s.uri] ?? "not_started"} celebrate={justDone === s.uri} onSuggest={setSuggesting}
+                    <SkillCard key={s.uri} skill={s} status={status[s.uri] ?? "not_started"} celebrate={celebration?.uri === s.uri}
                                onSet={(st) => setTo(s.uri, s.label, st)} />
                   ))}
                 </div>
@@ -236,8 +344,8 @@ export default function RoadmapPage() {
           <ul className="mt-3 space-y-2">
             {completedUris.map((uri) => (
               <li key={uri} className="flex items-center justify-between gap-3 rounded-xl bg-leaf-50 px-3 py-2">
-                <span className="font-medium">{skillLabels.get(uri) ?? all.find((s) => s.uri === uri)?.label ?? uri}</span>
-                <button className="text-sm font-semibold text-brand-700 hover:underline" onClick={() => setTo(uri, skillLabels.get(uri) ?? uri, "in_progress")}>Mark not done</button>
+                <span className="font-medium">{skillLabels.get(uri) ?? all.find((s) => s.uri === uri)?.label ?? "Skill (name unavailable)"}</span>
+                <button className="text-sm font-semibold text-brand-700 hover:underline" onClick={() => setTo(uri, skillLabels.get(uri) ?? all.find((s) => s.uri === uri)?.label ?? "Skill (name unavailable)", "in_progress")}>Mark not done</button>
               </li>
             ))}
           </ul>
@@ -251,13 +359,15 @@ export default function RoadmapPage() {
           <p className="muted">{optional ? "Pick another career to explore, or put these skills to work in a project." : "Turn on nice-to-have skills to keep growing, or pick another career."}</p>
         </div>
       )}
-      {!rm && <div className="space-y-4">{[0, 1].map((i) => <div key={i} className="h-48 animate-pulse rounded-3xl bg-ink/5" />)}</div>}
+      {careersError ? <LoadError message={careersError} onRetry={loadCareers} retrying={careersLoading} /> : careersLoading ? <div className="space-y-4" aria-label="Loading careers">{[0, 1].map((i) => <div key={i} className="h-20 animate-pulse rounded-3xl bg-ink/5" />)}</div>
+        : rmError ? <LoadError message={rmError} onRetry={load} retrying={rmLoading} />
+        : !rm && rmLoading && <div className="space-y-4">{[0, 1].map((i) => <div key={i} className="h-48 animate-pulse rounded-3xl bg-ink/5" />)}</div>}
     </>
   );
 }
 
-function SkillCard({ skill, status, celebrate, onSet, onSuggest }: {
-  skill: Step[number]; status: Status; celebrate: boolean; onSet: (s: Status) => void; onSuggest: (skill: Skill) => void;
+function SkillCard({ skill, status, celebrate, onSet }: {
+  skill: Step[number]; status: Status; celebrate: boolean; onSet: (s: Status) => void;
 }) {
   const [showAll, setShowAll] = useState(false);
   const res = showAll ? skill.resources : skill.resources.slice(0, 2);
@@ -277,7 +387,7 @@ function SkillCard({ skill, status, celebrate, onSet, onSuggest }: {
           const onCls = st.id === "completed" ? "bg-leaf-500 text-white" : st.id === "in_progress" ? "bg-sun-400 text-ink" : "bg-white text-ink shadow-sm";
           return (
             <button key={st.id} aria-pressed={on} onClick={() => onSet(st.id)}
-                    className={`rounded-full py-1.5 text-xs font-semibold transition ${on ? onCls : "text-ink/50 hover:text-ink"}`}>{st.label}</button>
+                    className={`rounded-full py-1.5 text-xs font-semibold transition pointer-coarse:py-2.5 pointer-coarse:text-sm ${on ? onCls : "text-ink/50 hover:text-ink"}`}>{st.label}</button>
           );
         })}
       </div>

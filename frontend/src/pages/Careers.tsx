@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, qs, Skill } from "../api";
 import SuggestResource from "../components/SuggestResource";
-import { CAREER_INFO, Confetti, EVIDENCE_SOURCES, EvidenceBadge, Icon, PageHeader, Ring, SkillsInfo, groupOf, useToast } from "../ui";
+import { CAREER_INFO, Confetti, EVIDENCE_SOURCES, EvidenceBadge, Icon, LoadError, PageHeader, Ring, SkillsInfo, groupOf, useMediaQuery, useToast } from "../ui";
 
 type Row = { occupation_uri: string; display_name: string; essential_coverage: number; missing_essential: number };
 type ProfileSkill = { skill_uri: string; source: string; origin?: string };
@@ -17,19 +17,32 @@ const lkr = (n: number | null) => (n == null ? "–" : "Rs. " + Math.round(n).to
 
 export default function Careers() {
   const [rows, setRows] = useState<Row[]>([]);
+  const [listLoading, setListLoading] = useState(true);
+  const [listError, setListError] = useState("");
   const [sel, setSel] = useState<string | null>(null);
   const [gap, setGap] = useState<Gap | null>(null);
-  const [salary, setSalary] = useState<Salary[]>([]);
+  const [salary, setSalary] = useState<Salary[] | null>(null);
+  const [detailError, setDetailError] = useState(false);
+  const [salaryError, setSalaryError] = useState(false);
+  const [reloadDetails, setReloadDetails] = useState(0);
   const [salaryScale, setSalaryScale] = useState<number | null>(null);
   const [next, setNext] = useState<RoadmapStep>([]);
   const [goal, setGoal] = useState<string | null>(null);
   const [cheer, setCheer] = useState(0);
   const [evidenceBySkill, setEvidenceBySkill] = useState<Map<string, string[]>>(new Map());
   const [roadmapBySkill, setRoadmapBySkill] = useState<Set<string>>(new Set());
+  const detailRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLElement>(null);
+  const selectedButtonRef = useRef<HTMLButtonElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const [tapRequest, setTapRequest] = useState(0);
+  const pendingMobileFocus = useRef(false);
   const nav = useNavigate();
   const toast = useToast();
 
-  useEffect(() => {
+  const loadCareers = () => {
+    setListError("");
+    setListLoading(true);
     api<{ max_lkr: number | null }>("/careers/salary/scale").then((r) => setSalaryScale(r.max_lkr)).catch(() => setSalaryScale(null));
     Promise.all([api<Row[]>("/careers/compare"), api<Profile>("/profile").catch(() => null)]).then(([r, prof]) => {
       setRows(r);
@@ -47,8 +60,9 @@ export default function Careers() {
       setRoadmapBySkill(roadmap);
       setGoal(prof?.target_occupation_uri ?? null);
       setSel(prof?.target_occupation_uri ?? r[0]?.occupation_uri ?? null);   // open the student's goal first
-    });
-  }, []);
+    }).catch((e: unknown) => setListError((e as Error).message)).finally(() => setListLoading(false));
+  };
+  useEffect(() => { loadCareers(); }, []);
 
   async function toggleGoal(uri: string, name: string) {
     const next = goal === uri ? null : uri;
@@ -59,14 +73,46 @@ export default function Careers() {
       else toast("Goal cleared. Pick another whenever you like.", "info");
     } catch (e) { setGoal(goal); toast((e as Error).message, "error"); }
   }
+  useLayoutEffect(() => {
+    if (!sel) return;
+    setGap(null);
+    setSalary(null);
+    setNext([]);
+    setDetailError(false);
+    setSalaryError(false);
+  }, [sel]);
+
   useEffect(() => {
     if (!sel) return;
-    setNext([]);
-    api<{ steps: RoadmapStep[] }>("/careers/roadmap" + qs({ occupation_uri: sel, include_optional: false }))
-      .then((r) => setNext((r.steps[0] ?? []).slice(0, 3))).catch(() => {});
-    api<Gap>("/careers/gap" + qs({ occupation_uri: sel })).then(setGap);
-    api<Salary[]>("/careers/salary" + qs({ occupation_uri: sel })).then(setSalary);
-  }, [sel]);
+    const controller = new AbortController();
+    const { signal } = controller;
+    api<{ steps: RoadmapStep[] }>("/careers/roadmap" + qs({ occupation_uri: sel, include_optional: false }), { signal })
+      .then((r) => { if (!signal.aborted) setNext((r.steps[0] ?? []).slice(0, 3)); }).catch(() => {});
+    api<Gap>("/careers/gap" + qs({ occupation_uri: sel }), { signal })
+      .then((r) => { if (!signal.aborted) setGap(r); })
+      .catch((e: unknown) => { if (!signal.aborted && (e as Error).name !== "AbortError") setDetailError(true); });
+    api<Salary[]>("/careers/salary" + qs({ occupation_uri: sel }), { signal })
+      .then((r) => { if (!signal.aborted) setSalary(r); })
+      .catch((e: unknown) => { if (!signal.aborted && (e as Error).name !== "AbortError") setSalaryError(true); });
+    return () => controller.abort();
+  }, [sel, reloadDetails]);
+
+  const scrollBehavior = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" as const : "smooth" as const;
+  useEffect(() => {
+    if (!tapRequest || !window.matchMedia("(max-width: 1023px)").matches) return;
+    pendingMobileFocus.current = true;
+    requestAnimationFrame(() => detailRef.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() }));
+  }, [tapRequest]);
+  useEffect(() => {
+    if (pendingMobileFocus.current && headingRef.current) {
+      headingRef.current.focus({ preventScroll: true });
+      pendingMobileFocus.current = false;
+    }
+  }, [sel, gap, detailError]);
+  function backToCareers() {
+    listRef.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
+    selectedButtonRef.current?.focus({ preventScroll: true });
+  }
 
   const current = rows.find((r) => r.occupation_uri === sel);
   const topCoverage = Math.max(0, ...rows.map((r) => r.essential_coverage));
@@ -89,14 +135,14 @@ export default function Careers() {
       <PageHeader title="Which IT career sounds like you?"
         subtitle={`${rows.length ? `${rows.length} ` : ""}IT careers, explained in plain words, with Sri Lankan salary data where available. Each circle shows what percentage of that career's core skills you already have. Low numbers are normal in first year.`} />
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[340px_1fr]">
-        <section className="card p-3 lg:sticky lg:top-24">
+      {listError && !rows.length ? <LoadError message={listError} onRetry={loadCareers} retrying={listLoading} /> : listLoading && !rows.length ? <div className="space-y-3" aria-label="Loading careers">{[0,1,2,3,4].map((i) => <div key={i} className="h-20 animate-pulse rounded-2xl bg-ink/5" />)}</div> : <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[340px_1fr]">
+        <section ref={listRef} className="card p-3 lg:sticky lg:top-24">
           <ol className="max-h-88 space-y-1 overflow-auto lg:max-h-none">
             {rows.map((r) => {
               const on = sel === r.occupation_uri;
               return (
                 <li key={r.occupation_uri}>
-                  <button onClick={() => setSel(r.occupation_uri)} aria-current={on}
+                  <button ref={on ? selectedButtonRef : undefined} onClick={() => { setSel(r.occupation_uri); setTapRequest((n) => n + 1); }} aria-current={on}
                           className={`flex w-full items-center gap-3 rounded-2xl p-2.5 text-left transition ${on ? "bg-brand-600 text-white" : "hover:bg-paper"}`}>
                     <Ring value={r.essential_coverage} size={46} stroke={4} tone={on ? "light" : "brand"} aria-label={`${Math.round(r.essential_coverage * 100)}% of core skills`}>
                       <span className="text-[10px] font-bold">{Math.round(r.essential_coverage * 100)}%</span>
@@ -119,6 +165,24 @@ export default function Careers() {
           </ol>
         </section>
 
+        <div ref={detailRef} className="scroll-mt-32 lg:scroll-mt-24">
+        {sel && current && <button type="button" onClick={backToCareers} className="mb-3 text-sm font-semibold text-brand-700 underline lg:hidden">← All careers</button>}
+        {sel && current && !gap && !detailError && (
+          <section key={sel} aria-label="Loading career details" className="card animate-pulse space-y-5 rounded-3xl p-6 sm:p-8">
+            <div className="flex items-center gap-5">
+              <div className="h-28 w-28 shrink-0 rounded-full bg-ink/5" />
+              <div className="min-w-0 flex-1 space-y-3"><div className="h-8 w-2/3 rounded-xl bg-ink/5" /><div className="h-4 w-full rounded-lg bg-ink/5" /><div className="h-4 w-4/5 rounded-lg bg-ink/5" /></div>
+            </div>
+            <div className="h-28 rounded-2xl bg-ink/5" />
+            <div className="h-48 rounded-2xl bg-ink/5" />
+          </section>
+        )}
+        {sel && current && detailError && (
+          <section key={sel} className="card rounded-3xl p-6 sm:p-8" role="alert">
+            <p className="font-semibold">We couldn't load this career's details.</p>
+            <button className="btn mt-4" onClick={() => { setGap(null); setSalary(null); setNext([]); setDetailError(false); setSalaryError(false); setReloadDetails((n) => n + 1); }}>Try again</button>
+          </section>
+        )}
         {gap && current && (
           <section key={sel} className="card animate-page space-y-7 p-0">
             {/* Hero */}
@@ -132,7 +196,7 @@ export default function Careers() {
                 </Ring>
                 <SkillsInfo />
                 <div className="min-w-0 flex-1">
-                  <h2 className="display flex items-center gap-2 text-3xl">
+                  <h2 ref={headingRef} tabIndex={-1} className="display flex items-center gap-2 text-3xl">
                     <span className="grid h-10 w-10 place-items-center rounded-xl bg-white text-brand-600 shadow-sm"><Icon name={info?.icon ?? "grid"} className="h-5 w-5" /></span>
                     {current.display_name}
                   </h2>
@@ -182,12 +246,14 @@ export default function Careers() {
             {/* Salary */}
             <div className="px-6 sm:px-8">
               <div className="mb-3 flex flex-wrap items-center gap-2">
-                <h3 className="font-display text-lg font-bold">{(salary.filter((s) => s.sufficient).length ? salary.filter((s) => s.sufficient) : salary).some((s) => s.period !== "month") ? "Salary in Sri Lanka" : "Monthly salary in Sri Lanka"}</h3>
-                {salary.some((s) => s.sufficient) && (salary.filter((s) => s.sufficient).some((s) => s.includes_demo)
+                <h3 className="font-display text-lg font-bold">{((salary ?? []).filter((s) => s.sufficient).length ? (salary ?? []).filter((s) => s.sufficient) : salary ?? []).some((s) => s.period !== "month") ? "Salary in Sri Lanka" : "Monthly salary in Sri Lanka"}</h3>
+                {(salary ?? []).some((s) => s.sufficient) && ((salary ?? []).filter((s) => s.sufficient).some((s) => s.includes_demo)
                   ? <span className="chip bg-sun-100 text-sun-700">Demo figures, not real</span>
                   : <span className="chip bg-leaf-50 text-leaf-700"><Icon name="check" className="mr-1 inline h-3.5 w-3.5" />Verified by the CGU</span>)}
               </div>
-              <SalaryBars rows={salary.filter((s) => s.sufficient)} sharedMax={salaryScale} />
+              {salary === null ? <div aria-label="Loading salary data" className="h-24 animate-pulse rounded-2xl bg-ink/5" />
+                : salaryError ? <p className="rounded-2xl bg-paper p-4 text-sm text-ink/55">Salary data couldn't be loaded.</p>
+                : <SalaryBars rows={salary.filter((s) => s.sufficient)} sharedMax={salaryScale} />}
             </div>
 
             {/* Skill board */}
@@ -234,7 +300,8 @@ export default function Careers() {
             </div>
           </section>
         )}
-      </div>
+        </div>
+      </div>}
     </>
   );
 }
@@ -256,7 +323,8 @@ function SalaryBars({ rows, sharedMax }: { rows: Salary[]; sharedMax: number | n
   const levelNames: Record<string, string> = { entry: "Entry level", mid: "Mid level", senior: "Senior" };
   const levelName = (level: string) => levelNames[level] ?? level;
   const includesDemo = rows.some((row) => row.includes_demo);
-  const observations = rows.reduce((sum, row) => sum + (includesDemo ? row.observations : row.real_observations), 0);
+  const sourceCount = (row: Salary) => row.includes_demo ? row.observations : row.real_observations;
+  const observations = rows.reduce((sum, row) => sum + sourceCount(row), 0);
   const periodValues = new Set(rows.map((row) => row.period));
   const payValues = new Set(rows.map((row) => row.gross_or_net));
   const periodName = (value: string) => value === "month" ? "Monthly" : value === "year" ? "Yearly" : value === "mixed" ? "Mixed period" : value;
@@ -274,23 +342,28 @@ function SalaryBars({ rows, sharedMax }: { rows: Salary[]; sharedMax: number | n
       <div className="flex items-start gap-2 text-xs text-ink/55">
         <p className="flex-1">Typical range: the middle value of the lowest and highest salaries in each advert or survey. Real offers can be lower or higher.</p>
         <div className="relative shrink-0">
-          <button type="button" aria-label="How the typical range is calculated" aria-expanded={exampleOpen} onClick={() => setExampleOpen((open) => !open)} className="grid h-6 w-6 place-items-center rounded-full border border-ink/20 font-bold text-ink/60">i</button>
+          <button type="button" aria-label="How the typical range is calculated" aria-expanded={exampleOpen} onClick={() => setExampleOpen((open) => !open)} className="hit-44 grid h-6 w-6 place-items-center rounded-full border border-ink/20 font-bold text-ink/60">i</button>
           {exampleOpen && <div role="note" className="absolute right-0 z-10 mt-1 w-64 rounded-xl border border-ink/10 bg-white p-3 text-xs text-ink shadow-lg">If 3 adverts offer 80k–120k, 90k–140k and 100k–150k, the typical range is 90k – 140k.</div>}
         </div>
       </div>
       {orderedRows.map((s) => {
-        const a = s.median_min_lkr ?? 0, b = s.median_max_lkr ?? a;
-        const count = s.real_observations ?? s.observations;
+        const a = s.median_min_lkr, b = s.median_max_lkr;
+        if (a == null && b == null) return null;
+        const count = sourceCount(s);
         const name = levelName(s.experience_level);
+        const rangeLabel = a == null ? `Up to ${lkr(b)}` : b == null ? `From ${lkr(a)}` : `Typical: ${lkr(a)} – ${lkr(b)}`;
+        const periodSuffix = s.period === "month" ? " a month" : s.period === "year" ? " a year" : " (mixed periods)";
+        const paySuffix = s.gross_or_net === "net" ? ", take-home" : "";
+        const barValue = a ?? b!;
         return (
-          <div key={s.experience_level} role="img" aria-label={`${name}, typical ${lkr(a)} to ${lkr(b)} a month, median of ${count} source${count === 1 ? "" : "s"}.`} className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-x-3 gap-y-1 sm:grid-cols-[88px_minmax(0,1fr)]">
+          <div key={s.experience_level} role="img" aria-label={`${name}, ${a == null ? `up to ${lkr(b)}` : b == null ? `from ${lkr(a)}` : `typical ${lkr(a)} to ${lkr(b)}`}${periodSuffix}${paySuffix}, median of ${count} source${count === 1 ? "" : "s"}.`} className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-x-3 gap-y-1 sm:grid-cols-[88px_minmax(0,1fr)]">
             <span className="text-sm font-semibold">{name}</span>
             <div className="relative h-8 rounded-full bg-paper">
               {Array.from({ length: 5 }, (_, i) => <span key={i} aria-hidden="true" className="absolute inset-y-0 border-l border-ink/10" style={{ left: `${i * 25}%` }} />)}
               <div className="absolute inset-y-1.5 rounded-full bg-brand-500 transition-all duration-700"
-                   style={{ left: `${pos(a)}%`, width: `${Math.max(pos(b) - pos(a), 3)}%` }} />
+                   style={{ left: `${pos(a ?? barValue)}%`, width: `${Math.max(pos(b ?? barValue) - pos(a ?? barValue), 3)}%` }} />
             </div>
-            <span className="col-start-2 min-w-0 text-sm font-semibold sm:col-start-2">Typical: {lkr(a)} – {lkr(b)}<span className="block font-normal text-ink/50">median of {count} source{count === 1 ? "" : "s"}</span></span>
+            <span className="col-start-2 min-w-0 text-sm font-semibold sm:col-start-2">{rangeLabel}<span className="block font-normal text-ink/50">median of {count} source{count === 1 ? "" : "s"}</span></span>
           </div>
         );
       })}
@@ -298,11 +371,11 @@ function SalaryBars({ rows, sharedMax }: { rows: Salary[]; sharedMax: number | n
         <span />
         <div className="flex justify-between text-[10px] text-ink/50">{Array.from({ length: 5 }, (_, i) => {
           const value = hi * i / 4;
-          const label = value === 0 ? "0" : `${Math.round(value / 1000)}k`;
+          const label = value === 0 ? "0" : value >= 1_000_000 ? `${(value / 1_000_000).toFixed(1)}M` : `${Math.round(value / 1000)}k`;
           return <span key={i} className="relative"><span>{label}</span><span className="sr-only">Rs. {Math.round(value).toLocaleString("en-LK")}</span></span>;
         })}</div>
       </div>
-      <p className="text-xs text-ink/50">{period}, {payType}. Median of {observations} source{observations === 1 ? "" : "s"} reviewed by the CGU.{latestLabel ? ` Latest from ${latestLabel}${stale ? " · may be out of date" : ""}.` : ""}</p>
+      <p className="text-xs text-ink/50">{period}, {payType}. Median of {observations} source{observations === 1 ? "" : "s"} {includesDemo ? "including demo figures" : "reviewed by the CGU"}.{latestLabel ? ` Latest from ${latestLabel}${stale ? " · may be out of date" : ""}.` : ""}</p>
       {rows.some((row) => row.sources.length > 0) && <div>
         <button type="button" className="text-xs font-semibold text-brand-700 underline" aria-expanded={sourcesOpen} onClick={() => setSourcesOpen((open) => !open)}>Sources</button>
         {sourcesOpen && <ul className="mt-2 space-y-2 text-xs text-ink/60">{orderedRows.map((row) => <li key={row.experience_level}><span className="font-semibold text-ink/75">{levelName(row.experience_level)}: </span>{row.sources.length ? row.sources.join(", ") : "No source names recorded"}</li>)}</ul>}
@@ -315,8 +388,18 @@ function SalaryBars({ rows, sharedMax }: { rows: Salary[]; sharedMax: number | n
 function SkillBoard({ have, missing, evidenceBySkill, onOpen }: { have: Skill[]; missing: Skill[]; evidenceBySkill: Map<string, string[]>; onOpen: (uri: string) => void }) {
   const tiles = [...have.map((s) => ({ ...s, owned: true, sources: evidenceBySkill.get(s.uri) ?? [] })), ...missing.map((s) => ({ ...s, owned: false, sources: [] as string[] }))];
   const [picked, setPicked] = useState<(typeof tiles)[number] | null>(null);
+  const touchLike = useMediaQuery("(hover: none)");
+  const boardRef = useRef<HTMLDivElement>(null);
+  const pointerType = useRef<string | null>(null);
+  useEffect(() => {
+    const clearOutside = (e: PointerEvent) => {
+      if (!boardRef.current?.contains(e.target as Node)) setPicked(null);
+    };
+    document.addEventListener("pointerdown", clearOutside);
+    return () => document.removeEventListener("pointerdown", clearOutside);
+  }, []);
   return (
-    <div>
+    <div ref={boardRef}>
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <div className="flex items-baseline gap-3">
           <h3 className="font-display text-lg font-bold">Your skill board</h3>
@@ -328,14 +411,20 @@ function SkillBoard({ have, missing, evidenceBySkill, onOpen }: { have: Skill[];
           <span className="col-span-2 flex min-w-0 items-center gap-1.5 sm:col-span-1"><EvidenceBadge sources={["github"]} iconOnly />Backed by GitHub, LinkedIn or a certificate</span>
         </div>
       </div>
-      <div className="flex flex-wrap gap-1.5" onMouseLeave={() => setPicked(null)}>
+      <div className="flex flex-wrap gap-1.5" onPointerLeave={(e) => { if (e.pointerType === "mouse") setPicked(null); }}>
         {tiles.map((t, i) => {
           const g = groupOf(t.label);
           return (
             <button key={t.uri} aria-label={`${t.label}: ${t.owned ? "you have this" : "not on your profile yet"}${t.sources.length ? ", backed by evidence" : ""}`} title={t.label}
-                    onMouseEnter={() => setPicked(t)} onFocus={() => setPicked(t)} onClick={() => onOpen(t.uri)}
+                    onPointerEnter={(e) => { if (e.pointerType === "mouse") setPicked(t); }} onPointerDown={(e) => { pointerType.current = e.pointerType; }}
+                    onFocus={() => setPicked(t)} onClick={() => {
+                      const type = pointerType.current;
+                      pointerType.current = null;
+                      if ((type === "touch" || type === "pen") && picked?.uri !== t.uri) { setPicked(t); return; }
+                      onOpen(t.uri);
+                    }}
                     style={{ animationDelay: `${i * 18}ms` }}
-                    className={`relative grid h-9 w-9 animate-pop place-items-center rounded-lg transition hover:scale-110 sm:h-10 sm:w-10
+                    className={`relative grid h-11 w-11 animate-pop place-items-center rounded-lg transition hover:scale-110 sm:h-10 sm:w-10
                                 ${t.owned ? "bg-leaf-500 text-white" : "border-2 border-dashed border-ink/20 bg-white text-ink/35 hover:border-brand-400 hover:text-brand-600"}
                                 ${picked?.uri === t.uri ? "ring-4 ring-ink/15" : ""}`}>
               <Icon name={t.owned ? "check" : picked?.uri === t.uri ? g.icon : "lock"} className="h-4 w-4" />
@@ -344,11 +433,14 @@ function SkillBoard({ have, missing, evidenceBySkill, onOpen }: { have: Skill[];
           );
         })}
       </div>
-      <p className="mt-3 h-6 text-sm" aria-live="polite">
+      <div className="mt-3 min-h-6 text-sm" aria-live="polite">
         {picked
-          ? <><b>{picked.label}</b> <span className={picked.owned ? "text-leaf-700" : "text-brand-700"}>{picked.owned ? "you have this." : "not on your profile yet."}</span></>
-          : <span className="text-ink/45">Point at a tile to peek, click it to open it on your skill map. {have.length} of {tiles.length} on your profile.</span>}
-      </p>
+          ? <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="min-w-0 break-words"><b>{picked.label}</b> <span className={picked.owned ? "text-leaf-700" : "text-brand-700"}>{picked.owned ? "you have this." : "not on your profile yet."}</span></span>
+              <button type="button" className="shrink-0 font-semibold text-brand-700 underline" onClick={() => onOpen(picked.uri)}>Open on skill map →</button>
+            </div>
+          : <span className="text-ink/45">{touchLike ? "Tap a tile to see the skill, tap again to open it on your skill map." : "Point at a tile to peek, click it to open it on your skill map."} {have.length} of {tiles.length} on your profile.</span>}
+      </div>
     </div>
   );
 }

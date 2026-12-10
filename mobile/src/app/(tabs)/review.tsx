@@ -1,141 +1,243 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Linking, Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useEffect, useRef, useState } from 'react';
 
 import * as Api from '@/api/endpoints';
 import { ApiError } from '@/api/client';
 import type { ReviewKind } from '@/api/endpoints';
-import type { ReviewStatus, Row as DbRow } from '@/api/types';
+import type { Row as DbRow, ReviewHistoryRow } from '@/api/types';
 import { useAuth } from '@/auth/AuthContext';
 import { lkr } from '@/lib/format';
-import { Badge, Button, Card, Empty, ErrorBox, Loading, P, Row, Screen, Segmented } from '@/ui/components';
+import { linkHost, openExternal } from '@/lib/openLink';
+import { chatTime, dayLabel, fullTime, parseServerTime } from '@/lib/time';
+import { Badge, Button, Card, Empty, ErrorBox, Field, Loading, P, Row, Screen, Snackbar, TabStrip } from '@/ui/components';
 import { colors } from '@/ui/theme';
 
 type Tab = ReviewKind | 'reports' | 'history';
+type Kind = ReviewKind | 'reports';
+/** approved/rejected: content decision. hide: hide listing + close report as actioned.
+ *  handled: close a message-only report as actioned. dismissed: close the report, change nothing. */
+type Act = 'approved' | 'rejected' | 'hide' | 'handled' | 'dismissed';
+type Action = { key: string; kind: Kind; id: number; act: Act; reason: string; listingId?: number };
+type Snack = { id: number; message: string; actionLabel?: string; onAction?: () => void };
+
 const s = (v: unknown) => (v === null || v === undefined ? '' : String(v));
+const UNDO_MS = 7000;
+const needsReason = (a: Act) => a === 'rejected' || a === 'hide';
+const DONE: Record<Act, string> = { approved: 'Approved', rejected: 'Rejected', hide: 'Listing hidden', handled: 'Report closed', dismissed: 'Report dismissed' };
+const QUEUES: Kind[] = ['reports', 'prerequisites', 'salaries', 'resources'];
+const TAB_LABEL: Record<Tab, string> = { reports: 'Reports', prerequisites: 'Prerequisites', salaries: 'Salaries', resources: 'Resources', history: 'History' };
+const LABEL: Record<Act, string> = { approved: 'Approve', rejected: 'Reject', hide: 'Hide listing', handled: 'Mark handled', dismissed: 'No action needed' };
+
+function explain(a: Act, kind: Kind) {
+  switch (a) {
+    case 'approved': return `Approving makes this ${kind === 'salaries' ? 'salary' : kind === 'resources' ? 'learning resource' : 'prerequisite'} visible to students.`;
+    case 'rejected': return 'Rejecting removes this submission from the review queue.';
+    case 'hide': return 'Hiding removes this listing from Peer sessions for all students.';
+    case 'handled': return 'Marking this handled closes the report. Nothing else changes.';
+    case 'dismissed': return 'Dismissing closes this report without changing the listing.';
+  }
+}
+
+/** Sends one confirmed action. For "hide", the report is closed only after the hide succeeds. */
+async function perform(a: Action) {
+  if (a.act === 'approved' || a.act === 'rejected') return Api.decide(a.kind as ReviewKind, a.id, a.act, a.reason);
+  if (a.act === 'hide') {
+    if (a.listingId == null) throw new Error('This report has no listing to hide.');
+    await Api.hideListing(a.listingId, a.reason);
+    return Api.closeReport(a.id, 'actioned');
+  }
+  return Api.closeReport(a.id, a.act === 'handled' ? 'actioned' : 'dismissed');
+}
 
 /** Career Guidance Unit: approve or reject career content and handle marketplace reports. */
 export default function Review() {
   const { user } = useAuth();
   const qc = useQueryClient();
-  const [tab, setTab] = useState<Tab>('prerequisites');
+  // null until the queue first loads; then the first tab with items (Reports if none). The screen stays
+  // mounted in the tab navigator, so a choice made here survives leaving and coming back.
+  const [chosen, setTab] = useState<Tab | null>(null);
   const q = useQuery({ queryKey: ['cgu-queue'], queryFn: Api.reviewQueue, enabled: user?.role === 'cgu' });
   const history = useQuery({ queryKey: ['cgu-history'], queryFn: () => Api.reviewHistory(50), enabled: user?.role === 'cgu' });
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [technical, setTechnical] = useState<Record<string, boolean>>({});
-  const [confirm, setConfirm] = useState<{ key: string; kind: ReviewKind | 'reports'; id: number; action: 'approved' | 'rejected' | 'hidden'; listingId?: number } | null>(null);
-  const [queued, setQueued] = useState<{ key: string; label: string } | null>(null);
-  const [hiddenCards, setHiddenCards] = useState<string[]>([]);
+  const [confirm, setConfirm] = useState<{ key: string; act: Act } | null>(null);
+  const [saving, setSaving] = useState<Set<string>>(new Set());
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [done, setDone] = useState<string[]>([]);
+  const [snack, setSnack] = useState<Snack | null>(null);
+  const snackId = useRef(0);
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
-  const pending = useRef(new Map<string, { kind: ReviewKind | 'reports'; id: number; status?: 'approved' | 'rejected'; reason: string; listingId?: number; dismissed?: boolean }>());
-  const decide = useMutation({
-    mutationFn: (v: { kind: ReviewKind; id: number; status: ReviewStatus; reason?: string }) => Api.decide(v.kind, v.id, v.status, v.reason),
-    onSuccess: () => qc.invalidateQueries(),
+  const pending = useRef(new Map<string, Action>());
+
+  const showSnack = (message: string, actionLabel?: string, onAction?: () => void) =>
+    setSnack({ id: ++snackId.current, message, actionLabel, onAction });
+  const setBusy = (key: string, on: boolean) => setSaving((prev) => {
+    const next = new Set(prev);
+    if (on) next.add(key); else next.delete(key);
+    return next;
   });
-  const close = useMutation({
-    mutationFn: (v: { id: number; outcome: 'actioned' | 'dismissed' }) => Api.closeReport(v.id, v.outcome),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['cgu-queue'] }),
-  });
-  const hide = useMutation({
-    mutationFn: (id: number) => Api.hideListing(id),
-    onSuccess: () => qc.invalidateQueries(),
-  });
-  const enqueue = (action: { kind: ReviewKind | 'reports'; id: number; status?: 'approved' | 'rejected'; reason: string; listingId?: number; dismissed?: boolean }) => {
-    const key = `${action.kind}:${action.id}`;
-    pending.current.set(key, action);
-    setHiddenCards((v) => [...v, key]);
-    setQueued({ key, label: action.status ? `${action.status} decision` : 'Hide listing' });
-    const timer = setTimeout(() => {
-      pending.current.delete(key); timers.current.delete(key); setQueued(null);
-      void (async () => {
-        try {
-          if (action.status) await Api.decide(action.kind as ReviewKind, action.id, action.status, action.reason || undefined);
-          else if (action.dismissed) await Api.closeReport(action.id, 'dismissed');
-          else { if (action.listingId == null) throw new Error('No listing is available to hide.'); await Api.hideListing(action.listingId, action.reason); await Api.closeReport(action.id, 'actioned'); }
-          await qc.invalidateQueries({ queryKey: ['cgu-queue'] });
-          } catch (e) {
-          setHiddenCards((v) => v.filter((x) => x !== key));
-          if (e instanceof ApiError && e.status === 409) { await qc.invalidateQueries({ queryKey: ['cgu-queue'] }); setQueued({ key: 'notice', label: 'Someone else decided this item. Queue refreshed.' }); }
-          else setQueued({ key: 'notice', label: e instanceof ApiError && e.status === 403 ? e.message : (e as Error).message });
-        }
-      })();
-    }, 7000);
-    timers.current.set(key, timer);
+
+  const send = async (a: Action) => {
+    pending.current.delete(a.key); timers.current.delete(a.key);
+    try {
+      await perform(a);
+      setDone((v) => [...v, a.key]);
+      setConfirm((c) => (c?.key === a.key ? null : c));
+      setReasons(({ [a.key]: _, ...rest }) => rest);
+      showSnack(DONE[a.act]);
+      await qc.invalidateQueries({ queryKey: ['cgu-queue'] });
+      void qc.invalidateQueries({ queryKey: ['cgu-history'] });
+      if (a.act === 'hide' && a.listingId != null) {
+        void qc.invalidateQueries({ queryKey: ['listings'] });
+        // The listing screen keys its query by the route param (a string).
+        void qc.invalidateQueries({ queryKey: ['listing', a.listingId] });
+        void qc.invalidateQueries({ queryKey: ['listing', String(a.listingId)] });
+      }
+    } catch (e) {
+      // Leave the confirm panel and reason in place so the reviewer can retry.
+      let msg = e instanceof Error ? e.message : String(e);
+      if (e instanceof ApiError && e.status === 409) {
+        msg = 'Someone else already decided this.';
+        showSnack(msg);
+        void qc.invalidateQueries({ queryKey: ['cgu-queue'] });
+      }
+      setErrors((v) => ({ ...v, [a.key]: msg }));
+    } finally {
+      setBusy(a.key, false);
+    }
   };
+
+  const queue = (a: Action) => {
+    if (saving.has(a.key) || pending.current.has(a.key)) return; // one request per confirm
+    setErrors(({ [a.key]: _, ...rest }) => rest);
+    setBusy(a.key, true);
+    pending.current.set(a.key, a);
+    const timer = setTimeout(() => { void send(a); }, UNDO_MS);
+    timers.current.set(a.key, timer);
+    showSnack(`${LABEL[a.act]}: sending in 7 seconds.`, 'Undo', () => {
+      clearTimeout(timer);
+      timers.current.delete(a.key); pending.current.delete(a.key);
+      setBusy(a.key, false);
+    });
+  };
+
+  // Leaving the screen sends anything still waiting out its undo window.
   useEffect(() => () => {
     timers.current.forEach(clearTimeout);
-    pending.current.forEach((action) => {
-      if (action.status) void Api.decide(action.kind as ReviewKind, action.id, action.status, action.reason || undefined);
-      else if (action.dismissed) void Api.closeReport(action.id, 'dismissed');
-      else if (action.listingId != null) void Api.hideListing(action.listingId, action.reason).then(() => Api.closeReport(action.id, 'actioned'));
-    });
+    pending.current.forEach((a) => { void perform(a).catch(() => undefined); });
   }, []);
+
+  // First load: pick the first queue with items (adjusting state during render, not in an effect).
+  if (chosen === null && q.data) {
+    const queues = q.data;
+    setTab(QUEUES.find((k) => queues[k].length > 0) ?? 'reports');
+  }
 
   if (user?.role !== 'cgu') return <Screen><Empty icon="lock-closed-outline" title="CGU reviewers only" /></Screen>;
   const data = q.data;
-  const count = (k: Tab) => k === 'history' ? history.data?.length ?? 0 : data?.[k].length ?? 0;
-  const rows: DbRow[] = tab === 'history' ? [] : data?.[tab] ?? [];
+  const tab: Tab = chosen ?? 'reports';
+  const pendingRows = (k: Kind): DbRow[] => (data?.[k] ?? []).filter((r) => !done.includes(`${k}:${s(r.id)}`));
+  const rows: DbRow[] = tab === 'history' ? [] : pendingRows(tab);
 
-  const busy = (id: unknown) => (decide.isPending && decide.variables?.id === id) || (close.isPending && close.variables?.id === id);
-  const confirmDecision = (kind: ReviewKind, id: number, status: 'approved' | 'rejected') => setConfirm({ key: `${kind}:${id}`, kind, id, action: status });
+  const actionsFor = (r: DbRow): Act[] =>
+    tab === 'reports' ? (r.listing_id != null ? ['hide', 'dismissed'] : ['handled', 'dismissed']) : ['approved', 'rejected'];
+  const BTN: Record<Act, { icon?: 'checkmark' | 'close' | 'eye-off-outline'; variant: 'primary' | 'ghost' | 'danger' }> = {
+    approved: { icon: 'checkmark', variant: 'primary' }, rejected: { icon: 'close', variant: 'ghost' },
+    hide: { icon: 'eye-off-outline', variant: 'danger' }, handled: { variant: 'primary' }, dismissed: { variant: 'ghost' },
+  };
 
   return (
-    <Screen refreshing={q.isRefetching} onRefresh={() => q.refetch()}>
+    <View style={{ flex: 1 }}>
+    <Screen
+      refreshing={tab === 'history' ? history.isRefetching : q.isRefetching}
+      onRefresh={() => { void (tab === 'history' ? history.refetch() : q.refetch()); }}
+    >
       <P muted small>Nothing reaches students until you approve it. Every decision is written to the audit log.</P>
       <Button title="Add salary, resource or prerequisite" icon="add-circle-outline" variant="secondary" onPress={() => router.push('/cgu-add')} />
-      <Segmented<Tab>
+      <TabStrip<Tab>
         value={tab}
         onChange={setTab}
-        options={[
-          { value: 'prerequisites', label: `Prerequisites ${count('prerequisites')}` },
-          { value: 'salaries', label: `Salaries ${count('salaries')}` },
-          { value: 'resources', label: `Resources ${count('resources')}` },
-          { value: 'reports', label: `Reports ${count('reports')}` },
-          { value: 'history', label: 'Recent decisions' },
+        accessibilityLabel="Review queues"
+        tabs={[
+          ...QUEUES.map((k) => ({ value: k as Tab, label: TAB_LABEL[k], count: data ? pendingRows(k).length : undefined, tone: k === 'reports' ? 'missing' as const : 'optional' as const })),
+          { value: 'history' as Tab, label: TAB_LABEL.history },
         ]}
       />
-      {q.isLoading && <Loading />}
-      {q.error && <ErrorBox error={q.error} onRetry={() => q.refetch()} />}
-      {(decide.error || close.error || hide.error) && <ErrorBox error={decide.error ?? close.error ?? hide.error} />}
-      {data && rows.length === 0 && <Empty icon="checkmark-done-outline" title="Queue is empty" body="Nothing is waiting for review here." />}
+      {tab !== 'history' && q.isLoading && <Loading />}
+      {tab !== 'history' && q.error && <ErrorBox error={q.error} onRetry={() => q.refetch()} />}
+      {data && tab !== 'history' && rows.length === 0 && <Empty icon="checkmark-done-outline" title="Queue is empty" body="Nothing is waiting for review here." />}
 
-      {rows.filter((r) => !hiddenCards.includes(`${tab}:${r.id}`)).map((r) => (
-        <Card key={s(r.id)} style={{ opacity: busy(r.id) ? 0.5 : 1 }}>
+      {tab !== 'history' && rows.map((r) => {
+        const key = `${tab}:${s(r.id)}`;
+        const busy = saving.has(key);
+        const open = confirm?.key === key ? confirm.act : null;
+        const reason = reasons[key] ?? '';
+        const act = (a: Act) => queue({ key, kind: tab, id: Number(r.id), act: a, reason: reason.trim(), listingId: r.listing_id == null ? undefined : Number(r.listing_id) });
+        return (
+        <Card key={s(r.id)}>
           {tab === 'prerequisites' && <Prereq r={r} />}
           {tab === 'salaries' && <Salary r={r} />}
           {tab === 'resources' && <Resource r={r} />}
           {tab === 'reports' && <ReportRow r={r} />}
           {tab !== 'reports' && <Line k="Submitted by" v={r.submitted_by_name ?? r.suggested_by_name} />}
-          <Pressable onPress={() => setTechnical((prev) => ({ ...prev, [s(r.id)]: !prev[s(r.id)] }))} accessibilityRole="button" accessibilityState={{ expanded: !!technical[s(r.id)] }}>
-            <Text style={{ color: colors.primary, fontSize: 13, fontWeight: '600' }}>{technical[s(r.id)] ? 'Hide' : 'Show'} technical details</Text>
+          <Pressable onPress={() => setTechnical((prev) => ({ ...prev, [key]: !prev[key] }))} accessibilityRole="button" accessibilityState={{ expanded: !!technical[key] }}>
+            <Text style={{ color: colors.primary, fontSize: 13, fontWeight: '600' }}>{technical[key] ? 'Hide' : 'Show'} technical details</Text>
           </Pressable>
-          {technical[s(r.id)] && <Text selectable style={{ color: colors.muted, fontSize: 11 }}>{tab === 'prerequisites' ? `${s(r.prerequisite_skill_uri)}\n${s(r.dependent_skill_uri)}\n${s(r.scope)}` : tab === 'salaries' ? `${s(r.occupation_uri)}\n${s(r.source_url)}` : tab === 'resources' ? `${s(r.skill_uri)}\n${s(r.url)}` : `Report #${s(r.id)} · listing ${s(r.listing_id)} · message ${s(r.message_id)}`}</Text>}
+          {technical[key] && <Text selectable style={{ color: colors.muted, fontSize: 11 }}>{tab === 'prerequisites' ? `${s(r.prerequisite_skill_uri)}\n${s(r.dependent_skill_uri)}\n${s(r.scope)}` : tab === 'salaries' ? `${s(r.occupation_uri)}\n${s(r.source_url)}` : tab === 'resources' ? `${s(r.skill_uri)}\n${s(r.url)}` : `Report #${s(r.id)} · listing ${s(r.listing_id)} · message ${s(r.message_id)}`}</Text>}
 
-          {confirm?.key === `${tab}:${r.id}` ? <View style={{ gap: 8, padding: 12, backgroundColor: colors.primarySoft, borderRadius: 12 }}>
-            <Text style={{ color: colors.text, fontWeight: '700' }}>{confirm.action === 'approved' ? `Approving makes this ${tab === 'salaries' ? 'salary visible on its career page for all students.' : tab === 'resources' ? 'learning resource available to students.' : 'prerequisite visible to students.'}` : confirm.action === 'rejected' ? 'Rejecting removes this submission from the review queue.' : 'Hiding removes this listing from the marketplace for all students.'}</Text>
-            <TextInput value={reasons[`${tab}:${r.id}`] ?? ''} onChangeText={(value) => setReasons((prev) => ({ ...prev, [`${tab}:${r.id}`]: value.slice(0, 500) }))}
-              placeholder={confirm.action === 'rejected' || confirm.action === 'hidden' ? 'Reason (required)' : 'Reason (optional)'} placeholderTextColor={colors.muted} maxLength={500} multiline
-              style={{ color: colors.text, borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 10, backgroundColor: colors.card }} />
-            <Row><Button small title="Confirm" disabled={(confirm.action === 'rejected' || confirm.action === 'hidden') && (!reasons[`${tab}:${r.id}`]?.trim() || (confirm.action === 'hidden' && confirm.listingId == null))} onPress={() => { const action = confirm.action; setConfirm(null); enqueue({ kind: tab as ReviewKind | 'reports', id: Number(r.id), status: action === 'approved' || action === 'rejected' ? action : undefined, reason: reasons[`${tab}:${r.id}`]?.trim() ?? '', listingId: action === 'hidden' ? confirm.listingId : undefined }); }} /><Button small title="Cancel" variant="ghost" onPress={() => setConfirm(null)} /></Row>
-          </View> : <Row style={{ flexWrap: 'wrap' }}>
-            {tab !== 'reports' && tab !== 'history' ? <><Button small title="Approve" icon="checkmark" disabled={decide.isPending} onPress={() => confirmDecision(tab, Number(r.id), 'approved')} style={{ flex: 1 }} /><Button small title="Reject" icon="close" variant="ghost" disabled={decide.isPending} onPress={() => confirmDecision(tab, Number(r.id), 'rejected')} style={{ flex: 1 }} /></> : null}
+          {open ? (
+            <View style={{ gap: 8, padding: 12, backgroundColor: colors.primarySoft, borderRadius: 12 }} accessibilityLabel="Confirm moderation decision">
+              <Text style={{ color: colors.text, fontWeight: '700' }}>{explain(open, tab)}</Text>
+              <Field label={needsReason(open) ? 'Reason (required)' : 'Reason (optional)'} value={reason} editable={!busy}
+                onChangeText={(v) => setReasons((prev) => ({ ...prev, [key]: v.slice(0, 500) }))} maxLength={500} multiline />
+              {errors[key] && <Text accessibilityLiveRegion="assertive" style={{ color: colors.missing, fontWeight: '600' }}>{errors[key]}</Text>}
+              <Row>
+                <Button small title="Confirm" loading={busy} disabled={busy || (needsReason(open) && !reason.trim())} onPress={() => act(open)} />
+                <Button small title="Cancel" variant="ghost" disabled={busy} onPress={() => { setConfirm(null); setErrors(({ [key]: _, ...rest }) => rest); }} />
+              </Row>
+            </View>
+          ) : (
             <Row style={{ flexWrap: 'wrap' }}>
-              {tab === 'reports' ? <>
-                <Button small title="Hide listing" variant="danger" icon="eye-off-outline" onPress={() => setConfirm({ key: `reports:${r.id}`, kind: 'reports', id: Number(r.id), action: 'hidden', listingId: r.listing_id == null ? undefined : Number(r.listing_id) })} />
-                <Button small title="No action needed" variant="ghost" onPress={() => enqueue({ kind: 'reports', id: Number(r.id), reason: '', dismissed: true })} />
-              </> : null}
+              {actionsFor(r).map((a) => (
+                <Button key={a} small title={LABEL[a]} icon={BTN[a].icon} variant={BTN[a].variant} disabled={busy}
+                  onPress={() => setConfirm({ key, act: a })} style={tab !== 'reports' ? { flex: 1 } : undefined} />
+              ))}
             </Row>
-          </Row>}
+          )}
         </Card>
-      ))}
+        );
+      })}
       {tab === 'history' && (history.isLoading ? <Loading /> : history.error ? <ErrorBox error={history.error} onRetry={() => history.refetch()} /> :
-        (history.data ?? []).map((item) => <Card key={item.id}>
-          <Text style={{ fontWeight: '700', color: colors.text }}>{item.status.toUpperCase()} · {item.summary}</Text>
-          <Line k="Reviewer" v={item.reviewer_name} /><Line k="When" v={item.created_at} /><Line k="Reason" v={item.reason} />
-        </Card>))}
-      {queued && <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.text, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Text style={{ color: '#fff', flex: 1 }}>{queued.key === 'notice' ? queued.label : `${queued.label} queued. Still sending in 7 seconds.`}</Text>{queued.key !== 'notice' && <Button small title="Undo" variant="secondary" onPress={() => { const timer = timers.current.get(queued.key); if (timer) clearTimeout(timer); timers.current.delete(queued.key); pending.current.delete(queued.key); setHiddenCards((v) => v.filter((x) => x !== queued.key)); setQueued(null); }} />}</View>}
+        !history.data?.length ? <Empty icon="time-outline" title="No review decisions yet." /> :
+        <Card style={{ paddingVertical: 4, gap: 0 }}>
+          {history.data.map((item, i) => <HistoryItem key={item.id} item={item} first={i === 0} />)}
+        </Card>)}
     </Screen>
+    {snack && (
+      <Snackbar key={snack.id} message={snack.message} actionLabel={snack.actionLabel} onAction={snack.onAction}
+        onDismiss={() => setSnack((cur) => (cur?.id === snack.id ? null : cur))} />
+    )}
+    </View>
+  );
+}
+
+const STATUS: Record<string, string> = { approved: 'Approved', rejected: 'Rejected', actioned: 'Actioned', dismissed: 'Dismissed', hidden: 'Hidden', hide: 'Hidden' };
+
+/** "Approved · summary", then "reviewer · when · reason" in muted text. Read-only: no actions here. */
+function HistoryItem({ item, first }: { item: ReviewHistoryRow; first: boolean }) {
+  const status = STATUS[item.status] ?? (item.status ? item.status.charAt(0).toUpperCase() + item.status.slice(1) : 'Decided');
+  const d = parseServerTime(item.created_at);
+  const when = isNaN(d.getTime()) ? '' : `${dayLabel(d)} ${chatTime(d)}`;
+  const meta = [item.reviewer_name, when, item.reason].filter(Boolean).join(' · ');
+  const spoken = [`${status}: ${item.summary}`, item.reviewer_name && `by ${item.reviewer_name}`, fullTime(d), item.reason && `Reason: ${item.reason}`].filter(Boolean).join('. ');
+  return (
+    <View accessible accessibilityLabel={spoken}
+      style={{ paddingVertical: 10, gap: 2, borderTopWidth: first ? 0 : 1, borderTopColor: colors.border }}>
+      <Text style={{ color: colors.text, fontSize: 14 }}><Text style={{ fontWeight: '700' }}>{status}</Text> · {item.summary}</Text>
+      {!!meta && <Text style={{ color: colors.muted, fontSize: 12 }}>{meta}</Text>}
+    </View>
   );
 }
 
@@ -149,9 +251,26 @@ function Line({ k, v }: { k: string; v: unknown }) {
   );
 }
 
+/** A stored link: only http(s) is tappable, and the destination host is always shown. */
 function Link({ url, label = 'Open evidence' }: { url: unknown; label?: string }) {
-  if (!url) return null;
-  return <Text style={{ color: colors.primary, fontWeight: '600' }} onPress={() => Linking.openURL(s(url))}>{label}</Text>;
+  const raw = s(url).trim();
+  if (!raw) return null;
+  const host = linkHost(raw);
+  if (!host) {
+    // Show what was submitted so the reviewer can judge it, but never launch it.
+    return (
+      <Row style={{ flexWrap: 'wrap' }}>
+        <Text selectable style={{ fontSize: 13, color: colors.text, flexShrink: 1 }}>{raw}</Text>
+        <Badge tone="missing" label="invalid link" />
+      </Row>
+    );
+  }
+  return (
+    <Text accessibilityRole="link" accessibilityHint={`Opens ${host} in your browser`}
+      style={{ color: colors.primary, fontWeight: '600' }} onPress={() => openExternal(raw)}>
+      {label}<Text style={{ color: colors.muted, fontWeight: '400' }}> · {host}</Text>
+    </Text>
+  );
 }
 
 function DemoTag({ r }: { r: DbRow }) {
@@ -159,7 +278,7 @@ function DemoTag({ r }: { r: DbRow }) {
 }
 
 function hostname(url: unknown) {
-  try { return new URL(s(url)).hostname; } catch { return s(url); }
+  return linkHost(url) ?? s(url);
 }
 
 function Prereq({ r }: { r: DbRow }) {
@@ -195,11 +314,11 @@ function Salary({ r }: { r: DbRow }) {
 function Resource({ r }: { r: DbRow }) {
   return (
     <View style={{ gap: 4 }}>
-      <Row><Text style={{ fontWeight: '700', color: colors.primary, flex: 1 }} onPress={() => r.url && Linking.openURL(s(r.url))}>{s(r.title)}</Text><DemoTag r={r} /></Row>
+      <Row><Text style={{ fontWeight: '700', color: colors.primary, flex: 1 }} accessibilityRole={linkHost(r.url) ? 'link' : undefined} onPress={linkHost(r.url) ? () => openExternal(r.url) : undefined}>{s(r.title)}</Text><DemoTag r={r} /></Row>
       <Line k="Website" v={hostname(r.url)} />
       <Line k="Provider" v={r.provider} />
       <Line k="Cost" v={r.cost_lkr == null ? 'Free' : lkr(r.cost_lkr as number)} />
-      {r.is_local && <Badge tone="have" label="Sri Lanka" />}
+      {r.is_local && <Badge tone="gold" label="Sri Lanka" />}
       <Line k="Page checked" v={r.page_checked} />
       <Line k="Skill" v={r.skill_label ?? 'Unknown skill'} />
       <Link url={r.url} label="Open resource" />

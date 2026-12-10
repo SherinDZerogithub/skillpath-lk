@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 
 /* ---------------------------------------------------------------- icons */
 
@@ -70,6 +70,56 @@ export function usePolling(fn: () => void, ms: number, enabled: boolean) {
   }, [ms, enabled]);
 }
 
+/** Track a media query and update when the viewport crosses its breakpoint. */
+export function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const update = () => setMatches(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [query]);
+  return matches;
+}
+
+/** Full-screen mobile sheet with focus and scroll handling. */
+export function Sheet({ title, onClose, returnFocusTo, children }: {
+  title: string; onClose: () => void; returnFocusTo?: HTMLElement | null; children: ReactNode;
+}) {
+  const titleId = useId();
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
+  useEffect(() => {
+    const previousFocus = returnFocusTo ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onCloseRef.current();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
+  }, [returnFocusTo]);
+
+  return (
+    <div className="fixed inset-0 z-40 flex flex-col bg-paper" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <header className="flex shrink-0 items-center justify-between border-b border-ink/10 bg-white px-4 py-3">
+        <h2 id={titleId} className="font-display text-lg font-bold">{title}</h2>
+        <button ref={closeRef} type="button" aria-label="Close" className="rounded-full p-2 hover:bg-paper" onClick={onClose}>
+          <Icon name="x" className="h-5 w-5" />
+        </button>
+      </header>
+      <div className="min-h-0 flex-1 overflow-y-auto p-4 pb-[env(safe-area-inset-bottom)]">{children}</div>
+    </div>
+  );
+}
+
 export const EVIDENCE_SOURCES = new Set(["github", "linkedin", "certificate"]);
 const EVIDENCE_LABELS: Record<string, string> = { github: "GitHub", linkedin: "LinkedIn", certificate: "a certificate" };
 export function EvidenceBadge({ sources, iconOnly = false }: { sources: string[]; iconOnly?: boolean }) {
@@ -93,6 +143,30 @@ export function Logo({ className = "h-9 w-9" }: { className?: string }) {
   );
 }
 
+/** Startup view shared visually with the static splash in index.html. */
+export function AppSplash({ slow = false, error = false, onRetry }: { slow?: boolean; error?: boolean; onRetry?: () => void }) {
+  return (
+    <main className="app-splash">
+      <div className="app-splash-content">
+        <div className="app-splash-brand">
+          <Logo className="h-10 w-10" />
+          <span>SkillPath <span>LK</span></span>
+        </div>
+        {!error && <div className="app-splash-spinner" aria-hidden="true" />}
+        {!error && <span className="app-splash-hidden" role="status">Loading SkillPath…</span>}
+        {error ? <div style={{ maxWidth: 340 }}>
+          <h1 style={{ margin: "0 0 8px", fontSize: 20 }}>Can&apos;t reach SkillPath</h1>
+          <p style={{ margin: "0 0 18px", color: "#526071", lineHeight: 1.5 }}>Check your internet connection, then try again. Your session is still saved.</p>
+          {onRetry && <button type="button" onClick={onRetry} style={{ border: 0, borderRadius: 999, padding: "10px 18px", background: "#0e7c74", color: "white", font: "inherit", fontWeight: 600, cursor: "pointer" }}>Try again</button>}
+        </div> : slow && <div style={{ color: "#526071", fontSize: 14 }}>
+          <p style={{ margin: "0 0 10px" }}>Still connecting…</p>
+          {onRetry && <button type="button" onClick={onRetry} style={{ border: 0, borderRadius: 999, padding: "8px 15px", background: "#e4eeeb", color: "#17233b", font: "inherit", fontWeight: 600, cursor: "pointer" }}>Try again</button>}
+        </div>}
+      </div>
+    </main>
+  );
+}
+
 export function Spinner({ className = "h-4 w-4" }: { className?: string }) {
   return (
     <svg className={`animate-spin ${className}`} viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -100,6 +174,14 @@ export function Spinner({ className = "h-4 w-4" }: { className?: string }) {
       <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
+}
+
+export function LoadError({ message, onRetry, retrying = false }: { message?: string; onRetry: () => void; retrying?: boolean }) {
+  return <div className="card space-y-3" role="alert">
+    <p className="font-semibold">We couldn't load this page. Check your connection and try again.</p>
+    {message && <p className="text-sm text-ink/55">{message}</p>}
+    <button className="btn-soft" onClick={onRetry} disabled={retrying}>{retrying && <Spinner />} Try again</button>
+  </div>;
 }
 
 /* ---------------------------------------------------------------- progress ring */
@@ -129,7 +211,7 @@ export function SkillsInfo() {
   return (
     <span className="relative inline-flex">
       <button type="button" aria-label="About these skills" aria-expanded={open} onClick={() => setOpen((v) => !v)}
-              className="grid h-7 w-7 place-items-center rounded-full text-ink/45 hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-brand-600">
+              className="hit-44 grid h-7 w-7 place-items-center rounded-full text-ink/45 hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-brand-600">
         <Icon name="info" className="h-4 w-4" />
       </button>
       {open && <span role="note" className="absolute top-full right-0 z-30 mt-2 w-64 rounded-xl border border-ink/10 bg-white p-3 text-left text-xs font-normal leading-relaxed text-ink/70 shadow-xl">
@@ -168,27 +250,55 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const push = useCallback<Push>((text, tone = "ok", action) => {
     const id = next.current++;
     setItems((t) => [...t.slice(-2), { id, text, tone, action }]);
-    setTimeout(() => drop(id), action ? 7000 : 3200);   // give people time to press Undo
-  }, [drop]);
+  }, []);
+  const polite = items.filter((t) => t.tone !== "error");
+  const urgent = items.filter((t) => t.tone === "error");
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex flex-col items-center gap-2 px-4 md:bottom-6" role="status" aria-live="polite">
-        {items.map((t) => (
-          <div key={t.id} className={`pointer-events-auto flex animate-toast items-center gap-2.5 rounded-full py-2 pl-3 text-sm font-medium shadow-lg
-                                      ${t.action ? "pr-2" : "pr-5"} ${t.tone === "error" ? "bg-hib-700 text-white" : "bg-ink text-white"}`}>
-            <span className={`grid h-6 w-6 place-items-center rounded-full ${t.tone === "error" ? "bg-white/20" : t.tone === "ok" ? "bg-sun-400 text-ink" : "bg-white/15"}`}>
-              <Icon name={t.tone === "error" ? "x" : t.tone === "ok" ? "check" : "spark"} className="h-3.5 w-3.5" />
-            </span>
-            {t.text}
-            {t.action && (
-              <button className="ml-1 rounded-full bg-white/12 px-3.5 py-1.5 font-bold text-sun-300 transition hover:bg-white/20"
-                      onClick={() => { t.action!.run(); drop(t.id); }}>{t.action.label}</button>
-            )}
-          </div>
-        ))}
+      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex flex-col items-center gap-2 px-4 md:bottom-6">
+        <div className="flex flex-col items-center gap-2" role="status" aria-live="polite" aria-atomic="false">
+          {polite.map((t) => <ToastMessage key={t.id} toast={t} drop={drop} />)}
+        </div>
+        <div className="flex flex-col items-center gap-2" role="alert" aria-live="assertive" aria-atomic="false">
+          {urgent.map((t) => <ToastMessage key={t.id} toast={t} drop={drop} />)}
+        </div>
       </div>
     </ToastCtx.Provider>
+  );
+}
+
+function ToastMessage({ toast: t, drop }: { toast: Toast; drop: (id: number) => void }) {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hovered = useRef(false);
+  const focused = useRef(false);
+  const duration = t.action ? 7000 : 3200;
+  const start = useCallback(() => {
+    if (hovered.current || focused.current) return;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => drop(t.id), duration);
+  }, [drop, duration, t.id]);
+  const updatePause = () => {
+    if (hovered.current || focused.current) {
+      if (timer.current) clearTimeout(timer.current);
+    } else start();
+  };
+  useEffect(() => { start(); return () => { if (timer.current) clearTimeout(timer.current); }; }, [start]);
+  const undoLabel = t.action && /^undo$/i.test(t.action.label) ? `Undo: ${t.text.replace(/^Removed\s+/i, "removed ")}` : t.action?.label;
+  return (
+    <div onMouseEnter={() => { hovered.current = true; updatePause(); }} onMouseLeave={() => { hovered.current = false; updatePause(); }}
+         onFocus={() => { focused.current = true; updatePause(); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) { focused.current = false; updatePause(); } }}
+         className={`pointer-events-auto flex animate-toast items-center gap-2.5 rounded-full py-2 pl-3 text-sm font-medium shadow-lg
+                     ${t.action ? "pr-2" : "pr-5"} ${t.tone === "error" ? "bg-hib-700 text-white" : "bg-ink text-white"}`}>
+      <span className={`grid h-6 w-6 place-items-center rounded-full ${t.tone === "error" ? "bg-white/20" : t.tone === "ok" ? "bg-sun-400 text-ink" : "bg-white/15"}`}>
+        <Icon name={t.tone === "error" ? "x" : t.tone === "ok" ? "check" : "spark"} className="h-3.5 w-3.5" />
+      </span>
+      <span>{t.text}{t.action && <span className="sr-only">. Select {t.action.label} to reverse this action.</span>}</span>
+      {t.action && (
+        <button aria-label={undoLabel} className="ml-1 rounded-full bg-white/12 px-3.5 py-1.5 font-bold text-sun-300 transition hover:bg-white/20"
+                onClick={() => { t.action!.run(); drop(t.id); }}>{t.action.label}</button>
+      )}
+    </div>
   );
 }
 
@@ -338,4 +448,32 @@ export function Switch({ checked, onChange, label, disabled = false }: { checked
       <span>{label}</span>
     </label>
   );
+}
+
+/** The http(s) URL to link to, or null. Stored links (student evidence, imported sources) may hold any scheme:
+ * only web addresses become clickable, so data:, file:, intent: or our own deep links are never followed. */
+export function safeHref(url: unknown): string | null {
+  if (typeof url !== "string") return null;
+  const raw = url.trim();
+  if (!raw || /[\u0000-\u001f\u007f\\]/.test(raw)) return null;
+  try {
+    const u = new URL(raw);
+    return (u.protocol === "http:" || u.protocol === "https:") && u.hostname ? u.href : null;
+  } catch { return null; }
+}
+
+/** "github.com" for a valid http(s) URL, else null. */
+export function linkHost(url: unknown): string | null {
+  const href = safeHref(url);
+  return href ? new URL(href).hostname.replace(/^www\./, "") : null;
+}
+
+/** An outside link that shows where it goes; invalid values are shown as plain text with an "invalid link" tag. */
+export function ExternalLink({ url, children, className = "text-brand-600 underline" }: { url: unknown; children: ReactNode; className?: string }) {
+  const href = safeHref(url), host = linkHost(url);
+  if (!href) {
+    const raw = typeof url === "string" ? url.trim() : "";
+    return raw ? <span className="break-all">{raw} <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700">invalid link</span></span> : <>{children}</>;
+  }
+  return <><a className={className} href={href} target="_blank" rel="noopener noreferrer" title={href}>{children}</a> <span className="text-xs text-ink/55">· {host}</span></>;
 }

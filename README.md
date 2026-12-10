@@ -130,3 +130,5 @@ falls back to the ESCO dictionary baseline and says so in every response (`metho
 
 ## Scope switches
 * `ENABLE_CSSI=false` until the supervisor approves the CSSI formula and data (`services/salary.py`).
+
+can u apply relevent changes to both mobile and web -
