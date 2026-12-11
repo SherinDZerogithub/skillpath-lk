@@ -165,6 +165,18 @@ export default function Marketplace() {
     try { await api(`/marketplace/listings/${l.id}`, { method: "PATCH", json: { status: nextStatus } }); await load(); toast(nextStatus === "closed" ? "Listing closed." : "Listing reopened."); }
     catch (e) { toast((e as Error).message, "error"); }
   }
+  async function respondToRequest(req: Req, status: "accepted" | "declined") {
+    noteStatusIntent(req.id, status);
+    try {
+      await api(`/marketplace/requests/${req.id}/status` + qs({ status }), { method: "POST" });
+      await load();
+      toast(status === "accepted" ? `Accepted ${req.other_name}'s request.` : `Declined ${req.other_name}'s request.`);
+    } catch (e) {
+      clearStatusIntent(req.id, status);
+      toast((e as Error).message, "error");
+      void load();
+    }
+  }
   function showEdit(l: OwnListing, opener: HTMLElement) { sheetOpener.current = opener; if (!isDesktop) setOpen(null); setEditing(l); }
 
   return (
@@ -298,18 +310,25 @@ export default function Marketplace() {
               try { seen = JSON.parse(localStorage.getItem("skillpath_seen_msgs") || "{}"); } catch { /* use empty read state */ }
               const unread = r.newest_message_id != null && r.newest_message_id > (seen[String(r.id)] ?? 0);
               return (
-              <button key={r.id} onClick={(event) => open?.id === r.id ? setOpen(null) : showThread(r, event.currentTarget)}
-                      className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition ${open?.id === r.id ? "border-brand-500 bg-brand-50" : "border-ink/10 hover:border-ink/25"}`}>
-                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold ${AVATAR[r.other_avatar_colour]}`}>
-                  {r.other_name[0]?.toUpperCase()}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold">{r.listing_title}</span>
-                  <span className="text-xs text-ink/50">{r.role === "tutor" ? "You're teaching" : "You're learning"} · with {r.other_name}</span>
-                </span>
-                {unread && <span aria-label="Unread messages" className="h-2 w-2 shrink-0 rounded-full bg-brand-600" />}
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold capitalize ${STATUS[r.status] ?? "bg-ink/8"}`}>{r.status}</span>
-              </button>);
+              <div key={r.id} className={`rounded-2xl border p-3 transition ${open?.id === r.id ? "border-brand-500 bg-brand-50" : "border-ink/10"}`}>
+                <button onClick={(event) => open?.id === r.id ? setOpen(null) : showThread(r, event.currentTarget)}
+                        className="flex w-full items-center gap-3 text-left">
+                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold ${AVATAR[r.other_avatar_colour]}`}>
+                    {r.other_name[0]?.toUpperCase()}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold">{r.listing_title}</span>
+                    <span className="text-xs text-ink/50">{r.role === "tutor" ? "You're teaching" : "You're learning"} · with {r.other_name}</span>
+                  </span>
+                  {unread && <span aria-label="Unread messages" className="h-2 w-2 shrink-0 rounded-full bg-brand-600" />}
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold capitalize ${STATUS[r.status] ?? "bg-ink/8"}`}>{r.status}</span>
+                </button>
+                {r.role === "tutor" && r.status === "requested" && <div className="mt-2 flex items-center gap-2 pl-12">
+                  <button className="btn py-1.5 text-sm" onClick={() => void respondToRequest(r, "accepted")}>Accept</button>
+                  <button className="btn-ghost py-1.5 text-sm" onClick={() => void respondToRequest(r, "declined")}>Decline</button>
+                  <button className="ml-auto rounded-full px-3 py-1.5 text-sm font-semibold text-brand-700 hover:bg-brand-50" onClick={(event) => showThread(r, event.currentTarget)}>Chat</button>
+                </div>}
+              </div>);
             })}
             {!requests.length && <p className="muted">Sessions you request or teach show up here, with a chat for each one.</p>}
           </div>

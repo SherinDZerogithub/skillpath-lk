@@ -14,7 +14,7 @@ from ..config import get_settings
 from ..graph import get_graph
 from ..graph.store import GraphStore
 from ..models import (
-    Department, Listing, ListingStatus, Message, PostalLocation, Report, RequestStatus, Role, SessionRequest, StudentProfile, StudentSkill, User,
+    Department, Listing, ListingStatus, Message, Notification, PostalLocation, Report, RequestStatus, Role, SessionRequest, StudentProfile, StudentSkill, User,
 )
 from ..security import current_user
 
@@ -274,8 +274,29 @@ def request_session(listing_id: int, body: RequestIn, user: User = Depends(curre
         })
     req = SessionRequest(listing_id=listing_id, learner_id=user.id, **body.model_dump())
     db.add(req)
+    db.flush()
+    db.add(Notification(recipient_id=listing.tutor_id, actor_id=user.id, request_id=req.id, kind="request"))
     db.commit()
     return {"id": req.id}
+
+
+@router.get("/notifications")
+def peer_notifications(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    rows = db.execute(select(Notification, Listing.title).outerjoin(SessionRequest, SessionRequest.id == Notification.request_id)
+        .outerjoin(Listing, Listing.id == SessionRequest.listing_id)
+        .where(Notification.recipient_id == user.id).order_by(Notification.created_at.desc(), Notification.id.desc()).limit(50)).all()
+    actors = _public_people(db, {n.actor_id for n, _ in rows if n.actor_id})
+    return [{"id": n.id, "kind": n.kind, "request_id": n.request_id, "listing_title": title,
+        "actor_name": actors.get(n.actor_id, {}).get("name", "A SkillPath student"), "created_at": n.created_at,
+        "read": n.read_at is not None} for n, title in rows]
+
+
+@router.post("/notifications/read")
+def read_peer_notifications(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    db.query(Notification).filter(Notification.recipient_id == user.id, Notification.read_at.is_(None)).update(
+        {Notification.read_at: datetime.now(timezone.utc)}, synchronize_session=False)
+    db.commit()
+    return {"ok": True}
 
 
 def _request_for_participant(db: Session, request_id: int, user: User) -> tuple[SessionRequest, Listing]:
@@ -330,6 +351,8 @@ def set_request_status(request_id: int, status: RequestStatus, user: User = Depe
     if status not in ALLOWED_TRANSITIONS[req.status]:
         raise HTTPException(409, f"This session is already {req.status.value}.")
     req.status = status
+    recipient_id = listing.tutor_id if user.id == req.learner_id else req.learner_id
+    db.add(Notification(recipient_id=recipient_id, actor_id=user.id, request_id=req.id, kind=f"status_{status.value}"))
     db.commit()
     return {"ok": True}
 
@@ -347,11 +370,13 @@ def messages(request_id: int, after_id: int | None = None, user: User = Depends(
 
 @router.post("/requests/{request_id}/messages")
 def send_message(request_id: int, body: MessageIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    req, _ = _request_for_participant(db, request_id, user)
+    req, listing = _request_for_participant(db, request_id, user)
     if req.status in (RequestStatus.declined, RequestStatus.cancelled):
         raise HTTPException(400, "This request is closed")
     m = Message(request_id=request_id, sender_id=user.id, body=body.body)
     db.add(m)
+    recipient_id = listing.tutor_id if user.id == req.learner_id else req.learner_id
+    db.add(Notification(recipient_id=recipient_id, actor_id=user.id, request_id=req.id, kind="message"))
     db.commit()
     return {"id": m.id}
 

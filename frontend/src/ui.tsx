@@ -2,11 +2,12 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useId, us
 
 /* ---------------------------------------------------------------- icons */
 
-type IconName = "skills" | "careers" | "roadmap" | "peers" | "review" | "search" | "check" | "plus" | "x" | "logout" | "info" | "refresh"
+type IconName = "skills" | "careers" | "roadmap" | "peers" | "review" | "search" | "check" | "plus" | "x" | "logout" | "info" | "refresh" | "bell"
   | "external" | "pin" | "chevron" | "spark" | "github" | "flag" | "send" | "chat"
   | "code" | "database" | "brain" | "layers" | "shield" | "grid" | "lock" | "star" | "trophy" | "gear" | "key" | "user" | "download";
 
 const PATHS: Record<IconName, ReactNode> = {
+  bell: <><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></>,
   skills: <><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" /></>,
   careers: <><rect x="3" y="7" width="18" height="13" rx="2.5" /><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18" /></>,
   roadmap: <><path d="M5 20c5 0 3-7 7-7s3-6 7-6" /><circle cx="5" cy="20" r="1.6" /><circle cx="19" cy="7" r="2.2" /></>,

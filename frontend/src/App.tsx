@@ -125,7 +125,7 @@ export default function App() {
               </NavLink>
             ))}
           </nav>
-          <UserMenu me={me} onSignOut={signOut} />
+          <div className="flex items-center gap-2"><PeerNotifications /><UserMenu me={me} onSignOut={signOut} /></div>
         </div>
         {demo && (
           <div id="demo-data-notice" hidden={demoNoticeHidden} role="note" aria-label="Demo data notice" className="border-t border-sun-200 bg-sun-50">
@@ -169,6 +169,36 @@ export default function App() {
       </nav>
     </ToastProvider>
   );
+}
+
+type PeerNotification = { id: number; kind: string; request_id: number | null; listing_title: string | null; actor_name: string; created_at: string; read: boolean };
+function PeerNotifications() {
+  const [items, setItems] = useState<PeerNotification[]>([]);
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const load = () => api<PeerNotification[]>("/marketplace/notifications").then(setItems).catch(() => {});
+  useEffect(() => { void load(); const timer = window.setInterval(() => void load(), 15000); return () => window.clearInterval(timer); }, []);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close); document.addEventListener("keydown", close);
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", close); };
+  }, [open]);
+  const unread = items.filter((item) => !item.read).length;
+  const label = (item: PeerNotification) => item.kind === "request" ? `${item.actor_name} requested a peer session` : item.kind === "message" ? `${item.actor_name} sent a message` : `${item.actor_name} ${item.kind.replace("status_", "updated the session to ")}`;
+  return <div ref={ref} className="relative">
+    <button type="button" onClick={() => { const next = !open; setOpen(next); if (next && unread) { void api("/marketplace/notifications/read", { method: "POST" }).then(() => { setItems((rows) => rows.map((row) => ({ ...row, read: true }))); }); } }} aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"} aria-expanded={open} className="relative grid h-10 w-10 place-items-center rounded-full border border-ink/10 hover:bg-paper">
+      <Icon name="bell" className="h-5 w-5" />{unread > 0 && <span aria-live="polite" className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-hib-600 px-1 text-[10px] font-bold leading-none text-white">{unread > 99 ? "99+" : unread}</span>}
+    </button>
+    {open && <div className="absolute right-0 z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-ink/10 bg-white p-2 shadow-xl">
+      <div className="px-3 py-2 text-sm font-semibold">Peer notifications</div>
+      {items.length === 0 ? <p className="px-3 py-4 text-sm text-ink/55">No peer activity yet.</p> : <div className="max-h-80 overflow-auto">{items.map((item) => <NavLink key={item.id} to="/marketplace" onClick={() => setOpen(false)} className={`block rounded-xl px-3 py-2.5 text-sm hover:bg-paper ${item.read ? "text-ink/65" : "bg-brand-50 font-semibold"}`}>
+        {label(item)}{item.listing_title && <span className="mt-0.5 block truncate text-xs font-normal text-ink/50">{item.listing_title}</span>}
+      </NavLink>)}</div>}
+    </div>}
+  </div>;
 }
 
 function Page({ children }: { children: React.ReactNode }) {
