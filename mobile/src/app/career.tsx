@@ -271,7 +271,7 @@ function MilestoneCard({ skill, status, onSet, busy, onSuggest, open, onToggle, 
               <Row style={{ flexWrap: 'wrap' }}>
                 <P small muted>{r.provider}</P>
                 {r.is_local && <Badge tone="gold" label="Sri Lankan" />}
-                <Badge tone="optional" label={r.cost_lkr ? lkr(r.cost_lkr) : 'Free'} />
+                {r.cost_lkr != null && <Badge tone="optional" label={r.cost_lkr > 0 ? lkr(r.cost_lkr) : 'Free'} />}
               </Row>
             </Pressable>
             );

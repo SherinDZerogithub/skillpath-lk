@@ -11,6 +11,7 @@ Approved prerequisite edges are not loaded from CSV: they come from CGU decision
 """
 import argparse
 import sys
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -96,13 +97,22 @@ def load_postgres():
         for name, faculty in FOC_DEPARTMENTS:
             if not db.scalars(select(Department).where(Department.name == name)).first():
                 db.add(Department(name=name, faculty=faculty))
-        existing = set(db.scalars(select(LearningResource.url)).all())
+        # One URL may teach several skills (e.g. the PostgreSQL tutorial), so a row is new per (skill, URL).
+        existing = set(db.execute(select(LearningResource.skill_uri, LearningResource.url)).tuples().all())
         res = 0
         for r in read_csv(s.curated_dir / "learning_resources.csv"):
-            if r["url"] not in existing:
-                db.add(LearningResource(title=r["title"], provider=r["provider"], url=r["url"], skill_uri=r["skill_uri"],
-                                        is_local=r["location"] == "Sri Lanka", review_status=ReviewStatus.pending))
-                res += 1
+            if (r["skill_uri"], r["url"]) in existing:
+                continue
+            price = (r.get("price") or "").strip()
+            checked = (r.get("page_checked") or "").strip()
+            db.add(LearningResource(title=r["title"], provider=r["provider"], url=r["url"], skill_uri=r["skill_uri"],
+                                    is_local=r["location"] == "Sri Lanka",
+                                    cost_lkr=float(price) if price else None,  # blank = price not checked, never "free"
+                                    page_checked=date.fromisoformat(checked) if checked else None,
+                                    note=r.get("availability_note") or None,
+                                    review_status=ReviewStatus.pending))
+            existing.add((r["skill_uri"], r["url"]))
+            res += 1
         db.commit()
     print(f"PostgreSQL: {len(rows)} postal locations, {res} candidate resources (pending CGU review)")
 

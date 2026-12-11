@@ -85,10 +85,43 @@ def validate(reference: Path, curated: Path) -> Report:
         r.check(bool(a["consent_reference"]), f"Annotation {a['record_id']}: no consent reference")
         r.check(a["split"] in ("train", "dev", "test"), f"Annotation {a['record_id']}: split must be train/dev/test")
 
+    validate_resources(r, curated, skill_ids, targets, rels)
+
     nlp = reference / "nlp"
     for split in ("train", "dev", "test"):
         r.check((nlp / f"skillspan_tech_{split}.jsonl").exists(), f"SkillSpan {split} split missing")
     return r
+
+
+def validate_resources(r: Report, curated: Path, skill_ids: set[str], targets: list[dict], rels: list[dict]) -> None:
+    """Learning resources (Objective 3): ~3 per key skill, every target career covered, links checked."""
+    path = curated / "learning_resources.csv"
+    if not r.check(path.exists(), "learning_resources.csv missing", "warning"):
+        return
+    res = read_csv(path)
+    for x in res:
+        rid = x.get("resource_id") or x["url"]
+        r.check(x["skill_uri"] in skill_ids, f"Resource {rid}: skill URI not in ESCO dataset")
+        r.check(x["url"].startswith(("https://", "http://")), f"Resource {rid}: URL must start with http(s)://")
+        r.check(not x.get("page_checked") or bool(DATE.match(x["page_checked"])), f"Resource {rid}: page_checked must be YYYY-MM-DD")
+        price = (x.get("price") or "").strip()
+        r.check(not price or price.replace(".", "", 1).isdigit(), f"Resource {rid}: price must be blank (not checked) or LKR")
+    dup = [k for k, v in Counter((x["skill_uri"], x["url"]) for x in res).items() if v > 1]
+    r.check(not dup, f"learning_resources: {len(dup)} duplicate (skill, URL) rows")
+    unchecked = sum(1 for x in res if not x.get("page_checked"))
+    r.check(not unchecked, f"{unchecked} learning resources have no page_checked date: run scripts.check_resource_links",
+            "warning")
+    target_uris = {t["esco_occupation_uri"]: t["display_name"] for t in targets}
+    covered = {x["skill_uri"] for x in res}
+    per_role = {name: 0 for name in target_uris.values()}
+    for rel in rels:
+        if rel["occupationUri"] in target_uris and rel["skillUri"] in covered:
+            per_role[target_uris[rel["occupationUri"]]] += 1
+    r.info.append(f"Learning resources: {len(res)} rows for {len(covered)} skills "
+                  f"({len(res) / max(len(covered), 1):.1f} per skill); "
+                  + ", ".join(f"{k} {v}" for k, v in sorted(per_role.items())) + " role skills covered")
+    empty = [k for k, v in per_role.items() if v == 0]
+    r.check(not empty, f"Target careers with no learning resources: {', '.join(empty)}", "warning")
 
 
 if __name__ == "__main__":

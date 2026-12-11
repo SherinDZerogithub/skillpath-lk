@@ -16,3 +16,12 @@ Zhang, Mike; Jensen, Kristian Nørgaard; Sonniks, Sif Dam; and Plank, Barbara. 2
 
 ## Reports and learning resources
 Only report metadata, links and limited descriptions are packaged; the SLASSCOM report PDF and course content are not redistributed. local_report_register.csv distinguishes acquired/verified sources from unavailable reports. Resource-to-skill mappings are project-created and pending CGU review. Prices are intentionally unknown. Cite the original provider and record later content/version changes.
+
+## TechWolf skill-extraction evaluation sets (downloaded to data/external, not bundled)
+Hugging Face datasets TechWolf/skill-extraction-tech, TechWolf/skill-extraction-house, TechWolf/skill-extraction-techwolf and TechWolf/Synthetic-ESCO-skill-sentences, CC BY 4.0 (dataset cards, checked 10 December 2026). Labels are ESCO **v1.1.0** preferred labels; ml/eval_techwolf.py maps them to the project's ESCO v1.2.0 subset and reports labels it cannot map. tech and house each have a test split (1.2K / 891 rows) and a validation split (293 / 231 rows); techwolf has a test split only (588 rows); the synthetic set is a single 138,260-row file. Use them for evaluation and report them as job-ad results, never as student results. Cite:
+* Decorte, J.-J., Van Hautte, J., Deleu, J., Develder, C. and Demeester, T. 2022. Design of negative sampling strategies for distantly supervised skill extraction. RecSys-in-HR 2022, CEUR-WS Vol. 3218. (tech, house)
+* Decorte, J.-J., Verlinden, S., Van Hautte, J., Deleu, J., Develder, C. and Demeester, T. 2023. Extreme multi-label skill extraction training using large language models. arXiv:2307.10778. (techwolf, synthetic)
+* Zhang et al. 2022 (SkillSpan, above), whose TECH and HOUSE sentences the tech/house sets extend.
+
+## Learning resources (data/curated/learning_resources.csv)
+109 candidate links to public pages for 59 ESCO skills across the 10 target careers. Only titles, providers and links are stored; no course content is copied. Mappings are project-created and stay *pending* until a CGU reviewer approves them in the app. `price` 0 means free to read online when drafted; blank means not checked, and the app then shows no price, never "Free". `page_checked` is set only by `python -m scripts.check_resource_links --write` (or by hand after opening the page).

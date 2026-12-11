@@ -317,7 +317,7 @@ function Resource({ r }: { r: DbRow }) {
       <Row><Text style={{ fontWeight: '700', color: colors.primary, flex: 1 }} accessibilityRole={linkHost(r.url) ? 'link' : undefined} onPress={linkHost(r.url) ? () => openExternal(r.url) : undefined}>{s(r.title)}</Text><DemoTag r={r} /></Row>
       <Line k="Website" v={hostname(r.url)} />
       <Line k="Provider" v={r.provider} />
-      <Line k="Cost" v={r.cost_lkr == null ? 'Free' : lkr(r.cost_lkr as number)} />
+      <Line k="Cost" v={r.cost_lkr == null ? 'Price not checked' : Number(r.cost_lkr) === 0 ? 'Free' : lkr(Number(r.cost_lkr))} />
       {r.is_local && <Badge tone="gold" label="Sri Lanka" />}
       <Line k="Page checked" v={r.page_checked} />
       <Line k="Skill" v={r.skill_label ?? 'Unknown skill'} />

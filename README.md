@@ -121,14 +121,32 @@ python ml/train_distilbert.py --stage B --init ml/models/distilbert-skill-ner
 The API uses the model automatically once `ml/models/distilbert-skill-ner/config.json` exists; otherwise it
 falls back to the ESCO dictionary baseline and says so in every response (`method`).
 
+**Job-ad baseline on the TechWolf sets (Objective 1, before student data exists).**
+`fetch-data.bat` downloads the four TechWolf Hugging Face datasets into `data\external` (tech and house have a
+`test.csv` *and* a `validation.csv`; check both are there). Then:
+
+```bash
+python ml/eval_techwolf.py --split validation    # tune / sanity-check
+python ml/eval_techwolf.py                       # test split: report once, as "job ads", never as students
+python ml/eval_techwolf.py --synthetic 20000     # optional: sample of the synthetic ESCO sentences
+```
+It maps TechWolf's ESCO v1.1.0 labels to our v1.2.0 subset, prints how many could not be mapped, and gives
+span-to-ESCO hit@k plus skill-set P/R/F1 ("all gold" and "in-scope gold"). Report: `ml/reports/techwolf_baseline_*.json`.
+
 ## Data rules
 
 * `data/reference/` — unchanged, versioned subsets of ESCO v1.2.0, O*NET 30.3, GeoNames LK, SkillSpan TECH
   (see `data/reference/ATTRIBUTION.md` for licences and required credits).
 * `data/curated/` — project-created evidence. Nothing here affects students until a CGU reviewer approves it in the app.
+* `data/curated/learning_resources.csv` — 109 candidate resources for 59 skills (all 10 careers). They load as
+  *pending*; the CGU approves them in Review. Check the links on your PC first:
+  `docker compose exec backend python -m scripts.check_resource_links --write` (sets `page_checked` for working links),
+  then `docker compose exec backend python -m scripts.load_reference_data --only postgres` to load new rows.
+  A blank `price` means "not checked", and the app then shows no price instead of "Free".
+* `data/reference/external_sources.csv` — register of downloaded/pending external sources with versions and hashes.
 * Student annotations contain personal data: they are git-ignored and must stay on university storage.
 
 ## Scope switches
 * `ENABLE_CSSI=false` until the supervisor approves the CSSI formula and data (`services/salary.py`).
 
-can u apply relevent changes to both mobile and web -
+can u apply relevent changes to both mobile and web -
