@@ -161,6 +161,27 @@ export interface SalarySummary {
   gross_or_net: 'gross' | 'net' | 'mixed';
 }
 
+/** GET /careers/onet: O*NET 30.3 evidence via the CGU-approved ESCO-O*NET mapping (backend services/onet.py). */
+export interface OnetProfile {
+  soc_code: string;
+  title: string;
+  description: string;
+  job_zone: number | null;
+  job_zone_name: string | null;
+  job_zone_education: string | null;
+  job_zone_experience: string | null;
+  tasks: string[];
+  in_demand_technologies: string[];
+  hot_technologies: number;
+  sample_titles: string[];
+  top_skills: { name: string; importance: number }[];
+  top_knowledge: { name: string; importance: number }[];
+  top_abilities: { name: string; importance: number }[];
+  related_titles: string[];
+  mapping_note: string;
+  attribution: string;
+}
+
 export interface Listing {
   id: number;
   title: string;

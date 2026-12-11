@@ -29,9 +29,9 @@ services:
       start_period: 30s
       retries: 30
 
-  mailpit:   # catches every e-mail the app sends (OTP codes): http://localhost:8025
+  mailpit:   # catches every e-mail the app sends (OTP codes): http://localhost:18025
     image: axllent/mailpit:latest
-    ports: ["8025:8025", "1025:1025"]
+    ports: ["18025:8025"]
 
   backend:
     build: ./backend
@@ -53,7 +53,7 @@ services:
       - ./backend:/app     # edit code on your PC, the API reloads by itself
       - ./data:/data
       - ./ml:/ml
-    ports: ["8000:8000"]
+    ports: ["18000:8000"]   # host port avoids Windows' excluded 7831-8230 range
     depends_on:
       postgres: { condition: service_healthy }
       neo4j: { condition: service_healthy }

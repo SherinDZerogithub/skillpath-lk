@@ -35,11 +35,11 @@ get **Review**; IT Admin accounts get **IT Admin**.
    npx expo start
    ```
    (or double-click `start-mobile.bat` in the project root). Scan the QR code with Expo Go.
-4. On the sign-in screen tap **Server** and enter `http://<your PC's IPv4 address>:8000`
-   (`ipconfig` on Windows shows it, e.g. `http://192.168.1.25:8000`). Tap **Test & save**.
-5. Sign in with your university e-mail; the 6-digit code is in Mailpit on the PC: http://localhost:8025.
+4. On the sign-in screen tap **Server** and enter `http://<your PC's IPv4 address>:18000`
+   (`ipconfig` on Windows shows it, e.g. `http://192.168.1.25:18000`). Tap **Test & save**.
+5. Sign in with your university e-mail; the 6-digit code is in Mailpit on the PC: http://localhost:18025.
 
-If the phone can't reach the server: allow port 8000 through Windows Defender Firewall for *Private* networks,
+If the phone can't reach the server: allow port 18000 through Windows Defender Firewall for *Private* networks,
 and make sure the Wi-Fi is set to *Private*, not *Public*. Campus Wi-Fi often blocks device-to-device traffic; use a
 phone hotspot with the PC connected to it instead.
 
@@ -48,12 +48,12 @@ phone hotspot with the PC connected to it instead.
 The normal test build starts without demo records. For a supervisor demo, set `SEED_DEMO=true` before starting
 Docker Compose (for example, `$env:SEED_DEMO="true"; docker compose up -d --build`). Demo sign-ins are
 `demo.nimal@sjp.ac.lk` (student), `demo.cgu@sjp.ac.lk` (CGU reviewer), and `demo.itadmin@sjp.ac.lk` (IT admin).
-Their one-time codes appear in Mailpit at http://localhost:8025.
+Their one-time codes appear in Mailpit at http://localhost:18025.
 
 ## Run it on the Android emulator
 
 Install Android Studio, create a device (Pixel, API 35+), start it, then `npx expo start` and press **a**.
-The default server address `http://10.0.2.2:8000` already points the emulator at your PC, so no change is needed.
+The default server address `http://10.0.2.2:18000` already points the emulator at your PC, so no change is needed.
 
 ## Build an installable APK (for supervisors / the demo)
 
@@ -70,7 +70,7 @@ Expo builds it in the cloud and gives you a download link for the `.apk`. Profil
 `app.config.ts` reads `APP_VARIANT` (set per profile in `eas.json`; unset means `development`):
 
 - **development** and **preview** builds allow plain `http://` (`usesCleartextTraffic` via `expo-build-properties`),
-  so the APK, the emulator (`http://10.0.2.2:8000`) and `npm run usb` (`adb reverse`, `http://localhost:8000`)
+  so the APK, the emulator (`http://10.0.2.2:18000`) and `npm run usb` (`adb reverse`, `http://localhost:8000`)
   can talk to the local Docker backend.
 - **production** (Play Store AAB) turns cleartext off and needs `EXPO_PUBLIC_API_URL=https://…`. The build fails
   early with a clear error if it is missing or not `https://`. Set it as an EAS environment variable
@@ -83,7 +83,7 @@ Check what a variant resolves to with `npx expo config --type public` (for examp
 `APP_VARIANT=production EXPO_PUBLIC_API_URL=https://api.example.lk npx expo config --type public`).
 
 To bake in a server address instead of typing it, create `mobile/.env` with
-`EXPO_PUBLIC_API_URL=http://192.168.1.25:8000` before `npx expo start` or a build.
+`EXPO_PUBLIC_API_URL=http://192.168.1.25:18000` before `npx expo start` or a build.
 
 ## Checks
 

@@ -15,7 +15,7 @@ Final-year project, Faculty of Computing, University of Sri Jayewardenepura.
 | Objective | Where |
 |---|---|
 | O1 Multi-source extraction | `backend/app/services/extraction/` (sources.py = 3 pipelines, model.py = DistilBERT, dictionary.py = ESCO normaliser/baseline), `ml/` (training + F1) |
-| O2 Graph + roadmaps | `backend/app/graph/`, `services/gap.py`, `services/roadmap.py`, `scripts/load_reference_data.py` |
+| O2 Graph + roadmaps | `backend/app/graph/`, `services/gap.py`, `services/roadmap.py`, `services/onet.py` (O*NET job evidence), `scripts/load_reference_data.py` |
 | O3 Local intelligence + governance | `services/salary.py`, `routers/admin.py` (CGU vs IT Admin), `models.py` (SalaryObservation, LearningResource, PrerequisiteReview) |
 | O4 Peer marketplace | `routers/marketplace.py` (listings, PostGIS distance, requests, messages, reports) |
 | O5 Evaluation | `backend/tests/` (correctness), `ml/metrics.py` (F1), add SUS/timing scripts under `evaluation/` |
@@ -24,7 +24,7 @@ Final-year project, Faculty of Computing, University of Sri Jayewardenepura.
 
 1. Open **Docker Desktop** and wait for "Engine running".
 2. Double-click **`start.bat`** in this folder. The first start downloads about 2 GB (5–15 minutes); later starts take under a minute.
-3. It opens the app (http://localhost:5173) and Mailpit (http://localhost:8025). Sign in with your university e-mail; the 6-digit code appears in Mailpit.
+3. It opens the app (http://localhost:5173) and Mailpit (http://localhost:18025). Sign in with your university e-mail; the 6-digit code appears in Mailpit.
 
 | Script | What it does |
 |---|---|
@@ -35,7 +35,7 @@ Final-year project, Faculty of Computing, University of Sri Jayewardenepura.
 | `fetch-data.bat` | downloads the open datasets for later steps into `data\external` |
 | `clean-all.bat` | deletes all local databases (asks you to type DELETE) |
 
-Addresses: app http://localhost:5173 · API docs http://localhost:8000/docs · Neo4j Browser http://localhost:7474
+Addresses: app http://localhost:5173 · API docs http://localhost:18000/docs · Neo4j Browser http://localhost:7474
 (neo4j / skillpath-dev) · PostgreSQL on your PC: **localhost:5433** (skillpath / skillpath).
 Mac/Linux: `./start.sh`.
 
@@ -49,16 +49,18 @@ Without a token GitHub allows 60 requests an hour (about 2 imports); put a token
 ## Demo mode (supervisor demos)
 
 Set `SEED_DEMO=true` before `docker compose up` only for supervisor demos (PowerShell: `$env:SEED_DEMO="true"; docker compose up`).
-The default test build wipes demo rows on start. Demo mode loads a **synthetic demo dataset** (`data/demo/`, see its README)
-so every screen works before any university approval:
+The default build is the **real system**: it loads every CGU-approved dataset (below) and wipes demo rows on start.
+Demo mode only adds a **synthetic demo dataset** (`data/demo/`, see its README) on top, for screenshots:
 
-| Real data (later) | Demo stand-in (now) |
+| Real data (loaded in every build) | Demo extras (SEED_DEMO=true only) |
 |---|---|
-| Consented students' GitHub / LinkedIn / certificates | 6 fictional students: offline GitHub profiles `demo-nimal` … `demo-dilan`, pasted-LinkedIn text, SAMPLE certificate PDFs |
-| Supervisor/CGU-approved prerequisite edges | 51 student-drafted edges (`prerequisites_draft.csv`), approved by a demo CGU account |
-| Reviewed LKR salary records | 90 synthetic records labelled "SYNTHETIC DEMO" (the UI shows a "demo figures" badge) |
-| CGU-reviewed learning resources | 14 real public resources mapped to skills |
-| University SMTP | Mailpit catches every OTP e-mail: http://localhost:8025 |
+| ESCO v1.2.0 skills/occupations, O*NET 30.3 job evidence, GeoNames LK postal areas | — |
+| 51 CGU-approved prerequisite edges (`data/curated/prerequisites.csv`) | — |
+| 109 CGU-approved learning resources (`data/curated/learning_resources.csv`) | a few extra public resources not in the curated list |
+| 10 CGU-approved target careers + ESCO–O*NET mapping | — |
+| Students' own GitHub / LinkedIn / certificates | 6 fictional students: offline GitHub profiles `demo-nimal` … `demo-dilan`, pasted-LinkedIn text, SAMPLE certificate PDFs |
+| Reviewed LKR salary records (none collected yet: the CGU adds them in Review) | 90 synthetic records labelled "SYNTHETIC DEMO" (the UI shows a "demo figures" badge) |
+| University SMTP | Mailpit catches every OTP e-mail: http://localhost:18025 |
 | Department list | 3 FoC department names (confirm the official names) |
 | Annotated student text | `student_annotations_demo.csv` (auto-labelled) to test `convert_annotations.py` and training |
 
@@ -137,16 +139,22 @@ span-to-ESCO hit@k plus skill-set P/R/F1 ("all gold" and "in-scope gold"). Repor
 
 * `data/reference/` — unchanged, versioned subsets of ESCO v1.2.0, O*NET 30.3, GeoNames LK, SkillSpan TECH
   (see `data/reference/ATTRIBUTION.md` for licences and required credits).
-* `data/curated/` — project-created evidence. Nothing here affects students until a CGU reviewer approves it in the app.
-* `data/curated/learning_resources.csv` — 109 candidate resources for 59 skills (all 10 careers). They load as
-  *pending*; the CGU approves them in Review. Check the links on your PC first:
+* `data/curated/` — project-created evidence, **approved by the Career Guidance Unit (11 December 2026)**. It loads as
+  approved and reaches students straight away: `target_careers.csv` (10 careers), `esco_onet_mapping.csv` (career → related
+  O*NET occupation), `prerequisites.csv` (51 learn-before edges that order every roadmap), `learning_resources.csv`.
+  Anything students or staff add later in the app (suggested resources, salary records, new edges) still goes through
+  the CGU Review queue. `salary_evidence_to_collect.csv` and `local_demand_evidence_to_collect.csv` are still empty:
+  no salary figures are shown until real records are added.
+* `data/curated/learning_resources.csv` — 109 CGU-approved resources for 59 skills (all 10 careers). Re-running the
+  loader approves any copy an older database still holds as pending. Check the links on your PC:
   `docker compose exec backend python -m scripts.check_resource_links --write` (sets `page_checked` for working links),
   then `docker compose exec backend python -m scripts.load_reference_data --only postgres` to load new rows.
   A blank `price` means "not checked", and the app then shows no price instead of "Free".
-* `data/reference/external_sources.csv` — register of downloaded/pending external sources with versions and hashes.
+* `data/reference/onet/` — O*NET 30.3 (CC BY 4.0). Each career page shows "On the job" (web) / "The job" tab (mobile):
+  typical tasks, in-demand technologies, job titles, preparation level and top skills/knowledge of the related O*NET
+  occupation (`GET /api/careers/onet`). Neo4j also gets `(:Occupation)-[:RELATED_ONET]->(:OnetOccupation)`.
+* `data/reference/external_sources.csv` — register of downloaded external sources with versions and hashes.
 * Student annotations contain personal data: they are git-ignored and must stay on university storage.
 
 ## Scope switches
 * `ENABLE_CSSI=false` until the supervisor approves the CSSI formula and data (`services/salary.py`).
-
-can u apply relevent changes to both mobile and web -

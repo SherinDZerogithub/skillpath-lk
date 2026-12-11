@@ -14,7 +14,7 @@ from ..config import get_settings
 from ..graph import get_graph
 from ..graph.store import GraphStore
 from ..models import (
-    Department, Listing, ListingStatus, Message, PostalLocation, Report, RequestStatus, Role, SessionRequest, StudentProfile, User,
+    Department, Listing, ListingStatus, Message, PostalLocation, Report, RequestStatus, Role, SessionRequest, StudentProfile, StudentSkill, User,
 )
 from ..security import current_user
 
@@ -112,9 +112,14 @@ def _listings_out(db: Session, graph: GraphStore, rows: list[tuple[Listing, floa
         .join(SessionRequest, SessionRequest.listing_id == Listing.id)
         .where(Listing.tutor_id.in_(tutor_ids), SessionRequest.status == RequestStatus.completed)
         .group_by(Listing.tutor_id)).all()) if tutor_ids else {}
+    profile_sources = {(profile_user_id, skill_uri): source.value for profile_user_id, skill_uri, source in db.execute(
+        select(StudentProfile.user_id, StudentSkill.skill_uri, StudentSkill.source)
+        .join(StudentSkill, StudentSkill.profile_id == StudentProfile.id)
+        .where(StudentProfile.user_id.in_(tutor_ids), StudentSkill.confirmed.is_(True))).all()} if tutor_ids else {}
     return [{
         "id": l.id, "title": l.title, "description": l.description, "price_lkr": float(l.price_lkr), "mode": l.mode,
         "skill_uri": l.skill_uri, "skill_label": labels[l.skill_uri].label if l.skill_uri in labels else l.skill_uri,
+        "skill_profile_source": profile_sources.get((l.tutor_id, l.skill_uri)),
         "area_label": l.area_label,
         "tutor": {**people.get(l.tutor_id, {"name": "A SkillPath student", "department": None, "avatar_colour": "sun"}),
                   "sessions_completed": completed.get(l.tutor_id, 0)},
@@ -145,6 +150,12 @@ def create_listing(body: ListingIn, user: User = Depends(current_user), db: Sess
         raise HTTPException(422, "Peer sessions are free during the test period.")
     if graph.skill(body.skill_uri) is None:
         raise HTTPException(404, "Unknown ESCO skill")
+    profile = db.scalars(select(StudentProfile).where(StudentProfile.user_id == user.id)).first()
+    listed_skill = profile and db.scalars(select(StudentSkill).where(
+        StudentSkill.profile_id == profile.id, StudentSkill.skill_uri == body.skill_uri,
+        StudentSkill.confirmed.is_(True))).first()
+    if not listed_skill:
+        raise HTTPException(422, "Choose a confirmed skill from your profile before offering a session.")
     loc = _postal(db, user)
     listing = Listing(tutor_id=user.id, **body.model_dump(),
                       area=_point_of(loc) if loc else None, area_label=f"{loc.place_name}, {loc.district}" if loc else None)
@@ -155,6 +166,7 @@ def create_listing(body: ListingIn, user: User = Depends(current_user), db: Sess
 
 @router.get("/listings")
 def search_listings(response: Response, skill_uri: str | None = None, max_price_lkr: float | None = None, within_km: float | None = None,
+                    more_than_km: float | None = None, session_mode: str | None = None,
                     user: User = Depends(current_user), db: Session = Depends(get_db),
                     graph: GraphStore = Depends(get_graph)):
     q = select(Listing).where(Listing.status == ListingStatus.active, Listing.tutor_id != user.id)
@@ -164,6 +176,10 @@ def search_listings(response: Response, skill_uri: str | None = None, max_price_
         q = q.where(Listing.skill_uri == skill_uri)
     if max_price_lkr is not None:
         q = q.where(Listing.price_lkr <= max_price_lkr)
+    if session_mode == "online":
+        q = q.where(Listing.mode.in_(["online", "both"]))
+    elif session_mode == "in_person":
+        q = q.where(Listing.mode.in_(["in_person", "both"]))
     me = _postal(db, user)
     if within_km is not None and me is None:
         response.headers["X-Distance-Filter"] = "ignored"
@@ -172,8 +188,10 @@ def search_listings(response: Response, skill_uri: str | None = None, max_price_
         here = _point_of(me)
         dist = ST_Distance(Listing.area, here)
         q = q.add_columns(dist.label("distance_m"))
-        if within_km is not None:
-            q = q.where(or_(Listing.mode == "online", ST_DWithin(Listing.area, here, within_km * 1000)))
+        if within_km is not None and session_mode != "online":
+            q = q.where(ST_DWithin(Listing.area, here, within_km * 1000))
+        if more_than_km is not None and session_mode != "online":
+            q = q.where(ST_Distance(Listing.area, here) > more_than_km * 1000)
         q = q.order_by(dist.asc().nulls_last())
     rows = db.execute(q.limit(100)).all()
     return _listings_out(db, graph, [(r[0], r[1] if dist is not None and len(r) > 1 else None) for r in rows])

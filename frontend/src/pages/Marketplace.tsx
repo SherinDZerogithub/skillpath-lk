@@ -3,7 +3,7 @@ import { api, ApiError, qs, Skill } from "../api";
 import { AVATAR, AvatarColour, Icon, LoadError, PageHeader, Sheet, Spinner, initials, tileColour, useMediaQuery, usePolling, useToast } from "../ui";
 import { Link } from "react-router-dom";
 
-type Listing = { id: number; title: string; description: string; price_lkr: number; mode: string; skill_label: string;
+type Listing = { id: number; title: string; description: string; price_lkr: number; mode: string; skill_label: string; skill_profile_source: string | null;
   area_label: string | null; distance_km: number | null; tutor: { name: string; department: string | null; avatar_colour: AvatarColour; sessions_completed: number } };
 type OwnListing = { id: number; title: string; description: string; skill_uri: string; skill_label: string; price_lkr: number; mode: string; area_label: string | null; status: string; open_requests: number };
 type Req = { id: number; listing_id: number; listing_title: string; status: string; role: "tutor" | "learner"; note: string | null;
@@ -16,7 +16,7 @@ const PAYMENT_NOTICE = "Payment is arranged between students. SkillPath doesn't 
 // Peer-session rules shared with the mobile app (mobile/src/lib/marketplace.ts). The backend is the source of
 // truth: ALLOWED_TRANSITIONS in backend/app/routers/marketplace.py. This copy only decides which buttons to show;
 // the tutor accepts, declines and completes, the learner cancels. Keep all three in step.
-const DISTANCES = [["", "Anywhere"], ["5", "Within 5 km"], ["20", "Within 20 km"], ["50", "Within 50 km"]] as const;
+const DISTANCES = [["", "Any distance"], ["5", "More than 5 km"], ["20", "More than 20 km"], ["50", "More than 50 km"]] as const;
 const TRANSITIONS: Record<string, readonly string[]> = {
   requested: ["accepted", "declined", "cancelled"],
   accepted: ["completed", "cancelled"],
@@ -103,7 +103,10 @@ export default function Marketplace() {
   const load = () => {
     setListingsError("");
     if (listings === null) setListingsLoading(true);
-    const listingLoad = api<Listing[]>("/marketplace/listings" + qs({ max_price_lkr: maxPrice, within_km: km })).then(setListings).catch((e: unknown) => {
+    const listingLoad = Promise.all([
+      api<Listing[]>("/marketplace/listings" + qs({ max_price_lkr: maxPrice, more_than_km: km, session_mode: "in_person" })),
+      api<Listing[]>("/marketplace/listings" + qs({ max_price_lkr: maxPrice, session_mode: "online" })),
+    ]).then(([inPerson, online]) => setListings([...inPerson, ...online])).catch((e: unknown) => {
       if (listings !== null) toast((e as Error).message, "error"); else setListingsError((e as Error).message);
     }).finally(() => setListingsLoading(false));
     const requestsLoad = api<Req[]>("/marketplace/requests").then((r) => { applyRequests(r, { notify: false }); return r; }).catch(() => [] as Req[]);
@@ -176,20 +179,21 @@ export default function Marketplace() {
             {allowPaid && <div className="flex flex-wrap gap-1.5" role="group" aria-label="Price">
               {PRICES.map(([v, label]) => <button key={v} className="pill" aria-pressed={maxPrice === v} onClick={() => setMaxPrice(v)}>{label}</button>)}
             </div>}
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Distance">
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="In-person distance">
               <Icon name="pin" className="h-4 w-4 text-ink/40" />
               {DISTANCES.map(([v, label]) => <button key={v} className={`pill ${location && location.status !== "ok" ? "cursor-not-allowed opacity-40" : ""}`} aria-pressed={km === v} aria-disabled={location !== null && location.status !== "ok"} disabled={location !== null && location.status !== "ok"} onClick={() => setKm(v)}>{label}</button>)}
             </div>
           </div>
           {location?.status === "ok" ? (
-            <p className="text-xs text-ink/45">Distances from {location.area_label}, using approximate postal areas, never your live location. Online sessions always show.</p>
+            <p className="text-xs text-ink/45">In-person distances from {location.area_label}, using approximate postal areas, never your live location.</p>
           ) : location && (
             <p className="w-fit rounded-xl bg-sun-50 px-3 py-2 text-xs text-sun-800">{location.status === "missing" ? <>Add your postal code in <Link className="font-semibold underline" to="/settings#privacy">Settings</Link> to filter by distance.</> : <>We don't recognise your postal code, so distance filters are off. <Link className="font-semibold underline" to="/settings#privacy">Fix it in Settings.</Link></>}</p>
           )}
 
           {listings === null && listingsLoading && [0, 1, 2].map((i) => <div key={i} className="h-40 animate-pulse rounded-3xl bg-ink/5" />)}
           {listings === null && listingsError && <LoadError message={listingsError} onRetry={() => void load()} retrying={listingsLoading} />}
-          {listings?.map((l) => {
+          {listings && <h2 className="h1 pt-2">In-person sessions</h2>}
+          {listings?.filter((l) => l.mode !== "online").map((l) => {
             const existing = myOpen.get(l.id);
             return (
               <article key={l.id} className="card flex gap-4 p-5">
@@ -202,6 +206,7 @@ export default function Marketplace() {
                       <h3 className="font-display text-lg font-bold leading-snug">{l.title}</h3>
                       <div className="mt-1 flex flex-wrap gap-1.5 text-xs">
                         <span className="chip">{l.skill_label}</span>
+                        {l.skill_profile_source && <span className="chip">On profile · {l.skill_profile_source === "manual" ? "added by tutor" : `from ${l.skill_profile_source}`}</span>}
                         <span className="chip">{MODE[l.mode] ?? l.mode.replace("_", " ")}</span>
                         {l.distance_km != null && <span className="chip"><Icon name="pin" className="h-3 w-3" />{l.distance_km} km, {l.area_label}</span>}
                       </div>
@@ -247,11 +252,27 @@ export default function Marketplace() {
               </article>
             );
           })}
-          {listings?.length === 0 && (
+          {listings && listings.filter((l) => l.mode !== "online").length === 0 && (
             <div className="card py-10 text-center">
               <p className="font-display text-lg font-bold">No sessions match these filters</p>
-              <p className="muted mt-1">Try a wider distance or any price, or be the first to offer one.</p>
+              <p className="muted mt-1">Try another distance or price, or be the first to offer one.</p>
             </div>
+          )}
+          {listings && <h2 className="h1 pt-5">Online sessions</h2>}
+          {listings?.filter((l) => l.mode !== "in_person").map((l) => {
+            const existing = myOpen.get(l.id);
+            return <article key={`online-${l.id}`} className="card flex gap-4 p-5">
+              <span className={`hidden h-14 w-14 shrink-0 place-items-center rounded-2xl font-display text-lg font-bold sm:grid ${tileColour(l.skill_label)}`}>{initials(l.skill_label)}</span>
+              <div className="min-w-0 flex-1 space-y-2"><h3 className="font-display text-lg font-bold leading-snug">{l.title}</h3>
+                <div className="flex flex-wrap gap-1.5 text-xs"><span className="chip">{l.skill_label}</span><span className="chip">{MODE[l.mode] ?? l.mode}</span></div>
+                <p className="text-sm text-ink/65">{l.description}</p>
+                <p className="text-xs text-ink/55">{l.tutor.name}{l.tutor.department ? ` · ${l.tutor.department}` : ""}</p>
+                {existing ? <button className="btn-ghost" onClick={(event) => showThread(existing, event.currentTarget)}>Open chat</button> : <button className="btn" disabled={pending === l.id} onClick={(event) => request(l, event.currentTarget)}>{pending === l.id && <Spinner />} Request a session</button>}
+              </div>
+            </article>;
+          })}
+          {listings && listings.filter((l) => l.mode !== "in_person").length === 0 && (
+            <div className="card py-8 text-center"><p className="font-display font-bold">No online sessions yet</p><p className="muted mt-1">Check back later or offer one yourself.</p></div>
           )}
         </section>
 
@@ -311,14 +332,14 @@ export default function Marketplace() {
 function OfferForm({ allowPaid, locationStatus, onClose, onPublished, listing }: { allowPaid: boolean; locationStatus: Location["status"] | null; onClose: () => void; onPublished: () => void; listing?: OwnListing }) {
   const toast = useToast();
   const [form, setForm] = useState({ q: "", skill: listing ? { uri: listing.skill_uri, label: listing.skill_label } as Skill : null as Skill | null, title: listing?.title ?? "", description: listing?.description ?? "", price_lkr: String(listing?.price_lkr ?? 0), mode: listing?.mode ?? "online" });
-  const [hits, setHits] = useState<Skill[]>([]);
+  const [profileSkills, setProfileSkills] = useState<{ skill_uri: string; label: string; source: string }[]>([]);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (form.q.length < 2) { setHits([]); return; }
-    const t = setTimeout(() => api<Skill[]>("/skills/search" + qs({ q: form.q })).then(setHits), 250);
-    return () => clearTimeout(t);
-  }, [form.q]);
+    api<{ skills: { skill_uri: string; label: string; source: string; confirmed: boolean }[] }>("/profile")
+      .then((profile) => setProfileSkills(profile.skills.filter((skill) => skill.confirmed)))
+      .catch((e: Error) => setErr(e.message));
+  }, []);
 
   async function create(e: React.FormEvent) {
     e.preventDefault();
@@ -340,19 +361,17 @@ function OfferForm({ allowPaid, locationStatus, onClose, onPublished, listing }:
         <h2 className="h1">{listing ? "Edit listing" : "Offer a session"}</h2>
         <button type="button" aria-label="Close" className="hit-44 rounded-full p-1.5 hover:bg-paper" onClick={onClose}><Icon name="x" className="h-4 w-4" /></button>
       </div>
-      {form.skill ? (
-        <div className="flex items-center justify-between rounded-xl bg-brand-50 px-3.5 py-2.5 text-sm font-semibold text-brand-800">
-          {form.skill.label}
-          {!listing && <button type="button" className="text-xs font-medium text-brand-700 hover:underline" onClick={() => setForm({ ...form, skill: null })}>Change</button>}
-        </div>
-      ) : (
-        <div className="relative">
-          <input className="input" placeholder="Which skill will you teach?" value={form.q} autoFocus onChange={(e) => setForm({ ...form, q: e.target.value })} />
-          {hits.length > 0 && <ul className="absolute z-20 mt-2 max-h-56 w-full overflow-auto rounded-2xl border border-ink/10 bg-white p-1.5 shadow-xl">
-            {hits.map((h) => <li key={h.uri}><button type="button" className="w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-brand-50"
-              onClick={() => setForm({ ...form, skill: h, q: "" })}>{h.label}</button></li>)}</ul>}
-        </div>
-      )}
+      <label className="block text-xs font-semibold text-ink/65">Skill you’ll teach
+        <select className="input mt-1" value={form.skill?.uri ?? ""} disabled={!!listing} required onChange={(e) => {
+          const selected = profileSkills.find((skill) => skill.skill_uri === e.target.value);
+          setForm({ ...form, skill: selected ? { uri: selected.skill_uri, label: selected.label } : null });
+        }}>
+          <option value="">Choose from your confirmed profile skills</option>
+          {listing && form.skill && !profileSkills.some((skill) => skill.skill_uri === form.skill?.uri) && <option value={form.skill.uri}>{form.skill.label} (existing listing)</option>}
+          {profileSkills.map((skill) => <option key={skill.skill_uri} value={skill.skill_uri}>{skill.label} · {skill.source === "manual" ? "Added to profile" : `From ${skill.source}`}</option>)}
+        </select>
+      </label>
+      <p className="text-xs text-ink/50">Only skills you’ve confirmed on your profile can be offered. The source is shown as context; SkillPath doesn’t verify proficiency levels.</p>
       <input className="input" required placeholder="Title, e.g. Git basics in one evening" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
       <textarea className="input min-h-24" required placeholder="What will you cover?" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
       <div className="grid grid-cols-2 gap-2">

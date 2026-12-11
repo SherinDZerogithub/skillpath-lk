@@ -61,17 +61,42 @@ def validate(reference: Path, curated: Path) -> Report:
     for t in targets:
         r.check(t["esco_occupation_uri"] in occ_ids, f"Target career {t['display_name']}: ESCO occupation not in dataset")
     unconfirmed = [t["display_name"] for t in targets if not t["sri_lanka_relevance_status"].startswith("approved")]
-    r.check(not unconfirmed, f"{len(unconfirmed)} target careers not yet confirmed as Sri Lanka-relevant by supervisor/CGU",
-            "warning")
+    r.check(not unconfirmed, f"{len(unconfirmed)} target careers not approved by the CGU", "warning")
 
-    prereq = read_csv(curated / "prerequisites_to_review.csv")
+    mapping = read_csv(curated / "esco_onet_mapping.csv")
+    onet_codes = {o["O*NET-SOC Code"] for o in read_csv(reference / "onet" / "occupations.csv")}
+    target_uris = {t["esco_occupation_uri"] for t in targets}
+    for m in mapping:
+        r.check(m["esco_occupation_uri"] in occ_ids,
+                f"ESCO-O*NET mapping {m['target_id']}: ESCO occupation not in dataset")
+        r.check(m["onet_soc_code"] in onet_codes,
+                f"ESCO-O*NET mapping {m['target_id']}: O*NET code {m['onet_soc_code']} not in dataset")
+    dup = [uri for uri, n in Counter(m["esco_occupation_uri"] for m in mapping).items() if n > 1]
+    r.check(not dup, f"ESCO-O*NET mapping: {len(dup)} duplicate ESCO occupation links")
+    approved_map = [m for m in mapping if m["review_status"] == "approved"]
+    unmapped = target_uris - {m["esco_occupation_uri"] for m in approved_map}
+    r.check(not unmapped, f"{len(unmapped)} target careers have no approved O*NET mapping", "warning")
+    r.info.append(f"O*NET 30.3: {len(onet_codes)} occupations; {len(approved_map)} approved ESCO-O*NET links "
+                  f"for {len(target_uris) - len(unmapped)} of {len(target_uris)} target careers")
+
+    prereq = read_csv(curated / "prerequisites.csv")
     approved = [p for p in prereq if p["review_status"] == "approved"]
     for p in approved:
         r.check(p["prerequisite_skill_uri"] in skill_ids and p["dependent_skill_uri"] in skill_ids,
                 f"Approved prerequisite with unknown skill: {p}")
         r.check(bool(p["evidence_url"]) and bool(p["reviewer"]) and bool(DATE.match(p["review_date"] or "")),
                 f"Approved prerequisite missing evidence/reviewer/date: {p['prerequisite_skill_uri']}")
+    dup = [k for k, v in Counter((p["prerequisite_skill_uri"], p["dependent_skill_uri"], p["scope"]) for p in approved).items() if v > 1]
+    r.check(not dup, f"prerequisites: {len(dup)} duplicate edges")
     r.check(len(approved) > 0, "No approved prerequisite edges yet: roadmaps will be unordered", "warning")
+    if approved:
+        from app.services.roadmap import PrerequisiteCycle, topological_layers
+        edges = [(p["prerequisite_skill_uri"], p["dependent_skill_uri"]) for p in approved]
+        try:
+            topological_layers({n for e in edges for n in e}, edges)
+        except PrerequisiteCycle:
+            r.check(False, "prerequisites: the approved edges contain a cycle")
+        r.info.append(f"Prerequisites: {len(approved)} CGU-approved learn-before edges")
 
     salaries = read_csv(curated / "salary_evidence_to_collect.csv")
     r.check(len(salaries) > 0, "No salary observations yet (Objective 3)", "warning")
@@ -79,7 +104,8 @@ def validate(reference: Path, curated: Path) -> Report:
         r.check(bool(s["source_url"]) and bool(DATE.match(s["observation_date"] or "")),
                 f"Salary record {s['record_id']}: missing source URL or date")
 
-    ann = read_csv(curated / "student_annotations_to_collect.csv")
+    ann_path = curated / "student_annotations_to_collect.csv"  # git-ignored: personal data, university storage only
+    ann = read_csv(ann_path) if ann_path.exists() else []
     r.check(len(ann) > 0, "No consented student annotations yet (Objective 1 cannot be evaluated)", "warning")
     for a in ann:
         r.check(bool(a["consent_reference"]), f"Annotation {a['record_id']}: no consent reference")

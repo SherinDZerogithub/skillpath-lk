@@ -24,7 +24,7 @@ echo Waiting for the API...
 set /a tries=0
 :waitapi
 set /a tries+=1
-curl -s -o nul -f http://localhost:8000/api/health
+curl -s -o nul -f http://localhost:18000/api/health
 if not errorlevel 1 goto waitweb
 if %tries% geq 120 goto slow
 timeout /t 5 /nobreak >nul
@@ -43,20 +43,20 @@ goto waitweb2
 
 :ready
 echo.
-curl -s http://localhost:8000/api/health
+curl -s http://localhost:18000/api/health
 echo.
 echo.
 echo ============================================
 echo   SkillPath LK is running
 echo ============================================
 echo   App ............ http://localhost:5173
-echo   OTP e-mails .... http://localhost:8025   (Mailpit)
-echo   API docs ....... http://localhost:8000/docs
+echo   OTP e-mails .... http://localhost:18025   (Mailpit)
+echo   API docs ....... http://localhost:18000/docs
 echo   Neo4j Browser .. http://localhost:7474   (user neo4j / password skillpath-dev)
 echo.
 echo   Stop with stop.bat. Your data stays until you run clean-all.bat.
 start "" http://localhost:5173
-start "" http://localhost:8025
+start "" http://localhost:18025
 pause
 exit /b 0
 

@@ -66,7 +66,7 @@ def test_seed_demo_loads_orders_roadmaps_and_wipes_cleanly(client, caplog, graph
         result = seed(db)
         sync_prerequisites(db, graph)
         db.commit()
-    assert result["prerequisite_edges"] >= 50 and result["salary_records"] == 90
+    assert result["prerequisite_edges"] == 0 and result["salary_records"] == 90  # edges are real CGU-approved data now
 
     status = client.get("/api/demo-status").json()
     assert status["demo_data_loaded"]
@@ -94,4 +94,4 @@ def test_seed_demo_loads_orders_roadmaps_and_wipes_cleanly(client, caplog, graph
         assert db.scalar(select(func.count()).select_from(SalaryObservation).where(SalaryObservation.is_demo.is_(True))) == 0
         assert db.scalar(select(func.count()).select_from(PrerequisiteReview).where(PrerequisiteReview.is_demo.is_(True))) == 0
     assert not client.get("/api/demo-status").json()["demo_data_loaded"]
-    assert len(graph.prerequisite_edges(None)) == remaining_real_edges < result["prerequisite_edges"]
+    assert len(graph.prerequisite_edges(None)) == remaining_real_edges >= 50  # wiping demo data keeps approved edges

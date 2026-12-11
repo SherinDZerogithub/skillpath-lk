@@ -7,7 +7,7 @@
 
 A link "works" when it answers 2xx after redirects. Broken links keep an empty page_checked and are
 listed so you can fix or drop them; nothing is deleted automatically. The validator warns about rows
-whose page_checked is empty. A working link is not a CGU approval: approval still happens in the app.
+whose page_checked is empty. The curated list is CGU-approved; this only records which pages still open.
 
 Also writes data/curated/learning_resources_link_report.csv (url, status, final_url, checked) for the
 thesis appendix. Some sites refuse automated requests (403/429); open those by hand and, if they work,

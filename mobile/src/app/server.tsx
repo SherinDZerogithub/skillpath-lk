@@ -64,8 +64,8 @@ export default function ServerScreen() {
           <P muted small>Enter the server&apos;s https:// address. Only secure (https://) servers can be used in this version of the app.</P>
         ) : (
           <P muted small>
-            Android emulator on the same PC as Docker: http://10.0.2.2:8000{'\n'}
-            Real phone on the same Wi-Fi: http://&lt;your PC&apos;s IP&gt;:8000 (run ipconfig on Windows and use the IPv4 address){'\n'}
+            Android emulator on the same PC as Docker: http://10.0.2.2:18000{'\n'}
+            Real phone on the same Wi-Fi: http://&lt;your PC&apos;s IP&gt;:18000 (run ipconfig on Windows and use the IPv4 address){'\n'}
             A deployed server: its https:// address.
           </P>
         )}

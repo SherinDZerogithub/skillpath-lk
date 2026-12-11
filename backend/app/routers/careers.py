@@ -14,6 +14,7 @@ from ..models import AuditLog, LearningResource, ReviewStatus, SalaryObservation
 from ..security import current_user
 from ..services.gap import compare_careers, skill_gap
 from ..services.roadmap import PrerequisiteCycle, build_roadmap
+from ..services.onet import get_onet
 from ..services.salary import summarise
 from .profile import confirmed_skill_uris
 
@@ -139,6 +140,17 @@ def roadmap(occupation_uri: str, include_optional: bool = False, user: User = De
         "steps": [[{**s.model_dump(), "resources": by_skill.get(s.uri, [])} for s in _skills(graph, step)]
                   for step in rm.steps],
     }
+
+
+@router.get("/careers/onet")
+def onet_profile(occupation_uri: str, graph: GraphStore = Depends(get_graph)):
+    """O*NET 30.3 evidence for a target career via the CGU-approved ESCO-O*NET mapping (404 if unmapped)."""
+    if graph.occupation(occupation_uri) is None:
+        raise HTTPException(404, "Unknown occupation")
+    profile = get_onet().profile(occupation_uri)
+    if profile is None:
+        raise HTTPException(404, "No O*NET occupation is linked to this career")
+    return asdict(profile)
 
 
 @router.get("/careers/salary")

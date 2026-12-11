@@ -17,7 +17,7 @@ const TOKEN_KEY = 'skillpath.token';
  * Android emulator alias for the host PC. Override with EXPO_PUBLIC_API_URL in a .env file.
  * Production builds fail in app.config.ts unless EXPO_PUBLIC_API_URL is an https:// address.
  */
-export const DEFAULT_SERVER = process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:8000';
+export const DEFAULT_SERVER = process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:18000';
 
 export const HTTPS_ONLY_MESSAGE = 'Only secure (https://) servers can be used in this version of the app.';
 

@@ -128,6 +128,7 @@ def update_profile(body: ProfileUpdate, user: User = Depends(current_user), db: 
     postal_code = data.get("postal_code")
     if postal_code and not db.scalars(select(PostalLocation).where(PostalLocation.postal_code == postal_code)).first():
         raise HTTPException(422, "We don't recognise that postal code. Check it, or leave it empty.")
+    postal_changed = "postal_code" in data and data["postal_code"] != p.postal_code
     if "full_name" in data:
         user.full_name = data.pop("full_name")
     if "research_consent" in data:
@@ -144,6 +145,14 @@ def update_profile(body: ProfileUpdate, user: User = Depends(current_user), db: 
             p.research_consent_at = None
     for k, v in data.items():
         setattr(p, k, v)
+    if postal_changed:
+        # Listings store a postal-area snapshot. Keep it in sync when the tutor moves,
+        # otherwise distance searches use the old area until they edit/reopen a listing.
+        db.execute(update(Listing).where(Listing.tutor_id == user.id).values(
+            area=select(PostalLocation.point).where(PostalLocation.postal_code == data["postal_code"]).scalar_subquery(),
+            area_label=select(PostalLocation.place_name + ", " + PostalLocation.district)
+                .where(PostalLocation.postal_code == data["postal_code"]).scalar_subquery(),
+        ))
     db.commit()
     return {"ok": True}
 

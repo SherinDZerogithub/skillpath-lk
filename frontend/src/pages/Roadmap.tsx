@@ -294,7 +294,7 @@ export default function RoadmapPage() {
       {view === "list" && rm && !rm.ordered_by_prerequisites && rm.steps.length > 0 && (
         <p className="mb-6 flex items-start gap-2 rounded-2xl bg-sun-50 p-4 text-sm text-sun-700">
           <Icon name="flag" className="mt-0.5 h-4 w-4 shrink-0" />
-          No CGU-approved prerequisites cover these skills yet, so they are shown without a learning order.
+          None of these skills depend on each other, so you can learn them in any order.
         </p>
       )}
 

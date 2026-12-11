@@ -8,6 +8,7 @@ import type { ScrollViewInstance } from 'react-native';
 import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
 
 import * as Api from '@/api/endpoints';
+import { ApiError } from '@/api/client';
 import type { MilestoneStatus, RoadmapSkill, SalarySummary, Skill } from '@/api/types';
 import { useAuth } from '@/auth/AuthContext';
 import { lkr, pct } from '@/lib/format';
@@ -17,7 +18,7 @@ import {
 } from '@/ui/components';
 import { colors } from '@/ui/theme';
 
-type Tab = 'roadmap' | 'gap' | 'salary';
+type Tab = 'roadmap' | 'gap' | 'job' | 'salary';
 type Snack = { id: number; message: string; actionLabel?: string; onAction?: () => void };
 type ShowSnack = (s: Omit<Snack, 'id'>) => void;
 
@@ -58,12 +59,13 @@ export default function CareerScreen() {
         <Segmented<Tab>
           value={tab}
           onChange={setTab}
-          options={[{ value: 'roadmap', label: 'Roadmap' }, { value: 'gap', label: 'Skill gap' }, { value: 'salary', label: 'Salary' }]}
+          options={[{ value: 'roadmap', label: 'Roadmap' }, { value: 'gap', label: 'Skill gap' }, { value: 'job', label: 'The job' }, { value: 'salary', label: 'Salary' }]}
         />
         {tab === 'roadmap' && (
           <RoadmapView uri={uri} onSnack={showSnack} focusSkill={skill} initialOptional={!!optional} scrollRef={scrollRef} />
         )}
         {tab === 'gap' && <GapView uri={uri} />}
+        {tab === 'job' && <JobView uri={uri} />}
         {tab === 'salary' && <SalaryView uri={uri} />}
       </Screen>
       {snack && (
@@ -188,8 +190,8 @@ function RoadmapView({ uri, onSnack, focusSkill, initialOptional, scrollRef }: {
         <P muted small>
           {total} skill{total === 1 ? '' : 's'} to learn in {data.steps.length} stage{data.steps.length === 1 ? '' : 's'}.{' '}
           {data.ordered_by_prerequisites
-            ? 'Stages follow CGU-approved “learn before” links.'
-            : 'No approved prerequisite links apply yet, so all skills are in one stage.'}
+            ? 'Stages follow “learn before” links approved by the Career Guidance Unit.'
+            : 'None of these skills depend on each other, so you can learn them in any order.'}
         </P>
         <Checkbox checked={optional} onPress={() => setOptional(!optional)} label="Include optional skills" />
       </Card>
@@ -259,7 +261,7 @@ function MilestoneCard({ skill, status, onSet, busy, onSuggest, open, onToggle, 
       </View>
       {open && (
         <View style={{ gap: 8 }}>
-          {skill.resources.length === 0 && <P muted small>No CGU-approved learning resource for this skill yet.</P>}
+          {skill.resources.length === 0 && <P muted small>No learning resource linked to this skill yet. Know a good one? Suggest it below.</P>}
           {skill.resources.map((r) => {
             const host = linkHost(r.url);
             return (
@@ -328,6 +330,52 @@ function GapView({ uri }: { uri: string }) {
           <SkillChips title="Optional — missing" skills={d.missing_optional} tone="optional" empty="—" />
         </>
       )}
+    </View>
+  );
+}
+
+// O*NET evidence: keep in step with web pages/Careers.tsx OnetPanel.
+function JobView({ uri }: { uri: string }) {
+  const [allTasks, setAllTasks] = useState(false);
+  const o = useQuery({ queryKey: ['onet', uri], queryFn: () => Api.onet(uri), staleTime: 60 * 60_000,
+    retry: (n, e) => !(e instanceof ApiError && e.status === 404) && n < 2 });
+  if (o.isLoading) return <Loading />;
+  if (o.error instanceof ApiError && o.error.status === 404) {
+    return <Empty icon="briefcase-outline" title="No job details for this career yet" body="Only the target careers have O*NET job details." />;
+  }
+  if (o.error) return <ErrorBox error={o.error} onRetry={() => o.refetch()} />;
+  const d = o.data!;
+  const tasks = allTasks ? d.tasks : d.tasks.slice(0, 4);
+  return (
+    <View style={{ gap: 12 }}>
+      <Card>
+        <H2>Typical tasks</H2>
+        <Row style={{ flexWrap: 'wrap' }}>
+          <Badge tone="progress" label={`O*NET: ${d.title}`} />
+          {d.job_zone_name && <Badge tone="optional" label={d.job_zone_name.replace(/^Job Zone [^:]+: /, '')} />}
+        </Row>
+        {tasks.map((t) => <P key={t}>• {t}</P>)}
+        {d.tasks.length > 4 && (
+          <Button title={allTasks ? 'Show fewer' : `Show all ${d.tasks.length}`} variant="ghost" onPress={() => setAllTasks(!allTasks)} />
+        )}
+      </Card>
+      {d.in_demand_technologies.length > 0 && (
+        <Card>
+          <H2>Technologies employers ask for</H2>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {d.in_demand_technologies.map((t) => <Chip key={t} label={t} />)}
+          </View>
+        </Card>
+      )}
+      {(d.top_skills.length > 0 || d.top_knowledge.length > 0 || d.sample_titles.length > 0) && (
+        <Card>
+          {d.top_skills.length > 0 && <P><Text style={{ fontWeight: '700' }}>Most important skills: </Text>{d.top_skills.map((r) => r.name).join(', ')}</P>}
+          {d.top_knowledge.length > 0 && <P><Text style={{ fontWeight: '700' }}>Knowledge: </Text>{d.top_knowledge.map((r) => r.name).join(', ')}</P>}
+          {d.sample_titles.length > 0 && <P><Text style={{ fontWeight: '700' }}>{"Job titles you'll see: "}</Text>{d.sample_titles.join(' · ')}</P>}
+          {d.job_zone_education && <P muted small>{d.job_zone_education}</P>}
+        </Card>
+      )}
+      <P muted small>{d.mapping_note} {d.attribution}</P>
     </View>
   );
 }

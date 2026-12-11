@@ -1,11 +1,11 @@
 target_id,display_name,esco_occupation_uri,esco_preferred_label,sri_lanka_relevance_status
-T01,Software Engineer,http://data.europa.eu/esco/occupation/f2b15a0e-e65a-438a-affb-29b9d50b77d1,software developer,candidate; local evidence and supervisor review pending
-T02,Web Developer,http://data.europa.eu/esco/occupation/c40a2919-48a9-40ea-b506-1f34f693496d,web developer,candidate; local evidence and supervisor review pending
-T03,Mobile Developer,http://data.europa.eu/esco/occupation/2ed56c3f-61d6-4f7e-9ef8-8849eb102e4c,mobile application developer,candidate; local evidence and supervisor review pending
-T04,QA Engineer,http://data.europa.eu/esco/occupation/106f79e4-6264-45f1-9e7a-297435cd684b,software tester,candidate; local evidence and supervisor review pending
-T05,Data Analyst,http://data.europa.eu/esco/occupation/d3edb8f8-3a06-47a0-8fb9-9b212c006aa2,data analyst,candidate; local evidence and supervisor review pending
-T06,Data Scientist,http://data.europa.eu/esco/occupation/258e46f9-0075-4a2e-adae-1ff0477e0f30,data scientist,candidate; local evidence and supervisor review pending
-T07,AI Engineer,http://data.europa.eu/esco/occupation/35553663-deab-4d9a-bf22-15c1625d28e8,artificial intelligence engineer,candidate; local evidence and supervisor review pending
-T08,Cloud Engineer,http://data.europa.eu/esco/occupation/349ee6f6-c295-4c38-9b98-48765b55280e,cloud engineer,candidate; local evidence and supervisor review pending
-T09,DevOps Engineer,http://data.europa.eu/esco/occupation/cc867bee-ab5c-427f-9244-f7a204d9574b,cloud DevOps engineer,candidate; local evidence and supervisor review pending
-T10,Cybersecurity Engineer,http://data.europa.eu/esco/occupation/0464b062-cea6-4164-b10d-956c61956ae7,ICT security administrator,candidate; local evidence and supervisor review pending
+T01,Software Engineer,http://data.europa.eu/esco/occupation/f2b15a0e-e65a-438a-affb-29b9d50b77d1,software developer,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
+T02,Web Developer,http://data.europa.eu/esco/occupation/c40a2919-48a9-40ea-b506-1f34f693496d,web developer,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
+T03,Mobile Developer,http://data.europa.eu/esco/occupation/2ed56c3f-61d6-4f7e-9ef8-8849eb102e4c,mobile application developer,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
+T04,QA Engineer,http://data.europa.eu/esco/occupation/106f79e4-6264-45f1-9e7a-297435cd684b,software tester,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
+T05,Data Analyst,http://data.europa.eu/esco/occupation/d3edb8f8-3a06-47a0-8fb9-9b212c006aa2,data analyst,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
+T06,Data Scientist,http://data.europa.eu/esco/occupation/258e46f9-0075-4a2e-adae-1ff0477e0f30,data scientist,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
+T07,AI Engineer,http://data.europa.eu/esco/occupation/35553663-deab-4d9a-bf22-15c1625d28e8,artificial intelligence engineer,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
+T08,Cloud Engineer,http://data.europa.eu/esco/occupation/349ee6f6-c295-4c38-9b98-48765b55280e,cloud engineer,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
+T09,DevOps Engineer,http://data.europa.eu/esco/occupation/cc867bee-ab5c-427f-9244-f7a204d9574b,cloud DevOps engineer,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
+T10,Cybersecurity Engineer,http://data.europa.eu/esco/occupation/0464b062-cea6-4164-b10d-956c61956ae7,ICT security administrator,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"

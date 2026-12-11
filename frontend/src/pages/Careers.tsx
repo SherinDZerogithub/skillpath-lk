@@ -11,6 +11,10 @@ type Gap = { essential_coverage: number; have_essential: Skill[]; missing_essent
 type Salary = { experience_level: string; observations: number; real_observations: number; demo_observations: number;
   median_min_lkr: number | null; median_max_lkr: number | null; sources: string[]; sufficient: boolean; includes_demo: boolean;
   latest_observation: string | null; period: string; gross_or_net: string };
+type Rated = { name: string; importance: number };
+type Onet = { soc_code: string; title: string; description: string; job_zone: number | null; job_zone_name: string | null;
+  job_zone_education: string | null; tasks: string[]; in_demand_technologies: string[]; sample_titles: string[];
+  top_skills: Rated[]; top_knowledge: Rated[]; related_titles: string[]; mapping_note: string; attribution: string };
 type RoadmapStep = { uri: string; label: string; resources: { title: string; url: string }[] }[];
 
 const lkr = (n: number | null) => (n == null ? "–" : "Rs. " + Math.round(n).toLocaleString("en-LK"));
@@ -22,6 +26,7 @@ export default function Careers() {
   const [sel, setSel] = useState<string | null>(null);
   const [gap, setGap] = useState<Gap | null>(null);
   const [salary, setSalary] = useState<Salary[] | null>(null);
+  const [onet, setOnet] = useState<Onet | null>(null);
   const [detailError, setDetailError] = useState(false);
   const [salaryError, setSalaryError] = useState(false);
   const [reloadDetails, setReloadDetails] = useState(0);
@@ -77,6 +82,7 @@ export default function Careers() {
     if (!sel) return;
     setGap(null);
     setSalary(null);
+    setOnet(null);
     setNext([]);
     setDetailError(false);
     setSalaryError(false);
@@ -91,6 +97,8 @@ export default function Careers() {
     api<Gap>("/careers/gap" + qs({ occupation_uri: sel }), { signal })
       .then((r) => { if (!signal.aborted) setGap(r); })
       .catch((e: unknown) => { if (!signal.aborted && (e as Error).name !== "AbortError") setDetailError(true); });
+    api<Onet>("/careers/onet" + qs({ occupation_uri: sel }), { signal })
+      .then((r) => { if (!signal.aborted) setOnet(r); }).catch(() => {});  // 404 = no linked O*NET occupation
     api<Salary[]>("/careers/salary" + qs({ occupation_uri: sel }), { signal })
       .then((r) => { if (!signal.aborted) setSalary(r); })
       .catch((e: unknown) => { if (!signal.aborted && (e as Error).name !== "AbortError") setSalaryError(true); });
@@ -256,6 +264,8 @@ export default function Careers() {
                 : <SalaryBars rows={salary.filter((s) => s.sufficient)} sharedMax={salaryScale} />}
             </div>
 
+            {onet && <OnetPanel o={onet} />}
+
             {/* Skill board */}
             <div className="px-6 pb-8 sm:px-8">
               <SkillBoard have={gap.have_essential} missing={gap.missing_essential} evidenceBySkill={evidenceBySkill}
@@ -303,6 +313,39 @@ export default function Careers() {
         </div>
       </div>}
     </>
+  );
+}
+
+function OnetPanel({ o }: { o: Onet }) {
+  const [more, setMore] = useState(false);
+  const tasks = more ? o.tasks : o.tasks.slice(0, 4);
+  return (
+    <div className="px-6 sm:px-8">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <h3 className="font-display text-lg font-bold">On the job</h3>
+        <span className="chip bg-brand-50 text-brand-700" title={o.mapping_note}>O*NET: {o.title}</span>
+        {o.job_zone_name && <span className="chip bg-ink/5 text-ink/65" title={o.job_zone_education ?? undefined}>{o.job_zone_name.replace(/^Job Zone [^:]+: /, "")}</span>}
+      </div>
+      <div className="grid gap-3 lg:grid-cols-[1.3fr_1fr]">
+        <div className="self-start rounded-2xl border border-ink/8 bg-white p-4">
+          <p className="text-xs font-semibold text-brand-600">Typical tasks</p>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed">{tasks.map((t) => <li key={t}>{t}</li>)}</ul>
+          {o.tasks.length > 4 && <button className="mt-2 text-sm font-semibold text-brand-600 hover:underline" aria-expanded={more} onClick={() => setMore((m) => !m)}>{more ? "Show fewer" : `Show all ${o.tasks.length}`}</button>}
+        </div>
+        <div className="space-y-3">
+          {o.in_demand_technologies.length > 0 && <div className="rounded-2xl bg-paper p-4">
+            <p className="text-xs font-semibold text-ink/60">Technologies employers ask for</p>
+            <div className="mt-2 flex flex-wrap gap-1.5">{o.in_demand_technologies.map((t) => <span key={t} className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-ink/70">{t}</span>)}</div>
+          </div>}
+          {(o.top_skills.length > 0 || o.top_knowledge.length > 0) && <div className="rounded-2xl bg-paper p-4 text-sm">
+            {o.top_skills.length > 0 && <p><span className="text-xs font-semibold text-ink/60">Most important skills: </span>{o.top_skills.map((r) => r.name).join(", ")}</p>}
+            {o.top_knowledge.length > 0 && <p className="mt-1.5"><span className="text-xs font-semibold text-ink/60">Knowledge: </span>{o.top_knowledge.map((r) => r.name).join(", ")}</p>}
+          </div>}
+          {o.sample_titles.length > 0 && <p className="px-1 text-sm text-ink/65"><span className="text-xs font-semibold text-ink/60">Job titles you'll see: </span>{o.sample_titles.join(" · ")}</p>}
+        </div>
+      </div>
+      <p className="mt-2 text-[11px] leading-snug text-ink/45">{o.mapping_note} {o.attribution}</p>
+    </div>
   );
 }
 

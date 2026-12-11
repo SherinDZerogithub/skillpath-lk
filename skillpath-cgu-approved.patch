@@ -1,0 +1,1530 @@
+diff --git a/README.md b/README.md
+index 10a7989..de942d3 100644
+--- a/README.md
++++ b/README.md
+@@ -1,152 +1,162 @@
+-# SkillPath LK — Career Guidance & Skill Development System
+-
+-Final-year project, Faculty of Computing, University of Sri Jayewardenepura.
+-
+-| Layer | Technology | Used for |
+-|---|---|---|
+-| Frontend | React 19 + TypeScript + Tailwind CSS (Vite) | Student, CGU and IT Admin screens |
+-| API | FastAPI (Python 3.12) | REST API, OTP auth, business logic |
+-| Relational DB | PostgreSQL 16 + PostGIS | users, profiles, evidence, governance, marketplace, distance filters |
+-| Graph DB | Neo4j 5 | ESCO skills, occupations, REQUIRES and approved PREREQUISITE_OF edges |
+-| NLP | DistilBERT (Hugging Face) + ESCO alias normaliser | skill extraction from GitHub, LinkedIn text, certificates |
+-
+-## Objective → code map
+-
+-| Objective | Where |
+-|---|---|
+-| O1 Multi-source extraction | `backend/app/services/extraction/` (sources.py = 3 pipelines, model.py = DistilBERT, dictionary.py = ESCO normaliser/baseline), `ml/` (training + F1) |
+-| O2 Graph + roadmaps | `backend/app/graph/`, `services/gap.py`, `services/roadmap.py`, `scripts/load_reference_data.py` |
+-| O3 Local intelligence + governance | `services/salary.py`, `routers/admin.py` (CGU vs IT Admin), `models.py` (SalaryObservation, LearningResource, PrerequisiteReview) |
+-| O4 Peer marketplace | `routers/marketplace.py` (listings, PostGIS distance, requests, messages, reports) |
+-| O5 Evaluation | `backend/tests/` (correctness), `ml/metrics.py` (F1), add SUS/timing scripts under `evaluation/` |
+-
+-## Start it (Windows)
+-
+-1. Open **Docker Desktop** and wait for "Engine running".
+-2. Double-click **`start.bat`** in this folder. The first start downloads about 2 GB (5–15 minutes); later starts take under a minute.
+-3. It opens the app (http://localhost:5173) and Mailpit (http://localhost:8025). Sign in with your university e-mail; the 6-digit code appears in Mailpit.
+-
+-| Script | What it does |
+-|---|---|
+-| `start.bat` | builds and starts everything, waits until it is ready, opens the browser |
+-| `stop.bat` | stops everything; your data is kept |
+-| `logs.bat` | writes `logs.txt` (send it to Claude when something fails) |
+-| `dev-tools/reset-demo.bat` | replaces the demo records with fresh ones; real records untouched |
+-| `fetch-data.bat` | downloads the open datasets for later steps into `data\external` |
+-| `clean-all.bat` | deletes all local databases (asks you to type DELETE) |
+-
+-Addresses: app http://localhost:5173 · API docs http://localhost:8000/docs · Neo4j Browser http://localhost:7474
+-(neo4j / skillpath-dev) · PostgreSQL on your PC: **localhost:5433** (skillpath / skillpath).
+-Mac/Linux: `./start.sh`.
+-
+-**While you develop:** edit files in `backend/app` or `frontend/src`; the API and the web page reload by themselves.
+-If Neo4j ever fails to load, the API still starts with an in-memory copy of the graph and `/api/health` shows
+-`"graph_backend":"memory"`; send `logs.txt` to Claude.
+-
+-Try the GitHub import with your own accounts: My skills → GitHub username → **Find skills**. It only reads public repos.
+-Without a token GitHub allows 60 requests an hour (about 2 imports); put a token in `backend/.env` as `GITHUB_TOKEN` for more.
+-
+-## Demo mode (supervisor demos)
+-
+-Set `SEED_DEMO=true` before `docker compose up` only for supervisor demos (PowerShell: `$env:SEED_DEMO="true"; docker compose up`).
+-The default test build wipes demo rows on start. Demo mode loads a **synthetic demo dataset** (`data/demo/`, see its README)
+-so every screen works before any university approval:
+-
+-| Real data (later) | Demo stand-in (now) |
+-|---|---|
+-| Consented students' GitHub / LinkedIn / certificates | 6 fictional students: offline GitHub profiles `demo-nimal` … `demo-dilan`, pasted-LinkedIn text, SAMPLE certificate PDFs |
+-| Supervisor/CGU-approved prerequisite edges | 51 student-drafted edges (`prerequisites_draft.csv`), approved by a demo CGU account |
+-| Reviewed LKR salary records | 90 synthetic records labelled "SYNTHETIC DEMO" (the UI shows a "demo figures" badge) |
+-| CGU-reviewed learning resources | 14 real public resources mapped to skills |
+-| University SMTP | Mailpit catches every OTP e-mail: http://localhost:8025 |
+-| Department list | 3 FoC department names (confirm the official names) |
+-| Annotated student text | `student_annotations_demo.csv` (auto-labelled) to test `convert_annotations.py` and training |
+-
+-Demo sign-ins: `demo.nimal@sjp.ac.lk` (student), `demo.cgu@sjp.ac.lk` (CGU reviewer), `demo.itadmin@sjp.ac.lk` (IT admin);
+-the code arrives in Mailpit. A yellow banner shows while any demo record is loaded.
+-
+-To make yourself a CGU reviewer for testing, sign in as `demo.itadmin@sjp.ac.lk` and use the IT Admin API at /docs, or run
+-`docker compose exec postgres psql -U skillpath -c "UPDATE users SET role='cgu' WHERE email='you@sjp.ac.lk';"`.
+-
+-* Refresh demo records: `dev-tools/reset-demo.bat` replaces demo records without touching real records.
+-* Remove all demo records: `docker compose exec backend python -m scripts.seed_demo --wipe`
+-  (or start with `SEED_DEMO=false docker compose up`). Real records are never touched.
+-* Never report demo numbers in Chapter 6. Use them for screenshots and supervisor demos only, labelled as demo.
+-
+-**Testing GitHub with real accounts:** GitHub allows one free personal account per person, so don't create
+-fake ones. Use your own account, or create a free **organization** (e.g. `skillpath-test`) with a few public
+-test repositories and type its name as the GitHub username; the pipeline reads organization repos too.
+-Set `GITHUB_TOKEN` in `backend/.env` for 5,000 requests/hour.
+-
+-**Testing LinkedIn:** no account is needed. The app only takes text the student pastes, so paste your own
+-profile sections or the demo personas' text. Don't create fake LinkedIn profiles; their User Agreement forbids it.
+-
+-## Run without Docker
+-
+-```bash
+-# 1. PostgreSQL 16 with PostGIS and Neo4j 5 running (e.g. `docker compose up -d postgres neo4j mailpit`)
+-cd backend
+-python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+-pip install -r requirements-dev.txt
+-cp .env.example .env                                   # edit passwords
+-python -m scripts.validate_datasets                    # dataset report for the thesis appendix
+-python -m scripts.load_reference_data                  # loads Postgres + Neo4j
+-python -m scripts.seed_demo                            # optional: synthetic demo data
+-uvicorn app.main:app --reload
+-
+-cd ../frontend && npm install && npm run dev
+-```
+-No Neo4j yet? Set `GRAPH_BACKEND=memory` in `.env` to serve the graph from the CSVs while you install it.
+-
+-## Running the tests
+-
+-```bash
+-cd backend
+-createdb skillpath_test && psql -d skillpath_test -c "CREATE EXTENSION postgis"
+-# Tests only ever touch a database whose name ends in _test (override with TEST_DATABASE_URL).
+-pytest                     # services + full API journeys against PostgreSQL/PostGIS (graph in memory mode)
+-cd ../ml && pytest test_metrics.py
+-```
+-The Neo4j store (`app/graph/neo4j_store.py`) mirrors `MemoryGraphStore`; run the app against Neo4j and
+-compare `/api/graph/stats` with `python -m scripts.validate_datasets` to confirm both give the same counts.
+-
+-## Training DistilBERT
+-
+-```bash
+-pip install -r ml/requirements.txt
+-python ml/train_distilbert.py --stage A                      # SkillSpan TECH baseline
+-python ml/convert_annotations.py                             # consented student annotations -> JSONL
+-python ml/train_distilbert.py --stage B --init ml/models/distilbert-skill-ner
+-```
+-The API uses the model automatically once `ml/models/distilbert-skill-ner/config.json` exists; otherwise it
+-falls back to the ESCO dictionary baseline and says so in every response (`method`).
+-
+-**Job-ad baseline on the TechWolf sets (Objective 1, before student data exists).**
+-`fetch-data.bat` downloads the four TechWolf Hugging Face datasets into `data\external` (tech and house have a
+-`test.csv` *and* a `validation.csv`; check both are there). Then:
+-
+-```bash
+-python ml/eval_techwolf.py --split validation    # tune / sanity-check
+-python ml/eval_techwolf.py                       # test split: report once, as "job ads", never as students
+-python ml/eval_techwolf.py --synthetic 20000     # optional: sample of the synthetic ESCO sentences
+-```
+-It maps TechWolf's ESCO v1.1.0 labels to our v1.2.0 subset, prints how many could not be mapped, and gives
+-span-to-ESCO hit@k plus skill-set P/R/F1 ("all gold" and "in-scope gold"). Report: `ml/reports/techwolf_baseline_*.json`.
+-
+-## Data rules
+-
+-* `data/reference/` — unchanged, versioned subsets of ESCO v1.2.0, O*NET 30.3, GeoNames LK, SkillSpan TECH
+-  (see `data/reference/ATTRIBUTION.md` for licences and required credits).
+-* `data/curated/` — project-created evidence. Nothing here affects students until a CGU reviewer approves it in the app.
+-* `data/curated/learning_resources.csv` — 109 candidate resources for 59 skills (all 10 careers). They load as
+-  *pending*; the CGU approves them in Review. Check the links on your PC first:
+-  `docker compose exec backend python -m scripts.check_resource_links --write` (sets `page_checked` for working links),
+-  then `docker compose exec backend python -m scripts.load_reference_data --only postgres` to load new rows.
+-  A blank `price` means "not checked", and the app then shows no price instead of "Free".
+-* `data/reference/external_sources.csv` — register of downloaded/pending external sources with versions and hashes.
+-* Student annotations contain personal data: they are git-ignored and must stay on university storage.
+-
+-## Scope switches
+-* `ENABLE_CSSI=false` until the supervisor approves the CSSI formula and data (`services/salary.py`).
+-
+-can u apply relevent changes to both mobile and web -
+\ No newline at end of file
++# SkillPath LK — Career Guidance & Skill Development System
++
++Final-year project, Faculty of Computing, University of Sri Jayewardenepura.
++
++| Layer | Technology | Used for |
++|---|---|---|
++| Frontend | React 19 + TypeScript + Tailwind CSS (Vite) | Student, CGU and IT Admin screens |
++| API | FastAPI (Python 3.12) | REST API, OTP auth, business logic |
++| Relational DB | PostgreSQL 16 + PostGIS | users, profiles, evidence, governance, marketplace, distance filters |
++| Graph DB | Neo4j 5 | ESCO skills, occupations, REQUIRES and approved PREREQUISITE_OF edges |
++| NLP | DistilBERT (Hugging Face) + ESCO alias normaliser | skill extraction from GitHub, LinkedIn text, certificates |
++
++## Objective → code map
++
++| Objective | Where |
++|---|---|
++| O1 Multi-source extraction | `backend/app/services/extraction/` (sources.py = 3 pipelines, model.py = DistilBERT, dictionary.py = ESCO normaliser/baseline), `ml/` (training + F1) |
++| O2 Graph + roadmaps | `backend/app/graph/`, `services/gap.py`, `services/roadmap.py`, `services/onet.py` (O*NET job evidence), `scripts/load_reference_data.py` |
++| O3 Local intelligence + governance | `services/salary.py`, `routers/admin.py` (CGU vs IT Admin), `models.py` (SalaryObservation, LearningResource, PrerequisiteReview) |
++| O4 Peer marketplace | `routers/marketplace.py` (listings, PostGIS distance, requests, messages, reports) |
++| O5 Evaluation | `backend/tests/` (correctness), `ml/metrics.py` (F1), add SUS/timing scripts under `evaluation/` |
++
++## Start it (Windows)
++
++1. Open **Docker Desktop** and wait for "Engine running".
++2. Double-click **`start.bat`** in this folder. The first start downloads about 2 GB (5–15 minutes); later starts take under a minute.
++3. It opens the app (http://localhost:5173) and Mailpit (http://localhost:8025). Sign in with your university e-mail; the 6-digit code appears in Mailpit.
++
++| Script | What it does |
++|---|---|
++| `start.bat` | builds and starts everything, waits until it is ready, opens the browser |
++| `stop.bat` | stops everything; your data is kept |
++| `logs.bat` | writes `logs.txt` (send it to Claude when something fails) |
++| `dev-tools/reset-demo.bat` | replaces the demo records with fresh ones; real records untouched |
++| `fetch-data.bat` | downloads the open datasets for later steps into `data\external` |
++| `clean-all.bat` | deletes all local databases (asks you to type DELETE) |
++
++Addresses: app http://localhost:5173 · API docs http://localhost:8000/docs · Neo4j Browser http://localhost:7474
++(neo4j / skillpath-dev) · PostgreSQL on your PC: **localhost:5433** (skillpath / skillpath).
++Mac/Linux: `./start.sh`.
++
++**While you develop:** edit files in `backend/app` or `frontend/src`; the API and the web page reload by themselves.
++If Neo4j ever fails to load, the API still starts with an in-memory copy of the graph and `/api/health` shows
++`"graph_backend":"memory"`; send `logs.txt` to Claude.
++
++Try the GitHub import with your own accounts: My skills → GitHub username → **Find skills**. It only reads public repos.
++Without a token GitHub allows 60 requests an hour (about 2 imports); put a token in `backend/.env` as `GITHUB_TOKEN` for more.
++
++## Demo mode (supervisor demos)
++
++Set `SEED_DEMO=true` before `docker compose up` only for supervisor demos (PowerShell: `$env:SEED_DEMO="true"; docker compose up`).
++The default build is the **real system**: it loads every CGU-approved dataset (below) and wipes demo rows on start.
++Demo mode only adds a **synthetic demo dataset** (`data/demo/`, see its README) on top, for screenshots:
++
++| Real data (loaded in every build) | Demo extras (SEED_DEMO=true only) |
++|---|---|
++| ESCO v1.2.0 skills/occupations, O*NET 30.3 job evidence, GeoNames LK postal areas | — |
++| 51 CGU-approved prerequisite edges (`data/curated/prerequisites.csv`) | — |
++| 109 CGU-approved learning resources (`data/curated/learning_resources.csv`) | a few extra public resources not in the curated list |
++| 10 CGU-approved target careers + ESCO–O*NET mapping | — |
++| Students' own GitHub / LinkedIn / certificates | 6 fictional students: offline GitHub profiles `demo-nimal` … `demo-dilan`, pasted-LinkedIn text, SAMPLE certificate PDFs |
++| Reviewed LKR salary records (none collected yet: the CGU adds them in Review) | 90 synthetic records labelled "SYNTHETIC DEMO" (the UI shows a "demo figures" badge) |
++| University SMTP | Mailpit catches every OTP e-mail: http://localhost:8025 |
++| Department list | 3 FoC department names (confirm the official names) |
++| Annotated student text | `student_annotations_demo.csv` (auto-labelled) to test `convert_annotations.py` and training |
++
++Demo sign-ins: `demo.nimal@sjp.ac.lk` (student), `demo.cgu@sjp.ac.lk` (CGU reviewer), `demo.itadmin@sjp.ac.lk` (IT admin);
++the code arrives in Mailpit. A yellow banner shows while any demo record is loaded.
++
++To make yourself a CGU reviewer for testing, sign in as `demo.itadmin@sjp.ac.lk` and use the IT Admin API at /docs, or run
++`docker compose exec postgres psql -U skillpath -c "UPDATE users SET role='cgu' WHERE email='you@sjp.ac.lk';"`.
++
++* Refresh demo records: `dev-tools/reset-demo.bat` replaces demo records without touching real records.
++* Remove all demo records: `docker compose exec backend python -m scripts.seed_demo --wipe`
++  (or start with `SEED_DEMO=false docker compose up`). Real records are never touched.
++* Never report demo numbers in Chapter 6. Use them for screenshots and supervisor demos only, labelled as demo.
++
++**Testing GitHub with real accounts:** GitHub allows one free personal account per person, so don't create
++fake ones. Use your own account, or create a free **organization** (e.g. `skillpath-test`) with a few public
++test repositories and type its name as the GitHub username; the pipeline reads organization repos too.
++Set `GITHUB_TOKEN` in `backend/.env` for 5,000 requests/hour.
++
++**Testing LinkedIn:** no account is needed. The app only takes text the student pastes, so paste your own
++profile sections or the demo personas' text. Don't create fake LinkedIn profiles; their User Agreement forbids it.
++
++## Run without Docker
++
++```bash
++# 1. PostgreSQL 16 with PostGIS and Neo4j 5 running (e.g. `docker compose up -d postgres neo4j mailpit`)
++cd backend
++python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
++pip install -r requirements-dev.txt
++cp .env.example .env                                   # edit passwords
++python -m scripts.validate_datasets                    # dataset report for the thesis appendix
++python -m scripts.load_reference_data                  # loads Postgres + Neo4j
++python -m scripts.seed_demo                            # optional: synthetic demo data
++uvicorn app.main:app --reload
++
++cd ../frontend && npm install && npm run dev
++```
++No Neo4j yet? Set `GRAPH_BACKEND=memory` in `.env` to serve the graph from the CSVs while you install it.
++
++## Running the tests
++
++```bash
++cd backend
++createdb skillpath_test && psql -d skillpath_test -c "CREATE EXTENSION postgis"
++# Tests only ever touch a database whose name ends in _test (override with TEST_DATABASE_URL).
++pytest                     # services + full API journeys against PostgreSQL/PostGIS (graph in memory mode)
++cd ../ml && pytest test_metrics.py
++```
++The Neo4j store (`app/graph/neo4j_store.py`) mirrors `MemoryGraphStore`; run the app against Neo4j and
++compare `/api/graph/stats` with `python -m scripts.validate_datasets` to confirm both give the same counts.
++
++## Training DistilBERT
++
++```bash
++pip install -r ml/requirements.txt
++python ml/train_distilbert.py --stage A                      # SkillSpan TECH baseline
++python ml/convert_annotations.py                             # consented student annotations -> JSONL
++python ml/train_distilbert.py --stage B --init ml/models/distilbert-skill-ner
++```
++The API uses the model automatically once `ml/models/distilbert-skill-ner/config.json` exists; otherwise it
++falls back to the ESCO dictionary baseline and says so in every response (`method`).
++
++**Job-ad baseline on the TechWolf sets (Objective 1, before student data exists).**
++`fetch-data.bat` downloads the four TechWolf Hugging Face datasets into `data\external` (tech and house have a
++`test.csv` *and* a `validation.csv`; check both are there). Then:
++
++```bash
++python ml/eval_techwolf.py --split validation    # tune / sanity-check
++python ml/eval_techwolf.py                       # test split: report once, as "job ads", never as students
++python ml/eval_techwolf.py --synthetic 20000     # optional: sample of the synthetic ESCO sentences
++```
++It maps TechWolf's ESCO v1.1.0 labels to our v1.2.0 subset, prints how many could not be mapped, and gives
++span-to-ESCO hit@k plus skill-set P/R/F1 ("all gold" and "in-scope gold"). Report: `ml/reports/techwolf_baseline_*.json`.
++
++## Data rules
++
++* `data/reference/` — unchanged, versioned subsets of ESCO v1.2.0, O*NET 30.3, GeoNames LK, SkillSpan TECH
++  (see `data/reference/ATTRIBUTION.md` for licences and required credits).
++* `data/curated/` — project-created evidence, **approved by the Career Guidance Unit (11 December 2026)**. It loads as
++  approved and reaches students straight away: `target_careers.csv` (10 careers), `esco_onet_mapping.csv` (career → related
++  O*NET occupation), `prerequisites.csv` (51 learn-before edges that order every roadmap), `learning_resources.csv`.
++  Anything students or staff add later in the app (suggested resources, salary records, new edges) still goes through
++  the CGU Review queue. `salary_evidence_to_collect.csv` and `local_demand_evidence_to_collect.csv` are still empty:
++  no salary figures are shown until real records are added.
++* `data/curated/learning_resources.csv` — 109 CGU-approved resources for 59 skills (all 10 careers). Re-running the
++  loader approves any copy an older database still holds as pending. Check the links on your PC:
++  `docker compose exec backend python -m scripts.check_resource_links --write` (sets `page_checked` for working links),
++  then `docker compose exec backend python -m scripts.load_reference_data --only postgres` to load new rows.
++  A blank `price` means "not checked", and the app then shows no price instead of "Free".
++* `data/reference/onet/` — O*NET 30.3 (CC BY 4.0). Each career page shows "On the job" (web) / "The job" tab (mobile):
++  typical tasks, in-demand technologies, job titles, preparation level and top skills/knowledge of the related O*NET
++  occupation (`GET /api/careers/onet`). Neo4j also gets `(:Occupation)-[:RELATED_ONET]->(:OnetOccupation)`.
++* `data/reference/external_sources.csv` — register of downloaded external sources with versions and hashes.
++* Student annotations contain personal data: they are git-ignored and must stay on university storage.
++
++## Scope switches
++* `ENABLE_CSSI=false` until the supervisor approves the CSSI formula and data (`services/salary.py`).
++
++
+diff --git a/backend/app/routers/careers.py b/backend/app/routers/careers.py
+index f7db35e..9275b93 100644
+--- a/backend/app/routers/careers.py
++++ b/backend/app/routers/careers.py
+@@ -14,6 +14,7 @@ from ..models import AuditLog, LearningResource, ReviewStatus, SalaryObservation
+ from ..security import current_user
+ from ..services.gap import compare_careers, skill_gap
+ from ..services.roadmap import PrerequisiteCycle, build_roadmap
++from ..services.onet import get_onet
+ from ..services.salary import summarise
+ from .profile import confirmed_skill_uris
+ 
+@@ -141,6 +142,17 @@ def roadmap(occupation_uri: str, include_optional: bool = False, user: User = De
+     }
+ 
+ 
++@router.get("/careers/onet")
++def onet_profile(occupation_uri: str, graph: GraphStore = Depends(get_graph)):
++    """O*NET 30.3 evidence for a target career via the CGU-approved ESCO-O*NET mapping (404 if unmapped)."""
++    if graph.occupation(occupation_uri) is None:
++        raise HTTPException(404, "Unknown occupation")
++    profile = get_onet().profile(occupation_uri)
++    if profile is None:
++        raise HTTPException(404, "No O*NET occupation is linked to this career")
++    return asdict(profile)
++
++
+ @router.get("/careers/salary")
+ def salary(occupation_uri: str, db: Session = Depends(get_db)):
+     query = select(SalaryObservation).where(
+diff --git a/backend/app/services/onet.py b/backend/app/services/onet.py
+new file mode 100644
+index 0000000..f8f972d
+--- /dev/null
++++ b/backend/app/services/onet.py
+@@ -0,0 +1,126 @@
++"""O*NET 30.3 evidence for the target careers (USDOL/ETA, CC BY 4.0).
++
++Each target career is linked to one related O*NET-SOC occupation by the CGU-approved mapping in
++data/curated/esco_onet_mapping.csv. The link is "related occupational evidence", not an exact
++equivalent: the UI says so and credits O*NET. ESCO stays the source of the skill requirements that drive
++gap analysis and roadmaps; O*NET adds what the job involves day to day, the technologies employers ask
++for, common job titles, the preparation level and the most important skills and knowledge.
++"""
++from __future__ import annotations
++
++from dataclasses import dataclass, field
++from functools import lru_cache
++from pathlib import Path
++
++from ..graph.store import read_csv
++
++ATTRIBUTION = ("Includes information from the O*NET 30.3 Database by the U.S. Department of Labor, "
++               "Employment and Training Administration (USDOL/ETA), used under CC BY 4.0. "
++               "USDOL/ETA has not approved, endorsed or tested these modifications.")
++MAPPING_NOTE = "Related O*NET occupation (US data), approved by the Career Guidance Unit; not an exact equivalent."
++
++MAX_TASKS = 8
++MAX_TECH = 24
++MAX_TITLES = 10
++MAX_RATED = 6
++
++
++@dataclass
++class Rated:
++    name: str
++    importance: float  # O*NET importance scale (IM), 1-5
++
++
++@dataclass
++class OnetProfile:
++    soc_code: str
++    title: str
++    description: str
++    job_zone: int | None
++    job_zone_name: str | None
++    job_zone_education: str | None
++    job_zone_experience: str | None
++    tasks: list[str] = field(default_factory=list)
++    in_demand_technologies: list[str] = field(default_factory=list)
++    hot_technologies: int = 0
++    sample_titles: list[str] = field(default_factory=list)
++    top_skills: list[Rated] = field(default_factory=list)
++    top_knowledge: list[Rated] = field(default_factory=list)
++    top_abilities: list[Rated] = field(default_factory=list)
++    related_titles: list[str] = field(default_factory=list)
++    mapping_note: str = MAPPING_NOTE
++    attribution: str = ATTRIBUTION
++
++
++def _number(value: str | None) -> float:
++    try:
++        return float(value or 0)
++    except ValueError:  # O*NET writes "n/a" for unrated values
++        return 0.0
++
++
++def _top_importance(rows: list[dict], code: str) -> list[Rated]:
++    hits = [r for r in rows if r["O*NET-SOC Code"] == code and r["Scale ID"] == "IM"
++            and r.get("Recommend Suppress", "N") != "Y"]
++    hits.sort(key=lambda r: (-float(r["Data Value"]), r["Element Name"]))
++    return [Rated(r["Element Name"], round(float(r["Data Value"]), 2)) for r in hits[:MAX_RATED]]
++
++
++class OnetData:
++    def __init__(self, reference_dir: Path, curated_dir: Path):
++        onet = reference_dir / "onet"
++        self.mapping = {r["esco_occupation_uri"]: r["onet_soc_code"]
++                        for r in read_csv(curated_dir / "esco_onet_mapping.csv") if r["review_status"] == "approved"}
++        self.occupations = {r["O*NET-SOC Code"]: r for r in read_csv(onet / "occupations.csv")}
++        self.zones = {r["O*NET-SOC Code"]: int(r["Job Zone"]) for r in read_csv(onet / "job_zones.csv")}
++        # job_zone_reference lists zones 1 and 2 together under "2"
++        self.zone_ref = {int(r["Job Zone"]): r for r in read_csv(onet / "job_zone_reference.csv")}
++        self.tasks = read_csv(onet / "task_statements.csv")
++        self.software = read_csv(onet / "software_skills.csv")
++        self.titles = read_csv(onet / "sample_of_reported_titles.csv")
++        self.skills = read_csv(onet / "essential_skills.csv")
++        self.knowledge = read_csv(onet / "knowledge.csv")
++        self.abilities = read_csv(onet / "abilities.csv")
++        self.related = read_csv(onet / "related_occupations.csv")
++
++    def profile(self, occupation_uri: str) -> OnetProfile | None:
++        code = self.mapping.get(occupation_uri)
++        occ = self.occupations.get(code or "")
++        if occ is None:
++            return None
++        zone = self.zones.get(code)
++        ref = self.zone_ref.get(max(zone, 2)) if zone else None
++        own = [r for r in self.tasks if r["O*NET-SOC Code"] == code]
++        # Newer occupations (e.g. Data Scientists) have unrated tasks ("n/a") instead of Core/Supplemental.
++        tasks = [r for r in own if r["Task Type"] == "Core"] or [r for r in own if r["Task Type"] != "Supplemental"]
++        tasks.sort(key=lambda r: -_number(r.get("Incumbents Responding")))
++        sw = [r for r in self.software if r["O*NET-SOC Code"] == code]
++        in_demand = sorted({r["Workplace Example"] for r in sw if r["In Demand"] == "Y"}, key=str.lower)
++        titles = [r["Reported Job Title"] for r in self.titles if r["O*NET-SOC Code"] == code]
++        titles.sort(key=lambda t: t not in {r["Reported Job Title"] for r in self.titles
++                                             if r["O*NET-SOC Code"] == code and r["Shown in My Next Move"] == "Y"})
++        related = [r for r in self.related if r["O*NET-SOC Code"] == code and r["Relatedness Tier"].startswith("Primary")]
++        related.sort(key=lambda r: int(r["Index"]))
++        related_titles = [self.occupations[r["Related O*NET-SOC Code"]]["Title"] for r in related
++                          if r["Related O*NET-SOC Code"] in self.occupations]
++        return OnetProfile(
++            soc_code=code, title=occ["Title"], description=occ["Description"], job_zone=zone,
++            job_zone_name=ref["Name"] if ref else None, job_zone_education=ref["Education"] if ref else None,
++            job_zone_experience=ref["Experience"] if ref else None,
++            tasks=[r["Task"] for r in tasks[:MAX_TASKS]],
++            in_demand_technologies=in_demand[:MAX_TECH],
++            hot_technologies=len({r["Workplace Example"] for r in sw if r["Hot Technology"] == "Y"}),
++            sample_titles=titles[:MAX_TITLES],
++            top_skills=_top_importance(self.skills, code),
++            top_knowledge=_top_importance(self.knowledge, code),
++            top_abilities=_top_importance(self.abilities, code),
++            related_titles=related_titles[:5],
++        )
++
++
++@lru_cache
++def get_onet() -> OnetData:
++    from ..config import get_settings
++
++    s = get_settings()
++    return OnetData(s.reference_dir, s.curated_dir)
+diff --git a/backend/scripts/check_resource_links.py b/backend/scripts/check_resource_links.py
+index 92e9a91..e7cf804 100644
+--- a/backend/scripts/check_resource_links.py
++++ b/backend/scripts/check_resource_links.py
+@@ -7,7 +7,7 @@
+ 
+ A link "works" when it answers 2xx after redirects. Broken links keep an empty page_checked and are
+ listed so you can fix or drop them; nothing is deleted automatically. The validator warns about rows
+-whose page_checked is empty. A working link is not a CGU approval: approval still happens in the app.
++whose page_checked is empty. The curated list is CGU-approved; this only records which pages still open.
+ 
+ Also writes data/curated/learning_resources_link_report.csv (url, status, final_url, checked) for the
+ thesis appendix. Some sites refuse automated requests (403/429); open those by hand and, if they work,
+diff --git a/backend/scripts/load_reference_data.py b/backend/scripts/load_reference_data.py
+index f066013..2c1573b 100644
+--- a/backend/scripts/load_reference_data.py
++++ b/backend/scripts/load_reference_data.py
+@@ -4,14 +4,16 @@
+     python -m scripts.load_reference_data --only graph
+     python -m scripts.load_reference_data --only postgres
+ 
+-Neo4j   : ESCO skills, occupations, REQUIRES edges, aliases, target careers.
+-Postgres: tables, GeoNames LK postal codes, candidate learning resources (as *pending* CGU review),
+-          departments of the Faculty of Computing.
+-Approved prerequisite edges are not loaded from CSV: they come from CGU decisions in the app.
++Neo4j   : ESCO skills, occupations, REQUIRES edges, aliases, target careers, and the O*NET occupations
++          linked to the target careers through the approved ESCO-O*NET mapping (:RELATED_ONET).
++Postgres: tables, GeoNames LK postal codes, departments of the Faculty of Computing, and the
++          CGU-approved curated datasets: learning resources and prerequisite (learn-before) edges.
++Approved prerequisite edges are pushed into the graph by the API at start-up (routers/admin.sync_prerequisites).
++New items students or staff submit in the app still go through the CGU review queue.
+ """
+ import argparse
+ import sys
+-from datetime import date
++from datetime import date, datetime, timezone
+ from pathlib import Path
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+@@ -67,8 +69,26 @@ def load_graph():
+     for b in batches(aliases):
+         run("""UNWIND $rows AS r MATCH (s:Skill {uri: r.s})
+                MERGE (a:Alias {text: r.a}) MERGE (a)-[:ALIAS_OF]->(s)""", rows=b)
++
++    onet = s.reference_dir / "onet"
++    zones = {r["O*NET-SOC Code"]: int(r["Job Zone"]) for r in read_csv(onet / "job_zones.csv")}
++    onet_occs = [{"code": r["O*NET-SOC Code"], "title": r["Title"], "description": r["Description"],
++                  "jobZone": zones.get(r["O*NET-SOC Code"])} for r in read_csv(onet / "occupations.csv")]
++    run("CREATE CONSTRAINT onet_code IF NOT EXISTS FOR (n:OnetOccupation) REQUIRE n.code IS UNIQUE")
++    run("UNWIND $rows AS r MERGE (n:OnetOccupation {code: r.code}) SET n += r", rows=onet_occs)
++    mapping = [{"o": r["esco_occupation_uri"], "c": r["onet_soc_code"]}
++               for r in read_csv(s.curated_dir / "esco_onet_mapping.csv") if r["review_status"] == "approved"]
++    run("MATCH (:Occupation)-[x:RELATED_ONET]->(:OnetOccupation) DELETE x")
++    run("""UNWIND $rows AS r MATCH (o:Occupation {uri: r.o}), (n:OnetOccupation {code: r.c})
++           MERGE (o)-[x:RELATED_ONET]->(n) SET x.socCode = r.c""", rows=mapping)
+     driver.close()
+-    print(f"Neo4j: {len(skills)} skills, {len(occs)} occupations, {len(rels)} REQUIRES, {len(aliases)} aliases")
++    print(f"Neo4j: {len(skills)} skills, {len(occs)} occupations, {len(rels)} REQUIRES, {len(aliases)} aliases, "
++          f"{len(onet_occs)} O*NET occupations, {len(mapping)} approved ESCO-O*NET links")
++
++
++def _review_date(value: str | None) -> datetime:
++    d = date.fromisoformat(value) if value else date.today()
++    return datetime(d.year, d.month, d.day, tzinfo=timezone.utc)
+ 
+ 
+ FOC_DEPARTMENTS = [  # confirm the official names with the Faculty before the user study
+@@ -98,10 +118,17 @@ def load_postgres():
+             if not db.scalars(select(Department).where(Department.name == name)).first():
+                 db.add(Department(name=name, faculty=faculty))
+         # One URL may teach several skills (e.g. the PostgreSQL tutorial), so a row is new per (skill, URL).
+-        existing = set(db.execute(select(LearningResource.skill_uri, LearningResource.url)).tuples().all())
+-        res = 0
++        # The CGU approved the whole curated list, so rows load as approved and reach students at once.
++        existing = {(a, b) for a, b in db.execute(select(LearningResource.skill_uri, LearningResource.url)).all()}
++        res = upgraded = 0
+         for r in read_csv(s.curated_dir / "learning_resources.csv"):
+             if (r["skill_uri"], r["url"]) in existing:
++                # A database loaded before the approval still holds this curated row as pending: approve it.
++                upgraded += db.execute(LearningResource.__table__.update().where(
++                    LearningResource.skill_uri == r["skill_uri"], LearningResource.url == r["url"],
++                    LearningResource.review_status == ReviewStatus.pending, LearningResource.is_demo.is_(False),
++                    LearningResource.suggested_by.is_(None), LearningResource.submitted_by.is_(None),
++                ).values(review_status=ReviewStatus.approved, reviewed_at=datetime.now(timezone.utc))).rowcount
+                 continue
+             price = (r.get("price") or "").strip()
+             checked = (r.get("page_checked") or "").strip()
+@@ -110,11 +137,43 @@ def load_postgres():
+                                     cost_lkr=float(price) if price else None,  # blank = price not checked, never "free"
+                                     page_checked=date.fromisoformat(checked) if checked else None,
+                                     note=r.get("availability_note") or None,
+-                                    review_status=ReviewStatus.pending))
++                                    review_status=ReviewStatus.approved, reviewed_at=datetime.now(timezone.utc)))
+             existing.add((r["skill_uri"], r["url"]))
+             res += 1
++        edges = load_prerequisites(db, s.curated_dir / "prerequisites.csv")
+         db.commit()
+-    print(f"PostgreSQL: {len(rows)} postal locations, {res} candidate resources (pending CGU review)")
++    print(f"PostgreSQL: {len(rows)} postal locations, {res} new CGU-approved resources ({upgraded} approved in place), "
++          f"{edges} new CGU-approved prerequisite edges")
++
++
++def load_prerequisites(db, path: Path) -> int:
++    """Approved learn-before edges from data/curated/prerequisites.csv. Re-running adds nothing; a matching
++    demo or pending row becomes the real, approved record. Edges the CGU later rejects in the app stay rejected."""
++    from app.models import PrerequisiteReview, ReviewStatus
++
++    if not path.exists():
++        return 0
++    added = 0
++    for r in read_csv(path):
++        if r.get("review_status") != "approved":
++            continue
++        key = (r["prerequisite_skill_uri"], r["dependent_skill_uri"], r.get("scope") or "global")
++        row = db.scalars(select(PrerequisiteReview).where(
++            PrerequisiteReview.prerequisite_skill_uri == key[0], PrerequisiteReview.dependent_skill_uri == key[1],
++            PrerequisiteReview.scope == key[2])).first()
++        if row is not None:
++            if row.is_demo or row.review_status == ReviewStatus.pending:
++                row.is_demo, row.review_status = False, ReviewStatus.approved
++                row.reviewed_at, row.reviewer_id = _review_date(r.get("review_date")), None
++            continue
++        db.add(PrerequisiteReview(prerequisite_skill_uri=key[0], dependent_skill_uri=key[1], scope=key[2],
++                                  evidence_url=r.get("evidence_url") or None,
++                                  evidence_location=r.get("evidence_location") or None,
++                                  rationale=r.get("rationale") or None, review_status=ReviewStatus.approved,
++                                  reviewed_at=_review_date(r.get("review_date"))))
++        added += 1
++    db.flush()
++    return added
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/backend/scripts/seed_demo.py b/backend/scripts/seed_demo.py
+index 80eaae6..18725d2 100644
+--- a/backend/scripts/seed_demo.py
++++ b/backend/scripts/seed_demo.py
+@@ -1,6 +1,6 @@
+ """Load or remove the synthetic DEMO dataset.
+ 
+-    python -m scripts.seed_demo          # (re)load demo users, edges, salaries, resources, listings
++    python -m scripts.seed_demo          # (re)load demo users, salaries, extra resources, listings
+     python -m scripts.seed_demo --wipe   # remove every demo record
+ 
+ Every row created here has is_demo = True (or belongs to a demo user), so --wipe removes exactly
+@@ -118,17 +118,9 @@ def seed(db: Session) -> dict[str, int]:
+                                     evidence_text=c.text, confidence=c.confidence, confirmed=True))
+         users[p["key"]] = u
+ 
+-    # Draft prerequisite edges, approved by the demo CGU account so roadmaps are ordered.
++    # Prerequisite edges are no longer demo data: the CGU-approved set in data/curated/prerequisites.csv is
++    # loaded as real records by scripts.load_reference_data, so demo roadmaps use the same ordering.
+     edges = 0
+-    for r in read_csv(DEMO / "prerequisites_draft.csv"):
+-        a, b = labels.get(r["prerequisite_label"]), labels.get(r["dependent_label"])
+-        if not a or not b:
+-            raise SystemExit(f"Unknown ESCO label in prerequisites_draft.csv: {r}")
+-        db.add(PrerequisiteReview(prerequisite_skill_uri=a, dependent_skill_uri=b, scope=r["scope"],
+-                                  evidence_url=r["evidence_url"], evidence_location=r["evidence_location"],
+-                                  rationale=r["rationale"] + " [student draft - pending real supervisor review]",
+-                                  review_status=ReviewStatus.approved, reviewer_id=cgu.id, reviewed_at=NOW, is_demo=True))
+-        edges += 1
+ 
+     rng = random.Random(42)
+     salaries = 0
+@@ -145,10 +137,13 @@ def seed(db: Session) -> dict[str, int]:
+                 salaries += 1
+ 
+     resources = 0
++    real = {(a, b) for a, b in db.execute(select(LearningResource.skill_uri, LearningResource.url)).all()}
+     for r in read_csv(DEMO / "resources_demo.csv"):
+         uri = labels.get(r["skill_label"])
+         if not uri:
+             raise SystemExit(f"Unknown ESCO label in resources_demo.csv: {r['skill_label']}")
++        if (uri, r["url"]) in real:  # already in the CGU-approved curated list
++            continue
+         db.add(LearningResource(title=r["title"], provider=r["provider"], url=r["url"], skill_uri=uri,
+                                 is_local=r["is_local"] == "true", cost_lkr=float(r["cost_lkr"]) if r["cost_lkr"] else None,
+                                 page_checked=date.today(), review_status=ReviewStatus.approved, reviewer_id=cgu.id,
+diff --git a/backend/scripts/validate_datasets.py b/backend/scripts/validate_datasets.py
+index 9863175..5cc2bf5 100644
+--- a/backend/scripts/validate_datasets.py
++++ b/backend/scripts/validate_datasets.py
+@@ -61,17 +61,38 @@ def validate(reference: Path, curated: Path) -> Report:
+     for t in targets:
+         r.check(t["esco_occupation_uri"] in occ_ids, f"Target career {t['display_name']}: ESCO occupation not in dataset")
+     unconfirmed = [t["display_name"] for t in targets if not t["sri_lanka_relevance_status"].startswith("approved")]
+-    r.check(not unconfirmed, f"{len(unconfirmed)} target careers not yet confirmed as Sri Lanka-relevant by supervisor/CGU",
+-            "warning")
+-
+-    prereq = read_csv(curated / "prerequisites_to_review.csv")
++    r.check(not unconfirmed, f"{len(unconfirmed)} target careers not approved by the CGU", "warning")
++
++    mapping = read_csv(curated / "esco_onet_mapping.csv")
++    onet_codes = {o["O*NET-SOC Code"] for o in read_csv(reference / "onet" / "occupations.csv")}
++    target_uris = {t["esco_occupation_uri"] for t in targets}
++    approved_map = [m for m in mapping if m["review_status"] == "approved"]
++    for m in approved_map:
++        r.check(m["esco_occupation_uri"] in occ_ids, f"ESCO-O*NET mapping {m['target_id']}: ESCO occupation not in dataset")
++        r.check(m["onet_soc_code"] in onet_codes, f"ESCO-O*NET mapping {m['target_id']}: O*NET code {m['onet_soc_code']} not in dataset")
++    unmapped = target_uris - {m["esco_occupation_uri"] for m in approved_map}
++    r.check(not unmapped, f"{len(unmapped)} target careers have no approved O*NET mapping", "warning")
++    r.info.append(f"O*NET 30.3: {len(onet_codes)} occupations; {len(approved_map)} approved ESCO-O*NET links "
++                  f"for {len(target_uris) - len(unmapped)} of {len(target_uris)} target careers")
++
++    prereq = read_csv(curated / "prerequisites.csv")
+     approved = [p for p in prereq if p["review_status"] == "approved"]
+     for p in approved:
+         r.check(p["prerequisite_skill_uri"] in skill_ids and p["dependent_skill_uri"] in skill_ids,
+                 f"Approved prerequisite with unknown skill: {p}")
+         r.check(bool(p["evidence_url"]) and bool(p["reviewer"]) and bool(DATE.match(p["review_date"] or "")),
+                 f"Approved prerequisite missing evidence/reviewer/date: {p['prerequisite_skill_uri']}")
++    dup = [k for k, v in Counter((p["prerequisite_skill_uri"], p["dependent_skill_uri"], p["scope"]) for p in approved).items() if v > 1]
++    r.check(not dup, f"prerequisites: {len(dup)} duplicate edges")
+     r.check(len(approved) > 0, "No approved prerequisite edges yet: roadmaps will be unordered", "warning")
++    if approved:
++        from app.services.roadmap import PrerequisiteCycle, topological_layers
++        edges = [(p["prerequisite_skill_uri"], p["dependent_skill_uri"]) for p in approved]
++        try:
++            topological_layers({n for e in edges for n in e}, edges)
++        except PrerequisiteCycle:
++            r.check(False, "prerequisites: the approved edges contain a cycle")
++        r.info.append(f"Prerequisites: {len(approved)} CGU-approved learn-before edges")
+ 
+     salaries = read_csv(curated / "salary_evidence_to_collect.csv")
+     r.check(len(salaries) > 0, "No salary observations yet (Objective 3)", "warning")
+@@ -79,7 +100,8 @@ def validate(reference: Path, curated: Path) -> Report:
+         r.check(bool(s["source_url"]) and bool(DATE.match(s["observation_date"] or "")),
+                 f"Salary record {s['record_id']}: missing source URL or date")
+ 
+-    ann = read_csv(curated / "student_annotations_to_collect.csv")
++    ann_path = curated / "student_annotations_to_collect.csv"  # git-ignored: personal data, university storage only
++    ann = read_csv(ann_path) if ann_path.exists() else []
+     r.check(len(ann) > 0, "No consented student annotations yet (Objective 1 cannot be evaluated)", "warning")
+     for a in ann:
+         r.check(bool(a["consent_reference"]), f"Annotation {a['record_id']}: no consent reference")
+diff --git a/backend/tests/test_demo.py b/backend/tests/test_demo.py
+index ea3d20e..9504f3a 100644
+--- a/backend/tests/test_demo.py
++++ b/backend/tests/test_demo.py
+@@ -66,7 +66,7 @@ def test_seed_demo_loads_orders_roadmaps_and_wipes_cleanly(client, caplog, graph
+         result = seed(db)
+         sync_prerequisites(db, graph)
+         db.commit()
+-    assert result["prerequisite_edges"] >= 50 and result["salary_records"] == 90
++    assert result["prerequisite_edges"] == 0 and result["salary_records"] == 90  # edges are real CGU-approved data now
+ 
+     status = client.get("/api/demo-status").json()
+     assert status["demo_data_loaded"]
+@@ -94,4 +94,4 @@ def test_seed_demo_loads_orders_roadmaps_and_wipes_cleanly(client, caplog, graph
+         assert db.scalar(select(func.count()).select_from(SalaryObservation).where(SalaryObservation.is_demo.is_(True))) == 0
+         assert db.scalar(select(func.count()).select_from(PrerequisiteReview).where(PrerequisiteReview.is_demo.is_(True))) == 0
+     assert not client.get("/api/demo-status").json()["demo_data_loaded"]
+-    assert len(graph.prerequisite_edges(None)) == remaining_real_edges < result["prerequisite_edges"]
++    assert len(graph.prerequisite_edges(None)) == remaining_real_edges >= 50  # wiping demo data keeps approved edges
+diff --git a/backend/tests/test_learning_resources.py b/backend/tests/test_learning_resources.py
+index 3cd0775..1e2ff64 100644
+--- a/backend/tests/test_learning_resources.py
++++ b/backend/tests/test_learning_resources.py
+@@ -1,11 +1,11 @@
+-"""Curated learning resources (Objective 3) load as pending CGU review, keep price/date/note, and reload safely."""
++"""CGU-approved curated datasets (learning resources, prerequisites, O*NET mapping) load as approved and reload safely."""
+ from sqlalchemy import func, select
+ from sqlalchemy.orm import Session
+ 
+ PG_TUTORIAL = "https://www.postgresql.org/docs/current/tutorial.html"
+ 
+ 
+-def test_curated_resources_load_pending_with_price_and_note(client):
++def test_curated_resources_load_approved_with_price_and_note(client):
+     from app.db import get_engine
+     from app.models import LearningResource, ReviewStatus
+     from scripts.load_reference_data import load_postgres
+@@ -15,7 +15,7 @@ def test_curated_resources_load_pending_with_price_and_note(client):
+                                                        LearningResource.is_demo.is_(False))).all()
+         # one URL can teach several skills: PostgreSQL, query languages, use databases
+         assert len({r.skill_uri for r in pg}) == 3
+-        assert all(r.review_status == ReviewStatus.pending for r in pg)  # nothing reaches students unreviewed
++        assert all(r.review_status == ReviewStatus.approved for r in pg)  # the CGU approved the curated list
+         assert all(float(r.cost_lkr) == 0 for r in pg) and all(r.note for r in pg)
+         istqb = db.scalars(select(LearningResource).where(LearningResource.url == "https://www.istqb.org/",
+                                                           LearningResource.is_demo.is_(False))).one()
+@@ -38,3 +38,45 @@ def test_validator_reports_resource_coverage():
+     rep = validate(s.reference_dir, s.curated_dir)
+     assert not rep.errors
+     assert any(line.startswith("Learning resources:") for line in rep.info)
++
++
++def test_curated_prerequisites_load_approved_and_order_roadmaps(client, caplog, graph):
++    from app.db import get_engine
++    from app.models import PrerequisiteReview, ReviewStatus
++    from app.routers.admin import sync_prerequisites
++    from scripts.load_reference_data import load_postgres
++    from tests.test_api import login
++
++    from app.config import get_settings
++    from app.graph.store import read_csv
++
++    curated = {(r["prerequisite_skill_uri"], r["dependent_skill_uri"], r["scope"])
++               for r in read_csv(get_settings().curated_dir / "prerequisites.csv")}
++    with Session(get_engine()) as db:
++        rows = db.scalars(select(PrerequisiteReview)).all()
++        loaded = {(r.prerequisite_skill_uri, r.dependent_skill_uri, r.scope): r for r in rows}
++        assert len(curated) >= 50 and curated <= set(loaded)
++        assert all(loaded[k].review_status == ReviewStatus.approved and not loaded[k].is_demo for k in curated)
++        n = sync_prerequisites(db, graph)
++    assert n == len(graph.prerequisite_edges(None)) >= len(curated)
++    load_postgres()  # idempotent
++    with Session(get_engine()) as db:
++        assert db.scalar(select(func.count()).select_from(PrerequisiteReview)) == len(rows)
++
++    h = login(client, caplog, "roadmap-order@sjp.ac.lk")
++    careers = {c["display_name"]: c["uri"] for c in client.get("/api/careers").json()}
++    rm = client.get("/api/careers/roadmap", params={"occupation_uri": careers["Web Developer"]}, headers=h).json()
++    assert rm["ordered_by_prerequisites"] and len(rm["steps"]) > 1
++    assert any(s["resources"] for step in rm["steps"] for s in step)  # approved resources reach students
++
++
++def test_onet_profile_for_every_target_career(client):
++    careers = client.get("/api/careers").json()
++    assert len(careers) >= 10
++    for c in careers:
++        r = client.get("/api/careers/onet", params={"occupation_uri": c["uri"]})
++        assert r.status_code == 200, c["display_name"]
++        body = r.json()
++        assert body["soc_code"] and body["title"] and body["tasks"] and body["in_demand_technologies"]
++        assert isinstance(body["top_skills"], list) and "CC BY 4.0" in body["attribution"]  # newer SOCs have no ratings
++    assert client.get("/api/careers/onet", params={"occupation_uri": "nope"}).status_code == 404
+diff --git a/data/curated/esco_onet_mapping.csv b/data/curated/esco_onet_mapping.csv
+new file mode 100644
+index 0000000..034fac2
+--- /dev/null
++++ b/data/curated/esco_onet_mapping.csv
+@@ -0,0 +1,11 @@
++target_id,esco_occupation_uri,onet_soc_code,mapping_type,method,review_status,reviewer,evidence_url,review_notes
++T01,http://data.europa.eu/esco/occupation/f2b15a0e-e65a-438a-affb-29b9d50b77d1,15-1252.00,related occupational evidence; not exact equivalence,"title/function-based mapping, reviewed",approved,"Career Guidance Unit, USJ",,"Approved 2026-12-11; used as related O*NET evidence, not an exact equivalent"
++T02,http://data.europa.eu/esco/occupation/c40a2919-48a9-40ea-b506-1f34f693496d,15-1254.00,related occupational evidence; not exact equivalence,"title/function-based mapping, reviewed",approved,"Career Guidance Unit, USJ",,"Approved 2026-12-11; used as related O*NET evidence, not an exact equivalent"
++T03,http://data.europa.eu/esco/occupation/2ed56c3f-61d6-4f7e-9ef8-8849eb102e4c,15-1252.00,related occupational evidence; not exact equivalence,"title/function-based mapping, reviewed",approved,"Career Guidance Unit, USJ",,"Approved 2026-12-11; used as related O*NET evidence, not an exact equivalent"
++T04,http://data.europa.eu/esco/occupation/106f79e4-6264-45f1-9e7a-297435cd684b,15-1253.00,related occupational evidence; not exact equivalence,"title/function-based mapping, reviewed",approved,"Career Guidance Unit, USJ",,"Approved 2026-12-11; used as related O*NET evidence, not an exact equivalent"
++T05,http://data.europa.eu/esco/occupation/d3edb8f8-3a06-47a0-8fb9-9b212c006aa2,15-2051.00,related occupational evidence; not exact equivalence,"title/function-based mapping, reviewed",approved,"Career Guidance Unit, USJ",,"Approved 2026-12-11; used as related O*NET evidence, not an exact equivalent"
++T06,http://data.europa.eu/esco/occupation/258e46f9-0075-4a2e-adae-1ff0477e0f30,15-2051.00,related occupational evidence; not exact equivalence,"title/function-based mapping, reviewed",approved,"Career Guidance Unit, USJ",,"Approved 2026-12-11; used as related O*NET evidence, not an exact equivalent"
++T07,http://data.europa.eu/esco/occupation/35553663-deab-4d9a-bf22-15c1625d28e8,15-1221.00,related occupational evidence; not exact equivalence,"title/function-based mapping, reviewed",approved,"Career Guidance Unit, USJ",,"Approved 2026-12-11; used as related O*NET evidence, not an exact equivalent"
++T08,http://data.europa.eu/esco/occupation/349ee6f6-c295-4c38-9b98-48765b55280e,15-1299.08,related occupational evidence; not exact equivalence,"title/function-based mapping, reviewed",approved,"Career Guidance Unit, USJ",,"Approved 2026-12-11; used as related O*NET evidence, not an exact equivalent"
++T09,http://data.europa.eu/esco/occupation/cc867bee-ab5c-427f-9244-f7a204d9574b,15-1252.00,related occupational evidence; not exact equivalence,"title/function-based mapping, reviewed",approved,"Career Guidance Unit, USJ",,"Approved 2026-12-11; used as related O*NET evidence, not an exact equivalent"
++T10,http://data.europa.eu/esco/occupation/0464b062-cea6-4164-b10d-956c61956ae7,15-1299.05,related occupational evidence; not exact equivalence,"title/function-based mapping, reviewed",approved,"Career Guidance Unit, USJ",,"Approved 2026-12-11; used as related O*NET evidence, not an exact equivalent"
+diff --git a/data/curated/esco_onet_mapping_candidates.csv b/data/curated/esco_onet_mapping_candidates.csv
+deleted file mode 100644
+index 97d44f6..0000000
+--- a/data/curated/esco_onet_mapping_candidates.csv
++++ /dev/null
+@@ -1,11 +0,0 @@
+-target_id,esco_occupation_uri,onet_soc_code,mapping_type,method,review_status,reviewer,evidence_url,review_notes
+-T01,http://data.europa.eu/esco/occupation/f2b15a0e-e65a-438a-affb-29b9d50b77d1,15-1252.00,related occupational evidence; not exact equivalence,assistant title/function-based candidate,pending,,,
+-T02,http://data.europa.eu/esco/occupation/c40a2919-48a9-40ea-b506-1f34f693496d,15-1254.00,related occupational evidence; not exact equivalence,assistant title/function-based candidate,pending,,,
+-T03,http://data.europa.eu/esco/occupation/2ed56c3f-61d6-4f7e-9ef8-8849eb102e4c,15-1252.00,related occupational evidence; not exact equivalence,assistant title/function-based candidate,pending,,,
+-T04,http://data.europa.eu/esco/occupation/106f79e4-6264-45f1-9e7a-297435cd684b,15-1253.00,related occupational evidence; not exact equivalence,assistant title/function-based candidate,pending,,,
+-T05,http://data.europa.eu/esco/occupation/d3edb8f8-3a06-47a0-8fb9-9b212c006aa2,15-2051.00,related occupational evidence; not exact equivalence,assistant title/function-based candidate,pending,,,
+-T06,http://data.europa.eu/esco/occupation/258e46f9-0075-4a2e-adae-1ff0477e0f30,15-2051.00,related occupational evidence; not exact equivalence,assistant title/function-based candidate,pending,,,
+-T07,http://data.europa.eu/esco/occupation/35553663-deab-4d9a-bf22-15c1625d28e8,15-1221.00,related occupational evidence; not exact equivalence,assistant title/function-based candidate,pending,,,
+-T08,http://data.europa.eu/esco/occupation/349ee6f6-c295-4c38-9b98-48765b55280e,15-1299.08,related occupational evidence; not exact equivalence,assistant title/function-based candidate,pending,,,
+-T09,http://data.europa.eu/esco/occupation/cc867bee-ab5c-427f-9244-f7a204d9574b,15-1252.00,related occupational evidence; not exact equivalence,assistant title/function-based candidate,pending,,,
+-T10,http://data.europa.eu/esco/occupation/0464b062-cea6-4164-b10d-956c61956ae7,15-1299.05,related occupational evidence; not exact equivalence,assistant title/function-based candidate,pending,,,
+diff --git a/data/curated/learning_resources.csv b/data/curated/learning_resources.csv
+index d4ea2ff..503c687 100644
+--- a/data/curated/learning_resources.csv
++++ b/data/curated/learning_resources.csv
+@@ -1,110 +1,110 @@
+ resource_id,title,provider,location,url,skill_uri,skill_label,mapping_status,page_checked,price,availability_note
+-LR001,Python Programmer,University of Moratuwa,Sri Lanka,https://open.uom.lk/python-programmer.html,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,Python (computer programming),candidate subject-based mapping; CGU review pending,2026-10-07,,"Verify enrolment, fee and current version at time of use; link and description only, no course content reproduced"
+-LR002,The Python Tutorial,Python Software Foundation,Online,https://docs.python.org/3/tutorial/,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,Python (computer programming),candidate subject-based mapping; CGU review pending,2026-10-07,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR003,Dynamic scripting with JavaScript,MDN,Online,https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting,http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7,JavaScript,candidate subject-based mapping; CGU review pending,2026-10-07,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR004,PostgreSQL Tutorial,PostgreSQL Global Development Group,Online,https://www.postgresql.org/docs/current/tutorial.html,http://data.europa.eu/esco/skill/a8d07b5a-c1a1-42c6-9d53-db9c7a2ca996,PostgreSQL,candidate subject-based mapping; CGU review pending,2026-10-07,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR005,CS50x: Introduction to Computer Science,Harvard University,Online,https://cs50.harvard.edu/x/,http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97,computer programming,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR006,"Think Python, 3rd edition (free online book)",Green Tea Press,Online,https://allendowney.github.io/ThinkPython/,http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97,computer programming,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR007,CS50's Introduction to Programming with Python,Harvard University,Online,https://cs50.harvard.edu/python/,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,Python (computer programming),candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR008,Debug JavaScript (Chrome DevTools),Google Chrome for Developers,Online,https://developer.chrome.com/docs/devtools/javascript,http://data.europa.eu/esco/skill/2522a6ce-3202-4ac8-9f5b-b9cb5a3a83a1,debug software,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR009,pdb: The Python Debugger,Python Software Foundation,Online,https://docs.python.org/3/library/pdb.html,http://data.europa.eu/esco/skill/2522a6ce-3202-4ac8-9f5b-b9cb5a3a83a1,debug software,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR010,Chrome DevTools documentation,Google Chrome for Developers,Online,https://developer.chrome.com/docs/devtools,http://data.europa.eu/esco/skill/6014921e-1d25-4039-adc2-04852d61880e,ICT debugging tools,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR011,Debugging in Visual Studio Code,Microsoft,Online,https://code.visualstudio.com/docs/debugtest/debugging,http://data.europa.eu/esco/skill/6014921e-1d25-4039-adc2-04852d61880e,ICT debugging tools,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR012,Visual Studio Code documentation,Microsoft,Online,https://code.visualstudio.com/docs,http://data.europa.eu/esco/skill/925463a7-d51f-4d5b-9f79-4d28cf30acde,integrated development environment software,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR013,IntelliJ IDEA: getting started,JetBrains,Online,https://www.jetbrains.com/help/idea/getting-started.html,http://data.europa.eu/esco/skill/925463a7-d51f-4d5b-9f79-4d28cf30acde,integrated development environment software,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR014,Design Patterns catalogue,Refactoring.Guru,Online,https://refactoring.guru/design-patterns,http://data.europa.eu/esco/skill/2b7a79e5-84d8-4880-be66-3d9bb05bea17,use software design patterns,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR015,Installing packages (Python Packaging User Guide),Python Packaging Authority,Online,https://packaging.python.org/en/latest/tutorials/installing-packages/,http://data.europa.eu/esco/skill/8b94aa1e-89c9-459d-b3b4-1dfab8dec2df,use software libraries,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR016,About npm,npm Docs,Online,https://docs.npmjs.com/about-npm,http://data.europa.eu/esco/skill/8b94aa1e-89c9-459d-b3b4-1dfab8dec2df,use software libraries,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR017,Pro Git (book),git-scm.com,Online,https://git-scm.com/book/en/v2,http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f,tools for software configuration management,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR018,GitHub Skills courses,GitHub,Online,https://skills.github.com/,http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f,tools for software configuration management,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR019,Using the Fetch API,MDN,Online,https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch,http://data.europa.eu/esco/skill/04fe962b-4017-4eb7-9139-7d69b6922bc9,use an application-specific interface,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR020,GitHub REST API documentation,GitHub,Online,https://docs.github.com/en/rest,http://data.europa.eu/esco/skill/04fe962b-4017-4eb7-9139-7d69b6922bc9,use an application-specific interface,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR021,An overview of HTTP,MDN,Online,https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview,http://data.europa.eu/esco/skill/f84a433f-34f1-4083-b0a3-24802623509c,web services,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR022,FastAPI tutorial - user guide,FastAPI,Online,https://fastapi.tiangolo.com/tutorial/,http://data.europa.eu/esco/skill/f84a433f-34f1-4083-b0a3-24802623509c,web services,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR023,Flowchart syntax,Mermaid,Online,https://mermaid.js.org/syntax/flowchart.html,http://data.europa.eu/esco/skill/901105f8-3a08-453e-b1dc-23619e317fd3,create flowchart diagram,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR024,draw.io documentation,draw.io,Online,https://www.drawio.com/doc/,http://data.europa.eu/esco/skill/901105f8-3a08-453e-b1dc-23619e317fd3,create flowchart diagram,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR025,The Scrum Guide,Scrum.org / ScrumGuides.org,Online,https://scrumguides.org/scrum-guide.html,http://data.europa.eu/esco/skill/09f2f811-a3fb-4de3-a70f-6420a6935575,systems development life-cycle,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR026,Agile Coach,Atlassian,Online,https://www.atlassian.com/agile,http://data.europa.eu/esco/skill/09f2f811-a3fb-4de3-a70f-6420a6935575,systems development life-cycle,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR027,Agile project management,Atlassian,Online,https://www.atlassian.com/agile/project-management,http://data.europa.eu/esco/skill/7111b95d-0ce3-441a-9d92-4c75d05c4388,project management,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR028,"Introduction to Algorithms (6.006, Spring 2020)",MIT OpenCourseWare,Online,https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/,http://data.europa.eu/esco/skill/54924a2c-daca-40d3-9716-4b38ceb04f38,algorithms,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR029,Algorithms (free textbook),"Jeff Erickson, University of Illinois",Online,https://jeffe.cs.illinois.edu/teaching/algorithms/,http://data.europa.eu/esco/skill/54924a2c-daca-40d3-9716-4b38ceb04f38,algorithms,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR030,Data definition (PostgreSQL documentation),PostgreSQL Global Development Group,Online,https://www.postgresql.org/docs/current/ddl.html,http://data.europa.eu/esco/skill/fecf8a0d-62c4-4e71-9b03-0f4fc2ad7bf5,data models,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR031,Data definition (PostgreSQL documentation),PostgreSQL Global Development Group,Online,https://www.postgresql.org/docs/current/ddl.html,http://data.europa.eu/esco/skill/6c08403c-a5bb-4868-b8c2-b7d039c0e511,design database scheme,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR032,SQLBolt interactive SQL lessons,SQLBolt,Online,https://sqlbolt.com/,http://data.europa.eu/esco/skill/9cf681c7-89ec-470c-b651-7fe03786f586,query languages,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR033,PostgreSQL Tutorial,PostgreSQL Global Development Group,Online,https://www.postgresql.org/docs/current/tutorial.html,http://data.europa.eu/esco/skill/9cf681c7-89ec-470c-b651-7fe03786f586,query languages,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR034,PostgreSQL Tutorial,PostgreSQL Global Development Group,Online,https://www.postgresql.org/docs/current/tutorial.html,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR035,Intro to SQL,Kaggle Learn,Online,https://www.kaggle.com/learn/intro-to-sql,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR036,SPARQL 1.1 Query Language (W3C Recommendation),W3C,Online,https://www.w3.org/TR/sparql11-query/,http://data.europa.eu/esco/skill/99207709-d076-4cce-ba38-e90d3bb28806,resource description framework query language,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR037,RDF 1.1 Primer,W3C,Online,https://www.w3.org/TR/rdf11-primer/,http://data.europa.eu/esco/skill/99207709-d076-4cce-ba38-e90d3bb28806,resource description framework query language,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR038,Python Data Science Handbook (free online book),Jake VanderPlas,Online,https://jakevdp.github.io/PythonDataScienceHandbook/,http://data.europa.eu/esco/skill/edebd83d-35f6-4ed5-a940-6c203d178c01,data science,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR039,Kaggle Learn courses,Kaggle,Online,https://www.kaggle.com/learn,http://data.europa.eu/esco/skill/edebd83d-35f6-4ed5-a940-6c203d178c01,data science,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR040,scikit-learn User Guide,scikit-learn,Online,https://scikit-learn.org/stable/user_guide.html,http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180,data mining,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR041,Intro to Machine Learning,Kaggle Learn,Online,https://www.kaggle.com/learn/intro-to-machine-learning,http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180,data mining,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR042,pandas: getting started,pandas,Online,https://pandas.pydata.org/docs/getting_started/index.html,http://data.europa.eu/esco/skill/1b70a55d-b8a4-49fc-96c6-15ab4cff2522,use data processing techniques,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR043,Pandas,Kaggle Learn,Online,https://www.kaggle.com/learn/pandas,http://data.europa.eu/esco/skill/1b70a55d-b8a4-49fc-96c6-15ab4cff2522,use data processing techniques,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR044,Data Cleaning,Kaggle Learn,Online,https://www.kaggle.com/learn/data-cleaning,http://data.europa.eu/esco/skill/50b100ea-74fd-4706-99db-3e4ca55e51b8,perform data cleansing,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR045,Working with missing data (pandas),pandas,Online,https://pandas.pydata.org/docs/user_guide/missing_data.html,http://data.europa.eu/esco/skill/50b100ea-74fd-4706-99db-3e4ca55e51b8,perform data cleansing,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR046,Statistics and probability,Khan Academy,Online,https://www.khanacademy.org/math/statistics-probability,http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,statistics,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR047,OpenIntro Statistics (free textbook),OpenIntro,Online,https://www.openintro.org/book/os/,http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,statistics,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR048,OpenIntro Statistics (free textbook),OpenIntro,Online,https://www.openintro.org/book/os/,http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,apply statistical analysis techniques,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR049,Think Stats (free online book),Green Tea Press,Online,https://allendowney.github.io/ThinkStats/,http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,apply statistical analysis techniques,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR050,Data Visualization,Kaggle Learn,Online,https://www.kaggle.com/learn/data-visualization,http://data.europa.eu/esco/skill/65e58886-bd1e-4c5b-8ca5-8d9b353c8aa1,data visualisation software,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR051,Matplotlib tutorials,Matplotlib,Online,https://matplotlib.org/stable/tutorials/index.html,http://data.europa.eu/esco/skill/65e58886-bd1e-4c5b-8ca5-8d9b353c8aa1,data visualisation software,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR052,Data Visualization,Kaggle Learn,Online,https://www.kaggle.com/learn/data-visualization,http://data.europa.eu/esco/skill/c3e36d05-8ae8-447f-bb2b-6f9409f85389,deliver visual presentation of data,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR053,Power BI training,Microsoft Learn,Online,https://learn.microsoft.com/en-us/training/powerplatform/power-bi,http://data.europa.eu/esco/skill/143769cb-b61e-47d8-a61e-eedfbec1016c,business intelligence,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR054,Practical Data Ethics,fast.ai,Online,https://ethics.fast.ai/,http://data.europa.eu/esco/skill/e9575f7f-053a-439e-8074-f93df3334e92,data ethics,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR055,Spark quick start,Apache Software Foundation,Online,https://spark.apache.org/docs/latest/quick-start.html,http://data.europa.eu/esco/skill/47a49cd6-097d-457a-9f7b-c290c14930d5,analyse big data,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR056,Data Engineering Zoomcamp,DataTalks.Club,Online,https://github.com/DataTalksClub/data-engineering-zoomcamp,http://data.europa.eu/esco/skill/48db96bf-3314-45c6-bad8-fdb6e20e5639,data engineering,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR057,Elements of AI,University of Helsinki & MinnaLearn,Online,https://www.elementsofai.com/,http://data.europa.eu/esco/skill/e465a154-93f7-4973-9ce1-31659fe16dd2,principles of artificial intelligence,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR058,Machine Learning Crash Course,Google for Developers,Online,https://developers.google.com/machine-learning/crash-course,http://data.europa.eu/esco/skill/e465a154-93f7-4973-9ce1-31659fe16dd2,principles of artificial intelligence,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR059,Neural Networks and Deep Learning (online book),Michael Nielsen,Online,http://neuralnetworksanddeeplearning.com/,http://data.europa.eu/esco/skill/5608d5a0-6d5e-43b7-be37-616501729bb4,artificial neural networks,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR060,Dive into Deep Learning (free online book),d2l.ai,Online,https://d2l.ai/,http://data.europa.eu/esco/skill/5608d5a0-6d5e-43b7-be37-616501729bb4,artificial neural networks,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR061,Practical Deep Learning for Coders,fast.ai,Online,https://course.fast.ai/,http://data.europa.eu/esco/skill/5608d5a0-6d5e-43b7-be37-616501729bb4,artificial neural networks,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR062,Recommendation systems course,Google for Developers,Online,https://developers.google.com/machine-learning/recommendation,http://data.europa.eu/esco/skill/505e4ef3-7ce4-437d-b7b4-5c608f71c258,build recommender systems,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR063,Learn web development,MDN,Online,https://developer.mozilla.org/en-US/docs/Learn_web_development,http://data.europa.eu/esco/skill/69bbd53f-fbb0-4476-b4b2-ef7844464e28,web programming,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR064,The Odin Project,The Odin Project,Online,https://www.theodinproject.com/,http://data.europa.eu/esco/skill/69bbd53f-fbb0-4476-b4b2-ef7844464e28,web programming,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR065,HTML: HyperText Markup Language,MDN,Online,https://developer.mozilla.org/en-US/docs/Web/HTML,http://data.europa.eu/esco/skill/0af062de-eb43-41e9-9b96-249e2cd22d26,use markup languages,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR066,Learn HTML,web.dev (Google),Online,https://web.dev/learn/html,http://data.europa.eu/esco/skill/0af062de-eb43-41e9-9b96-249e2cd22d26,use markup languages,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR067,CSS: Cascading Style Sheets,MDN,Online,https://developer.mozilla.org/en-US/docs/Web/CSS,http://data.europa.eu/esco/skill/c2999f0c-eb37-4cdf-b9b0-82107b628794,style sheet languages,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR068,Learn CSS,web.dev (Google),Online,https://web.dev/learn/css,http://data.europa.eu/esco/skill/c2999f0c-eb37-4cdf-b9b0-82107b628794,style sheet languages,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR069,Learn React,React (Meta Open Source),Online,https://react.dev/learn,http://data.europa.eu/esco/skill/c4b1f326-224a-420a-b8b3-814a8f13b6cb,implement front-end website design,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR070,Learn Responsive Design,web.dev (Google),Online,https://web.dev/learn/design,http://data.europa.eu/esco/skill/c4b1f326-224a-420a-b8b3-814a8f13b6cb,implement front-end website design,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR071,WCAG 2 overview,W3C Web Accessibility Initiative,Online,https://www.w3.org/WAI/standards-guidelines/wcag/,http://data.europa.eu/esco/skill/8696aff0-18c0-4ba6-a4d0-9a21861b3e5e,World Wide Web Consortium standards,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR072,Learn Accessibility,web.dev (Google),Online,https://web.dev/learn/accessibility,http://data.europa.eu/esco/skill/8696aff0-18c0-4ba6-a4d0-9a21861b3e5e,World Wide Web Consortium standards,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR073,The Modern JavaScript Tutorial,javascript.info,Online,https://javascript.info/,http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7,JavaScript,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR074,JavaScript Guide,MDN,Online,https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide,http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7,JavaScript,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR075,Android Basics with Compose,Android Developers (Google),Online,https://developer.android.com/courses/android-basics-compose/course,http://data.europa.eu/esco/skill/976455eb-5bbe-4493-ae64-ed16c3b009ea,mobile operating systems,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR076,Develop in Swift tutorials,Apple Developer,Online,https://developer.apple.com/tutorials/develop-in-swift,http://data.europa.eu/esco/skill/976455eb-5bbe-4493-ae64-ed16c3b009ea,mobile operating systems,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR077,React Native: Get started,React Native (Meta Open Source),Online,https://reactnative.dev/docs/getting-started,http://data.europa.eu/esco/skill/976455eb-5bbe-4493-ae64-ed16c3b009ea,mobile operating systems,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR078,The Practical Test Pyramid,Martin Fowler / Ham Vocke,Online,https://martinfowler.com/articles/practical-test-pyramid.html,http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,levels of software testing,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR079,ISTQB Certified Tester Foundation Level,ISTQB,Online,https://www.istqb.org/,http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,levels of software testing,candidate subject-based mapping; CGU review pending,,,"Verify enrolment, fee and current version at time of use; link and description only, no course content reproduced"
+-LR080,pytest: get started,pytest,Online,https://docs.pytest.org/en/stable/getting-started.html,http://data.europa.eu/esco/skill/7961413f-61d0-4722-9cd9-20a050a29899,perform software unit testing,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR081,JUnit User Guide,JUnit,Online,https://docs.junit.org/current/user-guide/,http://data.europa.eu/esco/skill/7961413f-61d0-4722-9cd9-20a050a29899,perform software unit testing,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR082,Playwright: installation and first test,Playwright (Microsoft),Online,https://playwright.dev/docs/intro,http://data.europa.eu/esco/skill/913e7e83-b8f8-4574-b1ca-1b38f3fd974a,execute software tests,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR083,Selenium documentation,Selenium project,Online,https://www.selenium.dev/documentation/,http://data.europa.eu/esco/skill/913e7e83-b8f8-4574-b1ca-1b38f3fd974a,execute software tests,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR084,AWS Skill Builder,Amazon Web Services,Online,https://skillbuilder.aws/,http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0,cloud technologies,candidate subject-based mapping; CGU review pending,,,"Verify enrolment, fee and current version at time of use; link and description only, no course content reproduced"
+-LR085,Azure Fundamentals (AZ-900) learning path,Microsoft Learn,Online,https://learn.microsoft.com/en-us/training/courses/az-900t00,http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0,cloud technologies,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR086,Google Cloud Skills Boost,Google Cloud,Online,https://www.cloudskillsboost.google/,http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0,cloud technologies,candidate subject-based mapping; CGU review pending,,,"Verify enrolment, fee and current version at time of use; link and description only, no course content reproduced"
+-LR087,AWS Well-Architected Framework,Amazon Web Services,Online,https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html,http://data.europa.eu/esco/skill/11430d93-c835-48ed-8e70-285fa69c9ae6,design cloud architecture,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR088,Azure Architecture Center,Microsoft Learn,Online,https://learn.microsoft.com/en-us/azure/architecture/,http://data.europa.eu/esco/skill/11430d93-c835-48ed-8e70-285fa69c9ae6,design cloud architecture,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR089,Terraform tutorials,HashiCorp,Online,https://developer.hashicorp.com/terraform/tutorials,http://data.europa.eu/esco/skill/6195c5f7-a4fb-425d-a3dd-c4467c4471a3,deploy cloud resource,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR090,Terraform tutorials,HashiCorp,Online,https://developer.hashicorp.com/terraform/tutorials,http://data.europa.eu/esco/skill/ce8ae6ca-61d8-4174-b457-641de96cbff4,automate cloud tasks,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR091,GitHub Actions documentation,GitHub,Online,https://docs.github.com/en/actions,http://data.europa.eu/esco/skill/ce8ae6ca-61d8-4174-b457-641de96cbff4,automate cloud tasks,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR092,Security pillar - AWS Well-Architected Framework,Amazon Web Services,Online,https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html,http://data.europa.eu/esco/skill/1c2978b8-bb0d-4249-9c23-877571a4dffa,cloud security and compliance,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR093,Security pillar - AWS Well-Architected Framework,Amazon Web Services,Online,https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html,http://data.europa.eu/esco/skill/c13fb093-5ffb-491a-b8b7-fa2d42a57e2e,implement cloud security and compliance,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR094,Docker: Get started,Docker,Online,https://docs.docker.com/get-started/,http://data.europa.eu/esco/skill/f0de4973-0a70-4644-8fd4-3a97080476f4,DevOps,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR095,Learn Kubernetes Basics,Kubernetes (CNCF),Online,https://kubernetes.io/docs/tutorials/kubernetes-basics/,http://data.europa.eu/esco/skill/f0de4973-0a70-4644-8fd4-3a97080476f4,DevOps,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR096,GitHub Actions documentation,GitHub,Online,https://docs.github.com/en/actions,http://data.europa.eu/esco/skill/f0de4973-0a70-4644-8fd4-3a97080476f4,DevOps,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR097,Jenkins User Documentation,Jenkins project,Online,https://www.jenkins.io/doc/,http://data.europa.eu/esco/skill/f47a1998-0beb-43be-9f46-380aa4d183da,Jenkins (tools for software configuration management),candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR098,Jenkins Pipeline,Jenkins project,Online,https://www.jenkins.io/doc/book/pipeline/,http://data.europa.eu/esco/skill/f47a1998-0beb-43be-9f46-380aa4d183da,Jenkins (tools for software configuration management),candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR099,Operating Systems: Three Easy Pieces (free book),"Remzi & Andrea Arpaci-Dusseau, UW-Madison",Online,https://pages.cs.wisc.edu/~remzi/OSTEP/,http://data.europa.eu/esco/skill/f9a6f35b-01a7-40c9-8b61-b6ee46f97272,operating systems,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR100,The Linux Command Line (free book),William Shotts / LinuxCommand.org,Online,https://linuxcommand.org/tlcl.php,http://data.europa.eu/esco/skill/f9a6f35b-01a7-40c9-8b61-b6ee46f97272,operating systems,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR101,Introduction to Cybersecurity,Cisco Networking Academy,Online,https://www.netacad.com/courses/introduction-to-cybersecurity,http://data.europa.eu/esco/skill/8088750d-8388-4170-a76f-48354c469c44,cyber security,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR102,NIST Cybersecurity Framework,NIST,Online,https://www.nist.gov/cyberframework,http://data.europa.eu/esco/skill/8088750d-8388-4170-a76f-48354c469c44,cyber security,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR103,Web Security Academy,PortSwigger,Online,https://portswigger.net/web-security,http://data.europa.eu/esco/skill/0ffdb6ac-03b5-4f1c-bfcc-3d9cb874fdf9,ethical hacking principles,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR104,OWASP Top Ten,OWASP Foundation,Online,https://owasp.org/www-project-top-ten/,http://data.europa.eu/esco/skill/0ffdb6ac-03b5-4f1c-bfcc-3d9cb874fdf9,ethical hacking principles,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR105,MITRE ATT&CK,MITRE,Online,https://attack.mitre.org/,http://data.europa.eu/esco/skill/5898d99a-62a4-4e10-a2e3-0d815ce44248,cyber attack counter-measures,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR106,OWASP Cheat Sheet Series,OWASP Foundation,Online,https://cheatsheetseries.owasp.org/,http://data.europa.eu/esco/skill/5898d99a-62a4-4e10-a2e3-0d815ce44248,cyber attack counter-measures,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR107,Networking Basics,Cisco Networking Academy,Online,https://www.netacad.com/courses/networking-basics,http://data.europa.eu/esco/skill/2ddb1226-1117-4eb4-ae65-3a2f5a5a3c80,ICT network security risks,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR108,SQL Injection Prevention Cheat Sheet,OWASP Foundation,Online,https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html,http://data.europa.eu/esco/skill/ec85cc63-4e24-4631-bf92-8789db2605c0,maintain database security,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+-LR109,Client authentication (PostgreSQL documentation),PostgreSQL Global Development Group,Online,https://www.postgresql.org/docs/current/client-authentication.html,http://data.europa.eu/esco/skill/ec85cc63-4e24-4631-bf92-8789db2605c0,maintain database security,candidate subject-based mapping; CGU review pending,,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR001,Python Programmer,University of Moratuwa,Sri Lanka,https://open.uom.lk/python-programmer.html,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,Python (computer programming),"approved by Career Guidance Unit, USJ (2026-12-11)",2026-10-07,,"Verify enrolment, fee and current version at time of use; link and description only, no course content reproduced"
++LR002,The Python Tutorial,Python Software Foundation,Online,https://docs.python.org/3/tutorial/,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,Python (computer programming),"approved by Career Guidance Unit, USJ (2026-12-11)",2026-10-07,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR003,Dynamic scripting with JavaScript,MDN,Online,https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting,http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7,JavaScript,"approved by Career Guidance Unit, USJ (2026-12-11)",2026-10-07,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR004,PostgreSQL Tutorial,PostgreSQL Global Development Group,Online,https://www.postgresql.org/docs/current/tutorial.html,http://data.europa.eu/esco/skill/a8d07b5a-c1a1-42c6-9d53-db9c7a2ca996,PostgreSQL,"approved by Career Guidance Unit, USJ (2026-12-11)",2026-10-07,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR005,CS50x: Introduction to Computer Science,Harvard University,Online,https://cs50.harvard.edu/x/,http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97,computer programming,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR006,"Think Python, 3rd edition (free online book)",Green Tea Press,Online,https://allendowney.github.io/ThinkPython/,http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97,computer programming,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR007,CS50's Introduction to Programming with Python,Harvard University,Online,https://cs50.harvard.edu/python/,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,Python (computer programming),"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR008,Debug JavaScript (Chrome DevTools),Google Chrome for Developers,Online,https://developer.chrome.com/docs/devtools/javascript,http://data.europa.eu/esco/skill/2522a6ce-3202-4ac8-9f5b-b9cb5a3a83a1,debug software,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR009,pdb: The Python Debugger,Python Software Foundation,Online,https://docs.python.org/3/library/pdb.html,http://data.europa.eu/esco/skill/2522a6ce-3202-4ac8-9f5b-b9cb5a3a83a1,debug software,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR010,Chrome DevTools documentation,Google Chrome for Developers,Online,https://developer.chrome.com/docs/devtools,http://data.europa.eu/esco/skill/6014921e-1d25-4039-adc2-04852d61880e,ICT debugging tools,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR011,Debugging in Visual Studio Code,Microsoft,Online,https://code.visualstudio.com/docs/debugtest/debugging,http://data.europa.eu/esco/skill/6014921e-1d25-4039-adc2-04852d61880e,ICT debugging tools,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR012,Visual Studio Code documentation,Microsoft,Online,https://code.visualstudio.com/docs,http://data.europa.eu/esco/skill/925463a7-d51f-4d5b-9f79-4d28cf30acde,integrated development environment software,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR013,IntelliJ IDEA: getting started,JetBrains,Online,https://www.jetbrains.com/help/idea/getting-started.html,http://data.europa.eu/esco/skill/925463a7-d51f-4d5b-9f79-4d28cf30acde,integrated development environment software,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR014,Design Patterns catalogue,Refactoring.Guru,Online,https://refactoring.guru/design-patterns,http://data.europa.eu/esco/skill/2b7a79e5-84d8-4880-be66-3d9bb05bea17,use software design patterns,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR015,Installing packages (Python Packaging User Guide),Python Packaging Authority,Online,https://packaging.python.org/en/latest/tutorials/installing-packages/,http://data.europa.eu/esco/skill/8b94aa1e-89c9-459d-b3b4-1dfab8dec2df,use software libraries,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR016,About npm,npm Docs,Online,https://docs.npmjs.com/about-npm,http://data.europa.eu/esco/skill/8b94aa1e-89c9-459d-b3b4-1dfab8dec2df,use software libraries,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR017,Pro Git (book),git-scm.com,Online,https://git-scm.com/book/en/v2,http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f,tools for software configuration management,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR018,GitHub Skills courses,GitHub,Online,https://skills.github.com/,http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f,tools for software configuration management,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR019,Using the Fetch API,MDN,Online,https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch,http://data.europa.eu/esco/skill/04fe962b-4017-4eb7-9139-7d69b6922bc9,use an application-specific interface,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR020,GitHub REST API documentation,GitHub,Online,https://docs.github.com/en/rest,http://data.europa.eu/esco/skill/04fe962b-4017-4eb7-9139-7d69b6922bc9,use an application-specific interface,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR021,An overview of HTTP,MDN,Online,https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview,http://data.europa.eu/esco/skill/f84a433f-34f1-4083-b0a3-24802623509c,web services,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR022,FastAPI tutorial - user guide,FastAPI,Online,https://fastapi.tiangolo.com/tutorial/,http://data.europa.eu/esco/skill/f84a433f-34f1-4083-b0a3-24802623509c,web services,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR023,Flowchart syntax,Mermaid,Online,https://mermaid.js.org/syntax/flowchart.html,http://data.europa.eu/esco/skill/901105f8-3a08-453e-b1dc-23619e317fd3,create flowchart diagram,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR024,draw.io documentation,draw.io,Online,https://www.drawio.com/doc/,http://data.europa.eu/esco/skill/901105f8-3a08-453e-b1dc-23619e317fd3,create flowchart diagram,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR025,The Scrum Guide,Scrum.org / ScrumGuides.org,Online,https://scrumguides.org/scrum-guide.html,http://data.europa.eu/esco/skill/09f2f811-a3fb-4de3-a70f-6420a6935575,systems development life-cycle,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR026,Agile Coach,Atlassian,Online,https://www.atlassian.com/agile,http://data.europa.eu/esco/skill/09f2f811-a3fb-4de3-a70f-6420a6935575,systems development life-cycle,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR027,Agile project management,Atlassian,Online,https://www.atlassian.com/agile/project-management,http://data.europa.eu/esco/skill/7111b95d-0ce3-441a-9d92-4c75d05c4388,project management,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR028,"Introduction to Algorithms (6.006, Spring 2020)",MIT OpenCourseWare,Online,https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/,http://data.europa.eu/esco/skill/54924a2c-daca-40d3-9716-4b38ceb04f38,algorithms,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR029,Algorithms (free textbook),"Jeff Erickson, University of Illinois",Online,https://jeffe.cs.illinois.edu/teaching/algorithms/,http://data.europa.eu/esco/skill/54924a2c-daca-40d3-9716-4b38ceb04f38,algorithms,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR030,Data definition (PostgreSQL documentation),PostgreSQL Global Development Group,Online,https://www.postgresql.org/docs/current/ddl.html,http://data.europa.eu/esco/skill/fecf8a0d-62c4-4e71-9b03-0f4fc2ad7bf5,data models,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR031,Data definition (PostgreSQL documentation),PostgreSQL Global Development Group,Online,https://www.postgresql.org/docs/current/ddl.html,http://data.europa.eu/esco/skill/6c08403c-a5bb-4868-b8c2-b7d039c0e511,design database scheme,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR032,SQLBolt interactive SQL lessons,SQLBolt,Online,https://sqlbolt.com/,http://data.europa.eu/esco/skill/9cf681c7-89ec-470c-b651-7fe03786f586,query languages,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR033,PostgreSQL Tutorial,PostgreSQL Global Development Group,Online,https://www.postgresql.org/docs/current/tutorial.html,http://data.europa.eu/esco/skill/9cf681c7-89ec-470c-b651-7fe03786f586,query languages,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR034,PostgreSQL Tutorial,PostgreSQL Global Development Group,Online,https://www.postgresql.org/docs/current/tutorial.html,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR035,Intro to SQL,Kaggle Learn,Online,https://www.kaggle.com/learn/intro-to-sql,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR036,SPARQL 1.1 Query Language (W3C Recommendation),W3C,Online,https://www.w3.org/TR/sparql11-query/,http://data.europa.eu/esco/skill/99207709-d076-4cce-ba38-e90d3bb28806,resource description framework query language,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR037,RDF 1.1 Primer,W3C,Online,https://www.w3.org/TR/rdf11-primer/,http://data.europa.eu/esco/skill/99207709-d076-4cce-ba38-e90d3bb28806,resource description framework query language,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR038,Python Data Science Handbook (free online book),Jake VanderPlas,Online,https://jakevdp.github.io/PythonDataScienceHandbook/,http://data.europa.eu/esco/skill/edebd83d-35f6-4ed5-a940-6c203d178c01,data science,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR039,Kaggle Learn courses,Kaggle,Online,https://www.kaggle.com/learn,http://data.europa.eu/esco/skill/edebd83d-35f6-4ed5-a940-6c203d178c01,data science,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR040,scikit-learn User Guide,scikit-learn,Online,https://scikit-learn.org/stable/user_guide.html,http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180,data mining,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR041,Intro to Machine Learning,Kaggle Learn,Online,https://www.kaggle.com/learn/intro-to-machine-learning,http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180,data mining,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR042,pandas: getting started,pandas,Online,https://pandas.pydata.org/docs/getting_started/index.html,http://data.europa.eu/esco/skill/1b70a55d-b8a4-49fc-96c6-15ab4cff2522,use data processing techniques,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR043,Pandas,Kaggle Learn,Online,https://www.kaggle.com/learn/pandas,http://data.europa.eu/esco/skill/1b70a55d-b8a4-49fc-96c6-15ab4cff2522,use data processing techniques,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR044,Data Cleaning,Kaggle Learn,Online,https://www.kaggle.com/learn/data-cleaning,http://data.europa.eu/esco/skill/50b100ea-74fd-4706-99db-3e4ca55e51b8,perform data cleansing,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR045,Working with missing data (pandas),pandas,Online,https://pandas.pydata.org/docs/user_guide/missing_data.html,http://data.europa.eu/esco/skill/50b100ea-74fd-4706-99db-3e4ca55e51b8,perform data cleansing,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR046,Statistics and probability,Khan Academy,Online,https://www.khanacademy.org/math/statistics-probability,http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,statistics,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR047,OpenIntro Statistics (free textbook),OpenIntro,Online,https://www.openintro.org/book/os/,http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,statistics,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR048,OpenIntro Statistics (free textbook),OpenIntro,Online,https://www.openintro.org/book/os/,http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,apply statistical analysis techniques,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR049,Think Stats (free online book),Green Tea Press,Online,https://allendowney.github.io/ThinkStats/,http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,apply statistical analysis techniques,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR050,Data Visualization,Kaggle Learn,Online,https://www.kaggle.com/learn/data-visualization,http://data.europa.eu/esco/skill/65e58886-bd1e-4c5b-8ca5-8d9b353c8aa1,data visualisation software,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR051,Matplotlib tutorials,Matplotlib,Online,https://matplotlib.org/stable/tutorials/index.html,http://data.europa.eu/esco/skill/65e58886-bd1e-4c5b-8ca5-8d9b353c8aa1,data visualisation software,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR052,Data Visualization,Kaggle Learn,Online,https://www.kaggle.com/learn/data-visualization,http://data.europa.eu/esco/skill/c3e36d05-8ae8-447f-bb2b-6f9409f85389,deliver visual presentation of data,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR053,Power BI training,Microsoft Learn,Online,https://learn.microsoft.com/en-us/training/powerplatform/power-bi,http://data.europa.eu/esco/skill/143769cb-b61e-47d8-a61e-eedfbec1016c,business intelligence,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR054,Practical Data Ethics,fast.ai,Online,https://ethics.fast.ai/,http://data.europa.eu/esco/skill/e9575f7f-053a-439e-8074-f93df3334e92,data ethics,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR055,Spark quick start,Apache Software Foundation,Online,https://spark.apache.org/docs/latest/quick-start.html,http://data.europa.eu/esco/skill/47a49cd6-097d-457a-9f7b-c290c14930d5,analyse big data,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR056,Data Engineering Zoomcamp,DataTalks.Club,Online,https://github.com/DataTalksClub/data-engineering-zoomcamp,http://data.europa.eu/esco/skill/48db96bf-3314-45c6-bad8-fdb6e20e5639,data engineering,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR057,Elements of AI,University of Helsinki & MinnaLearn,Online,https://www.elementsofai.com/,http://data.europa.eu/esco/skill/e465a154-93f7-4973-9ce1-31659fe16dd2,principles of artificial intelligence,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR058,Machine Learning Crash Course,Google for Developers,Online,https://developers.google.com/machine-learning/crash-course,http://data.europa.eu/esco/skill/e465a154-93f7-4973-9ce1-31659fe16dd2,principles of artificial intelligence,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR059,Neural Networks and Deep Learning (online book),Michael Nielsen,Online,http://neuralnetworksanddeeplearning.com/,http://data.europa.eu/esco/skill/5608d5a0-6d5e-43b7-be37-616501729bb4,artificial neural networks,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR060,Dive into Deep Learning (free online book),d2l.ai,Online,https://d2l.ai/,http://data.europa.eu/esco/skill/5608d5a0-6d5e-43b7-be37-616501729bb4,artificial neural networks,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR061,Practical Deep Learning for Coders,fast.ai,Online,https://course.fast.ai/,http://data.europa.eu/esco/skill/5608d5a0-6d5e-43b7-be37-616501729bb4,artificial neural networks,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR062,Recommendation systems course,Google for Developers,Online,https://developers.google.com/machine-learning/recommendation,http://data.europa.eu/esco/skill/505e4ef3-7ce4-437d-b7b4-5c608f71c258,build recommender systems,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR063,Learn web development,MDN,Online,https://developer.mozilla.org/en-US/docs/Learn_web_development,http://data.europa.eu/esco/skill/69bbd53f-fbb0-4476-b4b2-ef7844464e28,web programming,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR064,The Odin Project,The Odin Project,Online,https://www.theodinproject.com/,http://data.europa.eu/esco/skill/69bbd53f-fbb0-4476-b4b2-ef7844464e28,web programming,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR065,HTML: HyperText Markup Language,MDN,Online,https://developer.mozilla.org/en-US/docs/Web/HTML,http://data.europa.eu/esco/skill/0af062de-eb43-41e9-9b96-249e2cd22d26,use markup languages,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR066,Learn HTML,web.dev (Google),Online,https://web.dev/learn/html,http://data.europa.eu/esco/skill/0af062de-eb43-41e9-9b96-249e2cd22d26,use markup languages,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR067,CSS: Cascading Style Sheets,MDN,Online,https://developer.mozilla.org/en-US/docs/Web/CSS,http://data.europa.eu/esco/skill/c2999f0c-eb37-4cdf-b9b0-82107b628794,style sheet languages,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR068,Learn CSS,web.dev (Google),Online,https://web.dev/learn/css,http://data.europa.eu/esco/skill/c2999f0c-eb37-4cdf-b9b0-82107b628794,style sheet languages,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR069,Learn React,React (Meta Open Source),Online,https://react.dev/learn,http://data.europa.eu/esco/skill/c4b1f326-224a-420a-b8b3-814a8f13b6cb,implement front-end website design,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR070,Learn Responsive Design,web.dev (Google),Online,https://web.dev/learn/design,http://data.europa.eu/esco/skill/c4b1f326-224a-420a-b8b3-814a8f13b6cb,implement front-end website design,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR071,WCAG 2 overview,W3C Web Accessibility Initiative,Online,https://www.w3.org/WAI/standards-guidelines/wcag/,http://data.europa.eu/esco/skill/8696aff0-18c0-4ba6-a4d0-9a21861b3e5e,World Wide Web Consortium standards,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR072,Learn Accessibility,web.dev (Google),Online,https://web.dev/learn/accessibility,http://data.europa.eu/esco/skill/8696aff0-18c0-4ba6-a4d0-9a21861b3e5e,World Wide Web Consortium standards,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR073,The Modern JavaScript Tutorial,javascript.info,Online,https://javascript.info/,http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7,JavaScript,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR074,JavaScript Guide,MDN,Online,https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide,http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7,JavaScript,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR075,Android Basics with Compose,Android Developers (Google),Online,https://developer.android.com/courses/android-basics-compose/course,http://data.europa.eu/esco/skill/976455eb-5bbe-4493-ae64-ed16c3b009ea,mobile operating systems,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR076,Develop in Swift tutorials,Apple Developer,Online,https://developer.apple.com/tutorials/develop-in-swift,http://data.europa.eu/esco/skill/976455eb-5bbe-4493-ae64-ed16c3b009ea,mobile operating systems,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR077,React Native: Get started,React Native (Meta Open Source),Online,https://reactnative.dev/docs/getting-started,http://data.europa.eu/esco/skill/976455eb-5bbe-4493-ae64-ed16c3b009ea,mobile operating systems,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR078,The Practical Test Pyramid,Martin Fowler / Ham Vocke,Online,https://martinfowler.com/articles/practical-test-pyramid.html,http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,levels of software testing,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR079,ISTQB Certified Tester Foundation Level,ISTQB,Online,https://www.istqb.org/,http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,levels of software testing,"approved by Career Guidance Unit, USJ (2026-12-11)",,,"Verify enrolment, fee and current version at time of use; link and description only, no course content reproduced"
++LR080,pytest: get started,pytest,Online,https://docs.pytest.org/en/stable/getting-started.html,http://data.europa.eu/esco/skill/7961413f-61d0-4722-9cd9-20a050a29899,perform software unit testing,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR081,JUnit User Guide,JUnit,Online,https://docs.junit.org/current/user-guide/,http://data.europa.eu/esco/skill/7961413f-61d0-4722-9cd9-20a050a29899,perform software unit testing,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR082,Playwright: installation and first test,Playwright (Microsoft),Online,https://playwright.dev/docs/intro,http://data.europa.eu/esco/skill/913e7e83-b8f8-4574-b1ca-1b38f3fd974a,execute software tests,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR083,Selenium documentation,Selenium project,Online,https://www.selenium.dev/documentation/,http://data.europa.eu/esco/skill/913e7e83-b8f8-4574-b1ca-1b38f3fd974a,execute software tests,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR084,AWS Skill Builder,Amazon Web Services,Online,https://skillbuilder.aws/,http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0,cloud technologies,"approved by Career Guidance Unit, USJ (2026-12-11)",,,"Verify enrolment, fee and current version at time of use; link and description only, no course content reproduced"
++LR085,Azure Fundamentals (AZ-900) learning path,Microsoft Learn,Online,https://learn.microsoft.com/en-us/training/courses/az-900t00,http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0,cloud technologies,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR086,Google Cloud Skills Boost,Google Cloud,Online,https://www.cloudskillsboost.google/,http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0,cloud technologies,"approved by Career Guidance Unit, USJ (2026-12-11)",,,"Verify enrolment, fee and current version at time of use; link and description only, no course content reproduced"
++LR087,AWS Well-Architected Framework,Amazon Web Services,Online,https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html,http://data.europa.eu/esco/skill/11430d93-c835-48ed-8e70-285fa69c9ae6,design cloud architecture,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR088,Azure Architecture Center,Microsoft Learn,Online,https://learn.microsoft.com/en-us/azure/architecture/,http://data.europa.eu/esco/skill/11430d93-c835-48ed-8e70-285fa69c9ae6,design cloud architecture,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR089,Terraform tutorials,HashiCorp,Online,https://developer.hashicorp.com/terraform/tutorials,http://data.europa.eu/esco/skill/6195c5f7-a4fb-425d-a3dd-c4467c4471a3,deploy cloud resource,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR090,Terraform tutorials,HashiCorp,Online,https://developer.hashicorp.com/terraform/tutorials,http://data.europa.eu/esco/skill/ce8ae6ca-61d8-4174-b457-641de96cbff4,automate cloud tasks,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR091,GitHub Actions documentation,GitHub,Online,https://docs.github.com/en/actions,http://data.europa.eu/esco/skill/ce8ae6ca-61d8-4174-b457-641de96cbff4,automate cloud tasks,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR092,Security pillar - AWS Well-Architected Framework,Amazon Web Services,Online,https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html,http://data.europa.eu/esco/skill/1c2978b8-bb0d-4249-9c23-877571a4dffa,cloud security and compliance,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR093,Security pillar - AWS Well-Architected Framework,Amazon Web Services,Online,https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html,http://data.europa.eu/esco/skill/c13fb093-5ffb-491a-b8b7-fa2d42a57e2e,implement cloud security and compliance,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR094,Docker: Get started,Docker,Online,https://docs.docker.com/get-started/,http://data.europa.eu/esco/skill/f0de4973-0a70-4644-8fd4-3a97080476f4,DevOps,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR095,Learn Kubernetes Basics,Kubernetes (CNCF),Online,https://kubernetes.io/docs/tutorials/kubernetes-basics/,http://data.europa.eu/esco/skill/f0de4973-0a70-4644-8fd4-3a97080476f4,DevOps,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR096,GitHub Actions documentation,GitHub,Online,https://docs.github.com/en/actions,http://data.europa.eu/esco/skill/f0de4973-0a70-4644-8fd4-3a97080476f4,DevOps,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR097,Jenkins User Documentation,Jenkins project,Online,https://www.jenkins.io/doc/,http://data.europa.eu/esco/skill/f47a1998-0beb-43be-9f46-380aa4d183da,Jenkins (tools for software configuration management),"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR098,Jenkins Pipeline,Jenkins project,Online,https://www.jenkins.io/doc/book/pipeline/,http://data.europa.eu/esco/skill/f47a1998-0beb-43be-9f46-380aa4d183da,Jenkins (tools for software configuration management),"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR099,Operating Systems: Three Easy Pieces (free book),"Remzi & Andrea Arpaci-Dusseau, UW-Madison",Online,https://pages.cs.wisc.edu/~remzi/OSTEP/,http://data.europa.eu/esco/skill/f9a6f35b-01a7-40c9-8b61-b6ee46f97272,operating systems,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR100,The Linux Command Line (free book),William Shotts / LinuxCommand.org,Online,https://linuxcommand.org/tlcl.php,http://data.europa.eu/esco/skill/f9a6f35b-01a7-40c9-8b61-b6ee46f97272,operating systems,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR101,Introduction to Cybersecurity,Cisco Networking Academy,Online,https://www.netacad.com/courses/introduction-to-cybersecurity,http://data.europa.eu/esco/skill/8088750d-8388-4170-a76f-48354c469c44,cyber security,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR102,NIST Cybersecurity Framework,NIST,Online,https://www.nist.gov/cyberframework,http://data.europa.eu/esco/skill/8088750d-8388-4170-a76f-48354c469c44,cyber security,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR103,Web Security Academy,PortSwigger,Online,https://portswigger.net/web-security,http://data.europa.eu/esco/skill/0ffdb6ac-03b5-4f1c-bfcc-3d9cb874fdf9,ethical hacking principles,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR104,OWASP Top Ten,OWASP Foundation,Online,https://owasp.org/www-project-top-ten/,http://data.europa.eu/esco/skill/0ffdb6ac-03b5-4f1c-bfcc-3d9cb874fdf9,ethical hacking principles,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR105,MITRE ATT&CK,MITRE,Online,https://attack.mitre.org/,http://data.europa.eu/esco/skill/5898d99a-62a4-4e10-a2e3-0d815ce44248,cyber attack counter-measures,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR106,OWASP Cheat Sheet Series,OWASP Foundation,Online,https://cheatsheetseries.owasp.org/,http://data.europa.eu/esco/skill/5898d99a-62a4-4e10-a2e3-0d815ce44248,cyber attack counter-measures,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR107,Networking Basics,Cisco Networking Academy,Online,https://www.netacad.com/courses/networking-basics,http://data.europa.eu/esco/skill/2ddb1226-1117-4eb4-ae65-3a2f5a5a3c80,ICT network security risks,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR108,SQL Injection Prevention Cheat Sheet,OWASP Foundation,Online,https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html,http://data.europa.eu/esco/skill/ec85cc63-4e24-4631-bf92-8789db2605c0,maintain database security,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
++LR109,Client authentication (PostgreSQL documentation),PostgreSQL Global Development Group,Online,https://www.postgresql.org/docs/current/client-authentication.html,http://data.europa.eu/esco/skill/ec85cc63-4e24-4631-bf92-8789db2605c0,maintain database security,"approved by Career Guidance Unit, USJ (2026-12-11)",,0,"Free to read online at time of drafting; verify at time of use; link only, no content reproduced"
+diff --git a/data/curated/prerequisites.csv b/data/curated/prerequisites.csv
+new file mode 100644
+index 0000000..6b6fc39
+--- /dev/null
++++ b/data/curated/prerequisites.csv
+@@ -0,0 +1,52 @@
++prerequisite_skill_uri,prerequisite_label,dependent_skill_uri,dependent_label,scope,evidence_url,evidence_location,rationale,review_status,reviewer,review_date
++http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97,computer programming,http://data.europa.eu/esco/skill/2522a6ce-3202-4ac8-9f5b-b9cb5a3a83a1,debug software,global,https://csed.acm.org/,CS2023 SDF (Software Development Fundamentals),You need to write programs before you can debug them,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97,computer programming,http://data.europa.eu/esco/skill/8b94aa1e-89c9-459d-b3b4-1dfab8dec2df,use software libraries,global,https://csed.acm.org/,CS2023 SDF,Using libraries assumes basic programming,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97,computer programming,http://data.europa.eu/esco/skill/925463a7-d51f-4d5b-9f79-4d28cf30acde,integrated development environment software,global,https://csed.acm.org/,CS2023 SDF,An IDE is learned while writing first programs,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97,computer programming,http://data.europa.eu/esco/skill/54924a2c-daca-40d3-9716-4b38ceb04f38,algorithms,global,https://csed.acm.org/,CS2023 AL (Algorithmic Foundations),Algorithm implementation needs programming,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97,computer programming,http://data.europa.eu/esco/skill/2b7a79e5-84d8-4880-be66-3d9bb05bea17,use software design patterns,global,https://csed.acm.org/,CS2023 SE (Software Engineering),Design patterns build on programming constructs,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/2b7a79e5-84d8-4880-be66-3d9bb05bea17,use software design patterns,http://data.europa.eu/esco/skill/2450c3b3-e78e-435b-b84d-e05d984e71dc,software architecture models,global,https://csed.acm.org/,CS2023 SE,Architecture composes design patterns,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/f28617ad-afdd-4041-814c-216153a38998,analyse software specifications,http://data.europa.eu/esco/skill/797a4416-0b8d-44f3-8fcd-eb10bd0be6b4,develop software prototype,global,https://csed.acm.org/,CS2023 SE,A prototype implements an analysed specification,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97,computer programming,http://data.europa.eu/esco/skill/797a4416-0b8d-44f3-8fcd-eb10bd0be6b4,develop software prototype,global,https://csed.acm.org/,CS2023 SE,Prototyping requires programming,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f,tools for software configuration management,http://data.europa.eu/esco/skill/f47a1998-0beb-43be-9f46-380aa4d183da,Jenkins (tools for software configuration management),global,https://csed.acm.org/,CS2023 SE,Version control before CI servers,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/f47a1998-0beb-43be-9f46-380aa4d183da,Jenkins (tools for software configuration management),http://data.europa.eu/esco/skill/f0de4973-0a70-4644-8fd4-3a97080476f4,DevOps,global,https://csed.acm.org/,CS2023 SEP/SE,CI is a DevOps foundation,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/f9a6f35b-01a7-40c9-8b61-b6ee46f97272,operating systems,http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0,cloud technologies,global,https://csed.acm.org/,CS2023 OS (Operating Systems),Cloud services run on OS concepts,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0,cloud technologies,http://data.europa.eu/esco/skill/6b643893-0a1f-4f6c-83a1-e7eef75849b9,develop with cloud services,global,https://csed.acm.org/,CS2023 PDC/NC,Concepts before building on services,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0,cloud technologies,http://data.europa.eu/esco/skill/6195c5f7-a4fb-425d-a3dd-c4467c4471a3,deploy cloud resource,global,https://csed.acm.org/,CS2023 NC,Concepts before deployment,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/6195c5f7-a4fb-425d-a3dd-c4467c4471a3,deploy cloud resource,http://data.europa.eu/esco/skill/ce8ae6ca-61d8-4174-b457-641de96cbff4,automate cloud tasks,global,https://csed.acm.org/,CS2023 NC,Automate what you can already do manually,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0,cloud technologies,http://data.europa.eu/esco/skill/11430d93-c835-48ed-8e70-285fa69c9ae6,design cloud architecture,global,https://csed.acm.org/,CS2023 NC,Design needs knowledge of the services,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/11430d93-c835-48ed-8e70-285fa69c9ae6,design cloud architecture,http://data.europa.eu/esco/skill/4da4587a-fd0b-4ca2-886c-c42a1562d432,design cloud networks,global,https://csed.acm.org/,CS2023 NC,Networks are part of an architecture,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/1c2978b8-bb0d-4249-9c23-877571a4dffa,cloud security and compliance,http://data.europa.eu/esco/skill/c13fb093-5ffb-491a-b8b7-fa2d42a57e2e,implement cloud security and compliance,global,https://csed.acm.org/,CS2023 SEC (Security),Knowledge before implementation,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/11430d93-c835-48ed-8e70-285fa69c9ae6,design cloud architecture,http://data.europa.eu/esco/skill/0a52bed5-fd29-45fb-aba6-e32bccfda1c1,plan migration to cloud,global,https://csed.acm.org/,CS2023 NC,Migration targets a designed architecture,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/0a52bed5-fd29-45fb-aba6-e32bccfda1c1,plan migration to cloud,http://data.europa.eu/esco/skill/38716afc-a93b-44ab-96cc-2ecf67edcf32,do cloud refactoring,global,https://csed.acm.org/,CS2023 NC,Refactoring follows the migration plan,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/8efa6a7a-6556-4cb8-908d-59d3b5c58d2f,cloud monitoring and reporting,http://data.europa.eu/esco/skill/440d5784-52a5-4729-8b04-29f978bd896d,respond to incidents in cloud,global,https://csed.acm.org/,CS2023 NC,Detect incidents before responding,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/47ca0da1-cae5-4395-ae6b-fd97b9ff48d3,system backup best practice,http://data.europa.eu/esco/skill/fc2f1d4f-a46f-471e-a618-cbd4d0496a53,implement ICT recovery system,global,https://csed.acm.org/,CS2023 SEC,Recovery depends on backups,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/fc2f1d4f-a46f-471e-a618-cbd4d0496a53,implement ICT recovery system,http://data.europa.eu/esco/skill/64852ade-6ae1-4760-ba4a-976bf07ca255,manage disaster recovery plans,global,https://csed.acm.org/,CS2023 SEC,Plans manage implemented recovery systems,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/0af062de-eb43-41e9-9b96-249e2cd22d26,use markup languages,http://data.europa.eu/esco/skill/c2999f0c-eb37-4cdf-b9b0-82107b628794,style sheet languages,global,https://csed.acm.org/,CS2023 SEP/HCI,CSS styles HTML documents,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/0af062de-eb43-41e9-9b96-249e2cd22d26,use markup languages,http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7,JavaScript,global,https://csed.acm.org/,CS2023 SDF,Browser scripting manipulates markup,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/0af062de-eb43-41e9-9b96-249e2cd22d26,use markup languages,http://data.europa.eu/esco/skill/8696aff0-18c0-4ba6-a4d0-9a21861b3e5e,World Wide Web Consortium standards,global,https://csed.acm.org/,CS2023 HCI,Standards describe markup,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/c2999f0c-eb37-4cdf-b9b0-82107b628794,style sheet languages,http://data.europa.eu/esco/skill/c4b1f326-224a-420a-b8b3-814a8f13b6cb,implement front-end website design,global,https://csed.acm.org/,CS2023 HCI,Front-end design is implemented with CSS,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7,JavaScript,http://data.europa.eu/esco/skill/69bbd53f-fbb0-4476-b4b2-ef7844464e28,web programming,global,https://csed.acm.org/,CS2023 SDF,Web programming uses JavaScript,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/69bbd53f-fbb0-4476-b4b2-ef7844464e28,web programming,http://data.europa.eu/esco/skill/f84a433f-34f1-4083-b0a3-24802623509c,web services,global,https://csed.acm.org/,CS2023 NC,Services are consumed from web programs,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,statistics,http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,apply statistical analysis techniques,global,https://csed.acm.org/,CS2023 MSF (Mathematical and Statistical Foundations),Theory before application,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,apply statistical analysis techniques,http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180,data mining,global,https://csed.acm.org/,CS2023 AI/DM,Mining uses statistical techniques,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases,http://data.europa.eu/esco/skill/9cf681c7-89ec-470c-b651-7fe03786f586,query languages,global,https://csed.acm.org/,CS2023 DM (Data Management),Queries run against databases,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/fecf8a0d-62c4-4e71-9b03-0f4fc2ad7bf5,data models,http://data.europa.eu/esco/skill/07889c08-7220-47c8-96f7-6068fbea00dc,normalise data,global,https://csed.acm.org/,CS2023 DM,Normalisation transforms a data model,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/79e29b8b-47d1-470d-b7b1-32506bfe7d9a,collect ICT data,http://data.europa.eu/esco/skill/50b100ea-74fd-4706-99db-3e4ca55e51b8,perform data cleansing,global,https://csed.acm.org/,CS2023 DM,Data must be collected before cleaning,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/50b100ea-74fd-4706-99db-3e4ca55e51b8,perform data cleansing,http://data.europa.eu/esco/skill/4216e465-7baa-4884-a241-54b197bb9278,perform data mining,global,https://csed.acm.org/,CS2023 DM,Mining needs clean data,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,statistics,http://data.europa.eu/esco/skill/68ef0e4d-5542-4e64-84f4-752cce5a3c22,statistical modeling techniques,global,https://csed.acm.org/,CS2023 MSF,Statistics before modelling,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180,data mining,http://data.europa.eu/esco/skill/505e4ef3-7ce4-437d-b7b4-5c608f71c258,build recommender systems,global,https://csed.acm.org/,CS2023 AI,Recommenders apply mining methods,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/65e58886-bd1e-4c5b-8ca5-8d9b353c8aa1,data visualisation software,http://data.europa.eu/esco/skill/c3e36d05-8ae8-447f-bb2b-6f9409f85389,deliver visual presentation of data,global,https://csed.acm.org/,CS2023 GIT/HCI,Tools before presenting,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/348b74cd-49ce-4844-8bdf-ec188b497213,visual presentation techniques,http://data.europa.eu/esco/skill/c3e36d05-8ae8-447f-bb2b-6f9409f85389,deliver visual presentation of data,global,https://csed.acm.org/,CS2023 HCI,Techniques before presenting,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/54924a2c-daca-40d3-9716-4b38ceb04f38,algorithms,http://data.europa.eu/esco/skill/e465a154-93f7-4973-9ce1-31659fe16dd2,principles of artificial intelligence,global,https://csed.acm.org/,CS2023 AI (Artificial Intelligence),AI search builds on algorithms,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,statistics,http://data.europa.eu/esco/skill/e465a154-93f7-4973-9ce1-31659fe16dd2,principles of artificial intelligence,global,https://csed.acm.org/,CS2023 AI,Probabilistic reasoning needs statistics,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/e465a154-93f7-4973-9ce1-31659fe16dd2,principles of artificial intelligence,http://data.europa.eu/esco/skill/5608d5a0-6d5e-43b7-be37-616501729bb4,artificial neural networks,global,https://csed.acm.org/,CS2023 AI,Neural networks are a subfield of AI,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180,data mining,http://data.europa.eu/esco/skill/696e3b5b-8b61-45af-ae4c-3ab700f197ec,information extraction,global,https://csed.acm.org/,CS2023 AI,Extraction applies mining methods to text,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/d78dedfc-21d2-45fd-ba05-e56b7a8865e6,network standards,http://data.europa.eu/esco/skill/2ddb1226-1117-4eb4-ae65-3a2f5a5a3c80,ICT network security risks,global,https://csed.acm.org/,CS2023 NC/SEC,Know the network before its risks,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/2ddb1226-1117-4eb4-ae65-3a2f5a5a3c80,ICT network security risks,http://data.europa.eu/esco/skill/5898d99a-62a4-4e10-a2e3-0d815ce44248,cyber attack counter-measures,global,https://csed.acm.org/,CS2023 SEC,Counter-measures address known risks,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/2ddb1226-1117-4eb4-ae65-3a2f5a5a3c80,ICT network security risks,http://data.europa.eu/esco/skill/0ffdb6ac-03b5-4f1c-bfcc-3d9cb874fdf9,ethical hacking principles,global,https://csed.acm.org/,CS2023 SEC,Ethical hacking tests known risks,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/dad7e408-162f-46a4-8567-db560e19e2fc,identify ICT system weaknesses,http://data.europa.eu/esco/skill/5898d99a-62a4-4e10-a2e3-0d815ce44248,cyber attack counter-measures,global,https://csed.acm.org/,CS2023 SEC,Fix weaknesses you have identified,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,levels of software testing,http://data.europa.eu/esco/skill/7961413f-61d0-4722-9cd9-20a050a29899,perform software unit testing,global,https://csed.acm.org/,CS2023 SE,Unit testing is one level of testing,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,levels of software testing,http://data.europa.eu/esco/skill/913e7e83-b8f8-4574-b1ca-1b38f3fd974a,execute software tests,global,https://csed.acm.org/,CS2023 SE,Know test levels before executing tests,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/913e7e83-b8f8-4574-b1ca-1b38f3fd974a,execute software tests,http://data.europa.eu/esco/skill/561c2525-5bd8-4d86-8f45-820f4be7db93,report test findings,global,https://csed.acm.org/,CS2023 SE,Report results of executed tests,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/438ff259-d086-4004-acda-1ec3e1631bc6,software anomalies,http://data.europa.eu/esco/skill/eb3aa8c1-fb14-47b4-a352-b7975abd2480,replicate customer software issues,global,https://csed.acm.org/,CS2023 SE,Recognise anomalies before replicating them,approved,"Career Guidance Unit, USJ",2026-12-11
++http://data.europa.eu/esco/skill/976455eb-5bbe-4493-ae64-ed16c3b009ea,mobile operating systems,http://data.europa.eu/esco/skill/04fe962b-4017-4eb7-9139-7d69b6922bc9,use an application-specific interface,global,https://csed.acm.org/,CS2023 SPD (Specialized Platform Development),Platform APIs belong to a mobile OS,approved,"Career Guidance Unit, USJ",2026-12-11
+diff --git a/data/curated/prerequisites_to_review.csv b/data/curated/prerequisites_to_review.csv
+deleted file mode 100644
+index 78ee92c..0000000
+--- a/data/curated/prerequisites_to_review.csv
++++ /dev/null
+@@ -1 +0,0 @@
+-prerequisite_skill_uri,dependent_skill_uri,scope,evidence_url,evidence_location,rationale,review_status,reviewer,review_date
+diff --git a/data/curated/target_careers.csv b/data/curated/target_careers.csv
+index af618a2..191d5c1 100644
+--- a/data/curated/target_careers.csv
++++ b/data/curated/target_careers.csv
+@@ -1,11 +1,11 @@
+ target_id,display_name,esco_occupation_uri,esco_preferred_label,sri_lanka_relevance_status
+-T01,Software Engineer,http://data.europa.eu/esco/occupation/f2b15a0e-e65a-438a-affb-29b9d50b77d1,software developer,candidate; local evidence and supervisor review pending
+-T02,Web Developer,http://data.europa.eu/esco/occupation/c40a2919-48a9-40ea-b506-1f34f693496d,web developer,candidate; local evidence and supervisor review pending
+-T03,Mobile Developer,http://data.europa.eu/esco/occupation/2ed56c3f-61d6-4f7e-9ef8-8849eb102e4c,mobile application developer,candidate; local evidence and supervisor review pending
+-T04,QA Engineer,http://data.europa.eu/esco/occupation/106f79e4-6264-45f1-9e7a-297435cd684b,software tester,candidate; local evidence and supervisor review pending
+-T05,Data Analyst,http://data.europa.eu/esco/occupation/d3edb8f8-3a06-47a0-8fb9-9b212c006aa2,data analyst,candidate; local evidence and supervisor review pending
+-T06,Data Scientist,http://data.europa.eu/esco/occupation/258e46f9-0075-4a2e-adae-1ff0477e0f30,data scientist,candidate; local evidence and supervisor review pending
+-T07,AI Engineer,http://data.europa.eu/esco/occupation/35553663-deab-4d9a-bf22-15c1625d28e8,artificial intelligence engineer,candidate; local evidence and supervisor review pending
+-T08,Cloud Engineer,http://data.europa.eu/esco/occupation/349ee6f6-c295-4c38-9b98-48765b55280e,cloud engineer,candidate; local evidence and supervisor review pending
+-T09,DevOps Engineer,http://data.europa.eu/esco/occupation/cc867bee-ab5c-427f-9244-f7a204d9574b,cloud DevOps engineer,candidate; local evidence and supervisor review pending
+-T10,Cybersecurity Engineer,http://data.europa.eu/esco/occupation/0464b062-cea6-4164-b10d-956c61956ae7,ICT security administrator,candidate; local evidence and supervisor review pending
++T01,Software Engineer,http://data.europa.eu/esco/occupation/f2b15a0e-e65a-438a-affb-29b9d50b77d1,software developer,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
++T02,Web Developer,http://data.europa.eu/esco/occupation/c40a2919-48a9-40ea-b506-1f34f693496d,web developer,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
++T03,Mobile Developer,http://data.europa.eu/esco/occupation/2ed56c3f-61d6-4f7e-9ef8-8849eb102e4c,mobile application developer,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
++T04,QA Engineer,http://data.europa.eu/esco/occupation/106f79e4-6264-45f1-9e7a-297435cd684b,software tester,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
++T05,Data Analyst,http://data.europa.eu/esco/occupation/d3edb8f8-3a06-47a0-8fb9-9b212c006aa2,data analyst,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
++T06,Data Scientist,http://data.europa.eu/esco/occupation/258e46f9-0075-4a2e-adae-1ff0477e0f30,data scientist,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
++T07,AI Engineer,http://data.europa.eu/esco/occupation/35553663-deab-4d9a-bf22-15c1625d28e8,artificial intelligence engineer,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
++T08,Cloud Engineer,http://data.europa.eu/esco/occupation/349ee6f6-c295-4c38-9b98-48765b55280e,cloud engineer,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
++T09,DevOps Engineer,http://data.europa.eu/esco/occupation/cc867bee-ab5c-427f-9244-f7a204d9574b,cloud DevOps engineer,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
++T10,Cybersecurity Engineer,http://data.europa.eu/esco/occupation/0464b062-cea6-4164-b10d-956c61956ae7,ICT security administrator,"approved; confirmed Sri Lanka-relevant by Career Guidance Unit, USJ (2026-12-11)"
+diff --git a/data/demo/README.md b/data/demo/README.md
+index a1f904c..e9370e4 100644
+--- a/data/demo/README.md
++++ b/data/demo/README.md
+@@ -8,12 +8,14 @@ None of it may be reported as a research result in the thesis.
+ | personas.json | 6 fictional students (names, departments, postal areas, pasted-LinkedIn-style text, demo GitHub usernames, certificates) | consented real students (after ethics approval) |
+ | github/demo-*.json | Offline GitHub profiles for those personas, read when a username starts with `demo-` | real public GitHub profiles of consenting students |
+ | certificates/*.pdf | Sample certificates from a fictional provider, watermarked SAMPLE | students' own certificates |
+-| prerequisites_draft.csv | Student-drafted learn-before edges between ESCO skills | the same list after supervisor/CGU review |
+-| resources_demo.csv | Real, stable public learning resources mapped to skills | CGU-reviewed resource list |
++| resources_demo.csv | A few extra public learning resources (rows already in the curated list are skipped) | `data/curated/learning_resources.csv` (CGU-approved, always loaded) |
+ | student_annotations_demo.csv | Auto-labelled spans in the personas' text, to test the annotation → training pipeline | real double-annotated student data |
+ 
+ Synthetic LKR salaries are generated by `backend/scripts/seed_demo.py` and labelled "SYNTHETIC DEMO".
+ 
+     cd backend
+-    python -m scripts.seed_demo          # load demo users, edges, salaries, resources, listings
++    python -m scripts.seed_demo          # load demo users, salaries, extra resources, listings
+     python -m scripts.seed_demo --wipe   # remove every demo record (do this before the real study)
++
++The prerequisite edges that used to live here (`prerequisites_draft.csv`) were approved by the Career Guidance Unit
++and moved to `data/curated/prerequisites.csv`: they are real data now and load in every build.
+diff --git a/data/demo/prerequisites_draft.csv b/data/demo/prerequisites_draft.csv
+deleted file mode 100644
+index f25cac9..0000000
+--- a/data/demo/prerequisites_draft.csv
++++ /dev/null
+@@ -1,52 +0,0 @@
+-prerequisite_label,dependent_label,scope,evidence_url,evidence_location,rationale
+-computer programming,debug software,global,https://csed.acm.org/,CS2023 SDF (Software Development Fundamentals),You need to write programs before you can debug them
+-computer programming,use software libraries,global,https://csed.acm.org/,CS2023 SDF,Using libraries assumes basic programming
+-computer programming,integrated development environment software,global,https://csed.acm.org/,CS2023 SDF,An IDE is learned while writing first programs
+-computer programming,algorithms,global,https://csed.acm.org/,CS2023 AL (Algorithmic Foundations),Algorithm implementation needs programming
+-computer programming,use software design patterns,global,https://csed.acm.org/,CS2023 SE (Software Engineering),Design patterns build on programming constructs
+-use software design patterns,software architecture models,global,https://csed.acm.org/,CS2023 SE,Architecture composes design patterns
+-analyse software specifications,develop software prototype,global,https://csed.acm.org/,CS2023 SE,A prototype implements an analysed specification
+-computer programming,develop software prototype,global,https://csed.acm.org/,CS2023 SE,Prototyping requires programming
+-tools for software configuration management,Jenkins (tools for software configuration management),global,https://csed.acm.org/,CS2023 SE,Version control before CI servers
+-Jenkins (tools for software configuration management),DevOps,global,https://csed.acm.org/,CS2023 SEP/SE,CI is a DevOps foundation
+-operating systems,cloud technologies,global,https://csed.acm.org/,CS2023 OS (Operating Systems),Cloud services run on OS concepts
+-cloud technologies,develop with cloud services,global,https://csed.acm.org/,CS2023 PDC/NC,Concepts before building on services
+-cloud technologies,deploy cloud resource,global,https://csed.acm.org/,CS2023 NC,Concepts before deployment
+-deploy cloud resource,automate cloud tasks,global,https://csed.acm.org/,CS2023 NC,Automate what you can already do manually
+-cloud technologies,design cloud architecture,global,https://csed.acm.org/,CS2023 NC,Design needs knowledge of the services
+-design cloud architecture,design cloud networks,global,https://csed.acm.org/,CS2023 NC,Networks are part of an architecture
+-cloud security and compliance,implement cloud security and compliance,global,https://csed.acm.org/,CS2023 SEC (Security),Knowledge before implementation
+-design cloud architecture,plan migration to cloud,global,https://csed.acm.org/,CS2023 NC,Migration targets a designed architecture
+-plan migration to cloud,do cloud refactoring,global,https://csed.acm.org/,CS2023 NC,Refactoring follows the migration plan
+-cloud monitoring and reporting,respond to incidents in cloud,global,https://csed.acm.org/,CS2023 NC,Detect incidents before responding
+-system backup best practice,implement ICT recovery system,global,https://csed.acm.org/,CS2023 SEC,Recovery depends on backups
+-implement ICT recovery system,manage disaster recovery plans,global,https://csed.acm.org/,CS2023 SEC,Plans manage implemented recovery systems
+-use markup languages,style sheet languages,global,https://csed.acm.org/,CS2023 SEP/HCI,CSS styles HTML documents
+-use markup languages,JavaScript,global,https://csed.acm.org/,CS2023 SDF,Browser scripting manipulates markup
+-use markup languages,World Wide Web Consortium standards,global,https://csed.acm.org/,CS2023 HCI,Standards describe markup
+-style sheet languages,implement front-end website design,global,https://csed.acm.org/,CS2023 HCI,Front-end design is implemented with CSS
+-JavaScript,web programming,global,https://csed.acm.org/,CS2023 SDF,Web programming uses JavaScript
+-web programming,web services,global,https://csed.acm.org/,CS2023 NC,Services are consumed from web programs
+-statistics,apply statistical analysis techniques,global,https://csed.acm.org/,CS2023 MSF (Mathematical and Statistical Foundations),Theory before application
+-apply statistical analysis techniques,data mining,global,https://csed.acm.org/,CS2023 AI/DM,Mining uses statistical techniques
+-use databases,query languages,global,https://csed.acm.org/,CS2023 DM (Data Management),Queries run against databases
+-data models,normalise data,global,https://csed.acm.org/,CS2023 DM,Normalisation transforms a data model
+-collect ICT data,perform data cleansing,global,https://csed.acm.org/,CS2023 DM,Data must be collected before cleaning
+-perform data cleansing,perform data mining,global,https://csed.acm.org/,CS2023 DM,Mining needs clean data
+-statistics,statistical modeling techniques,global,https://csed.acm.org/,CS2023 MSF,Statistics before modelling
+-data mining,build recommender systems,global,https://csed.acm.org/,CS2023 AI,Recommenders apply mining methods
+-data visualisation software,deliver visual presentation of data,global,https://csed.acm.org/,CS2023 GIT/HCI,Tools before presenting
+-visual presentation techniques,deliver visual presentation of data,global,https://csed.acm.org/,CS2023 HCI,Techniques before presenting
+-algorithms,principles of artificial intelligence,global,https://csed.acm.org/,CS2023 AI (Artificial Intelligence),AI search builds on algorithms
+-statistics,principles of artificial intelligence,global,https://csed.acm.org/,CS2023 AI,Probabilistic reasoning needs statistics
+-principles of artificial intelligence,artificial neural networks,global,https://csed.acm.org/,CS2023 AI,Neural networks are a subfield of AI
+-data mining,information extraction,global,https://csed.acm.org/,CS2023 AI,Extraction applies mining methods to text
+-network standards,ICT network security risks,global,https://csed.acm.org/,CS2023 NC/SEC,Know the network before its risks
+-ICT network security risks,cyber attack counter-measures,global,https://csed.acm.org/,CS2023 SEC,Counter-measures address known risks
+-ICT network security risks,ethical hacking principles,global,https://csed.acm.org/,CS2023 SEC,Ethical hacking tests known risks
+-identify ICT system weaknesses,cyber attack counter-measures,global,https://csed.acm.org/,CS2023 SEC,Fix weaknesses you have identified
+-levels of software testing,perform software unit testing,global,https://csed.acm.org/,CS2023 SE,Unit testing is one level of testing
+-levels of software testing,execute software tests,global,https://csed.acm.org/,CS2023 SE,Know test levels before executing tests
+-execute software tests,report test findings,global,https://csed.acm.org/,CS2023 SE,Report results of executed tests
+-software anomalies,replicate customer software issues,global,https://csed.acm.org/,CS2023 SE,Recognise anomalies before replicating them
+-mobile operating systems,use an application-specific interface,global,https://csed.acm.org/,CS2023 SPD (Specialized Platform Development),Platform APIs belong to a mobile OS
+diff --git a/data/reference/ATTRIBUTION.md b/data/reference/ATTRIBUTION.md
+index a34e94b..aac55fe 100644
+--- a/data/reference/ATTRIBUTION.md
++++ b/data/reference/ATTRIBUTION.md
+@@ -15,7 +15,7 @@ GeoNames Sri Lanka postal data from https://download.geonames.org/export/zip/LK.
+ Zhang, Mike; Jensen, Kristian Nørgaard; Sonniks, Sif Dam; and Plank, Barbara. 2022. SkillSpan: Hard and Soft Skill Extraction from English Job Postings. NAACL, pp. 4962–4984. https://aclanthology.org/2022.naacl-main.366/ . Author repository: https://github.com/kris927b/SkillSpan . The exact commit is pinned in download_manifest.json. MIT licence copied in SkillSpan_LICENSE.txt. Changes: only records whose source is tech are retained; original token labels and split assignment preserved. No claim is made that job-ad training scores measure student-profile performance.
+ 
+ ## Reports and learning resources
+-Only report metadata, links and limited descriptions are packaged; the SLASSCOM report PDF and course content are not redistributed. local_report_register.csv distinguishes acquired/verified sources from unavailable reports. Resource-to-skill mappings are project-created and pending CGU review. Prices are intentionally unknown. Cite the original provider and record later content/version changes.
++Only report metadata, links and limited descriptions are packaged; the SLASSCOM report PDF and course content are not redistributed. local_report_register.csv distinguishes acquired/verified sources from unavailable reports. Resource-to-skill mappings are project-created and were approved by the Career Guidance Unit on 11 December 2026. Prices are intentionally unknown. Cite the original provider and record later content/version changes.
+ 
+ ## TechWolf skill-extraction evaluation sets (downloaded to data/external, not bundled)
+ Hugging Face datasets TechWolf/skill-extraction-tech, TechWolf/skill-extraction-house, TechWolf/skill-extraction-techwolf and TechWolf/Synthetic-ESCO-skill-sentences, CC BY 4.0 (dataset cards, checked 10 December 2026). Labels are ESCO **v1.1.0** preferred labels; ml/eval_techwolf.py maps them to the project's ESCO v1.2.0 subset and reports labels it cannot map. tech and house each have a test split (1.2K / 891 rows) and a validation split (293 / 231 rows); techwolf has a test split only (588 rows); the synthetic set is a single 138,260-row file. Use them for evaluation and report them as job-ad results, never as student results. Cite:
+@@ -24,4 +24,10 @@ Hugging Face datasets TechWolf/skill-extraction-tech, TechWolf/skill-extraction-
+ * Zhang et al. 2022 (SkillSpan, above), whose TECH and HOUSE sentences the tech/house sets extend.
+ 
+ ## Learning resources (data/curated/learning_resources.csv)
+-109 candidate links to public pages for 59 ESCO skills across the 10 target careers. Only titles, providers and links are stored; no course content is copied. Mappings are project-created and stay *pending* until a CGU reviewer approves them in the app. `price` 0 means free to read online when drafted; blank means not checked, and the app then shows no price, never "Free". `page_checked` is set only by `python -m scripts.check_resource_links --write` (or by hand after opening the page).
++109 links to public pages for 59 ESCO skills across the 10 target careers. Only titles, providers and links are stored; no course content is copied. Mappings are project-created and were approved by the Career Guidance Unit on 11 December 2026; they load as approved. `price` 0 means free to read online when drafted; blank means not checked, and the app then shows no price, never "Free". `page_checked` is set only by `python -m scripts.check_resource_links --write` (or by hand after opening the page).
++
++## Prerequisites, target careers and ESCO–O*NET mapping (data/curated/)
++`prerequisites.csv` (51 learn-before edges between ESCO skills, each citing ACM/IEEE CS2023 or a similar source),
++`target_careers.csv` and `esco_onet_mapping.csv` are project-created and were approved by the Career Guidance Unit on
++11 December 2026. The O*NET links are "related occupational evidence", not exact equivalents; the app says so next to
++every O*NET figure and credits the O*NET 30.3 Database (USDOL/ETA, CC BY 4.0).
+diff --git a/frontend/src/pages/Careers.tsx b/frontend/src/pages/Careers.tsx
+index 52ecde8..5d96683 100644
+--- a/frontend/src/pages/Careers.tsx
++++ b/frontend/src/pages/Careers.tsx
+@@ -11,6 +11,10 @@ type Gap = { essential_coverage: number; have_essential: Skill[]; missing_essent
+ type Salary = { experience_level: string; observations: number; real_observations: number; demo_observations: number;
+   median_min_lkr: number | null; median_max_lkr: number | null; sources: string[]; sufficient: boolean; includes_demo: boolean;
+   latest_observation: string | null; period: string; gross_or_net: string };
++type Rated = { name: string; importance: number };
++type Onet = { soc_code: string; title: string; description: string; job_zone: number | null; job_zone_name: string | null;
++  job_zone_education: string | null; tasks: string[]; in_demand_technologies: string[]; sample_titles: string[];
++  top_skills: Rated[]; top_knowledge: Rated[]; related_titles: string[]; mapping_note: string; attribution: string };
+ type RoadmapStep = { uri: string; label: string; resources: { title: string; url: string }[] }[];
+ 
+ const lkr = (n: number | null) => (n == null ? "–" : "Rs. " + Math.round(n).toLocaleString("en-LK"));
+@@ -22,6 +26,7 @@ export default function Careers() {
+   const [sel, setSel] = useState<string | null>(null);
+   const [gap, setGap] = useState<Gap | null>(null);
+   const [salary, setSalary] = useState<Salary[] | null>(null);
++  const [onet, setOnet] = useState<Onet | null>(null);
+   const [detailError, setDetailError] = useState(false);
+   const [salaryError, setSalaryError] = useState(false);
+   const [reloadDetails, setReloadDetails] = useState(0);
+@@ -77,6 +82,7 @@ export default function Careers() {
+     if (!sel) return;
+     setGap(null);
+     setSalary(null);
++    setOnet(null);
+     setNext([]);
+     setDetailError(false);
+     setSalaryError(false);
+@@ -91,6 +97,8 @@ export default function Careers() {
+     api<Gap>("/careers/gap" + qs({ occupation_uri: sel }), { signal })
+       .then((r) => { if (!signal.aborted) setGap(r); })
+       .catch((e: unknown) => { if (!signal.aborted && (e as Error).name !== "AbortError") setDetailError(true); });
++    api<Onet>("/careers/onet" + qs({ occupation_uri: sel }), { signal })
++      .then((r) => { if (!signal.aborted) setOnet(r); }).catch(() => {});  // 404 = no linked O*NET occupation
+     api<Salary[]>("/careers/salary" + qs({ occupation_uri: sel }), { signal })
+       .then((r) => { if (!signal.aborted) setSalary(r); })
+       .catch((e: unknown) => { if (!signal.aborted && (e as Error).name !== "AbortError") setSalaryError(true); });
+@@ -256,6 +264,8 @@ export default function Careers() {
+                 : <SalaryBars rows={salary.filter((s) => s.sufficient)} sharedMax={salaryScale} />}
+             </div>
+ 
++            {onet && <OnetPanel o={onet} />}
++
+             {/* Skill board */}
+             <div className="px-6 pb-8 sm:px-8">
+               <SkillBoard have={gap.have_essential} missing={gap.missing_essential} evidenceBySkill={evidenceBySkill}
+@@ -306,6 +316,39 @@ export default function Careers() {
+   );
+ }
+ 
++function OnetPanel({ o }: { o: Onet }) {
++  const [more, setMore] = useState(false);
++  const tasks = more ? o.tasks : o.tasks.slice(0, 4);
++  return (
++    <div className="px-6 sm:px-8">
++      <div className="mb-3 flex flex-wrap items-center gap-2">
++        <h3 className="font-display text-lg font-bold">On the job</h3>
++        <span className="chip bg-brand-50 text-brand-700" title={o.mapping_note}>O*NET: {o.title}</span>
++        {o.job_zone_name && <span className="chip bg-ink/5 text-ink/65" title={o.job_zone_education ?? undefined}>{o.job_zone_name.replace(/^Job Zone [^:]+: /, "")}</span>}
++      </div>
++      <div className="grid gap-3 lg:grid-cols-[1.3fr_1fr]">
++        <div className="self-start rounded-2xl border border-ink/8 bg-white p-4">
++          <p className="text-xs font-semibold text-brand-600">Typical tasks</p>
++          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed">{tasks.map((t) => <li key={t}>{t}</li>)}</ul>
++          {o.tasks.length > 4 && <button className="mt-2 text-sm font-semibold text-brand-600 hover:underline" aria-expanded={more} onClick={() => setMore((m) => !m)}>{more ? "Show fewer" : `Show all ${o.tasks.length}`}</button>}
++        </div>
++        <div className="space-y-3">
++          {o.in_demand_technologies.length > 0 && <div className="rounded-2xl bg-paper p-4">
++            <p className="text-xs font-semibold text-ink/60">Technologies employers ask for</p>
++            <div className="mt-2 flex flex-wrap gap-1.5">{o.in_demand_technologies.map((t) => <span key={t} className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-ink/70">{t}</span>)}</div>
++          </div>}
++          {(o.top_skills.length > 0 || o.top_knowledge.length > 0) && <div className="rounded-2xl bg-paper p-4 text-sm">
++            {o.top_skills.length > 0 && <p><span className="text-xs font-semibold text-ink/60">Most important skills: </span>{o.top_skills.map((r) => r.name).join(", ")}</p>}
++            {o.top_knowledge.length > 0 && <p className="mt-1.5"><span className="text-xs font-semibold text-ink/60">Knowledge: </span>{o.top_knowledge.map((r) => r.name).join(", ")}</p>}
++          </div>}
++          {o.sample_titles.length > 0 && <p className="px-1 text-sm text-ink/65"><span className="text-xs font-semibold text-ink/60">Job titles you'll see: </span>{o.sample_titles.join(" · ")}</p>}
++        </div>
++      </div>
++      <p className="mt-2 text-[11px] leading-snug text-ink/45">{o.mapping_note} {o.attribution}</p>
++    </div>
++  );
++}
++
+ function SalaryBars({ rows, sharedMax }: { rows: Salary[]; sharedMax: number | null }) {
+   const [sourcesOpen, setSourcesOpen] = useState(false);
+   const [exampleOpen, setExampleOpen] = useState(false);
+diff --git a/frontend/src/pages/Roadmap.tsx b/frontend/src/pages/Roadmap.tsx
+index 9bc702d..8701a44 100644
+--- a/frontend/src/pages/Roadmap.tsx
++++ b/frontend/src/pages/Roadmap.tsx
+@@ -294,7 +294,7 @@ export default function RoadmapPage() {
+       {view === "list" && rm && !rm.ordered_by_prerequisites && rm.steps.length > 0 && (
+         <p className="mb-6 flex items-start gap-2 rounded-2xl bg-sun-50 p-4 text-sm text-sun-700">
+           <Icon name="flag" className="mt-0.5 h-4 w-4 shrink-0" />
+-          No CGU-approved prerequisites cover these skills yet, so they are shown without a learning order.
++          None of these skills depend on each other, so you can learn them in any order.
+         </p>
+       )}
+ 
+diff --git a/mobile/src/api/endpoints.ts b/mobile/src/api/endpoints.ts
+index b45a9ea..68cfc37 100644
+--- a/mobile/src/api/endpoints.ts
++++ b/mobile/src/api/endpoints.ts
+@@ -2,7 +2,7 @@
+ import { api, fileForm, PickedFile } from './client';
+ import type {
+   AdminUser, ChatMessage, CompareRow, ConfirmItem, DemoStatus, ExtractionResult, GapResult, Health, Listing, ListingIn, MyListing,
+-  MarketplaceLocation, Me, MilestoneStatus, Occupation, Profile, ProfileUpdate, RequestStatus, ReviewHistoryRow, ReviewQueue, ReviewStatus, Role, Roadmap,
++  MarketplaceLocation, Me, MilestoneStatus, Occupation, OnetProfile, Profile, ProfileUpdate, RequestStatus, ReviewHistoryRow, ReviewQueue, ReviewStatus, Role, Roadmap,
+   SalarySummary, SessionRequestRow, Skill, TokenOut, PublicConfig,
+ } from './types';
+ 
+@@ -59,6 +59,9 @@ export const suggestResource = (body: { title: string; url: string; skill_uri: s
+ export const salary = (occupation_uri: string) =>
+   api<SalarySummary[]>('GET', '/careers/salary', { query: { occupation_uri } });
+ /** Highest sufficient median across all careers, so every career's bars share one scale (as on web). */
++export const onet = (occupation_uri: string) =>
++  api<OnetProfile>('GET', '/careers/onet', { query: { occupation_uri } });
++
+ export const salaryScale = () => api<{ max_lkr: number | null }>('GET', '/careers/salary/scale');
+ export const graphStats = () => api<Record<string, number>>('GET', '/graph/stats');
+ 
+diff --git a/mobile/src/api/types.ts b/mobile/src/api/types.ts
+index 875b814..61cb0ee 100644
+--- a/mobile/src/api/types.ts
++++ b/mobile/src/api/types.ts
+@@ -161,6 +161,27 @@ export interface SalarySummary {
+   gross_or_net: 'gross' | 'net' | 'mixed';
+ }
+ 
++/** GET /careers/onet: O*NET 30.3 evidence via the CGU-approved ESCO-O*NET mapping (backend services/onet.py). */
++export interface OnetProfile {
++  soc_code: string;
++  title: string;
++  description: string;
++  job_zone: number | null;
++  job_zone_name: string | null;
++  job_zone_education: string | null;
++  job_zone_experience: string | null;
++  tasks: string[];
++  in_demand_technologies: string[];
++  hot_technologies: number;
++  sample_titles: string[];
++  top_skills: { name: string; importance: number }[];
++  top_knowledge: { name: string; importance: number }[];
++  top_abilities: { name: string; importance: number }[];
++  related_titles: string[];
++  mapping_note: string;
++  attribution: string;
++}
++
+ export interface Listing {
+   id: number;
+   title: string;
+diff --git a/mobile/src/app/career.tsx b/mobile/src/app/career.tsx
+index f80b7d0..7ccb903 100644
+--- a/mobile/src/app/career.tsx
++++ b/mobile/src/app/career.tsx
+@@ -8,6 +8,7 @@ import type { ScrollViewInstance } from 'react-native';
+ import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
+ 
+ import * as Api from '@/api/endpoints';
++import { ApiError } from '@/api/client';
+ import type { MilestoneStatus, RoadmapSkill, SalarySummary, Skill } from '@/api/types';
+ import { useAuth } from '@/auth/AuthContext';
+ import { lkr, pct } from '@/lib/format';
+@@ -17,7 +18,7 @@ import {
+ } from '@/ui/components';
+ import { colors } from '@/ui/theme';
+ 
+-type Tab = 'roadmap' | 'gap' | 'salary';
++type Tab = 'roadmap' | 'gap' | 'job' | 'salary';
+ type Snack = { id: number; message: string; actionLabel?: string; onAction?: () => void };
+ type ShowSnack = (s: Omit<Snack, 'id'>) => void;
+ 
+@@ -58,12 +59,13 @@ export default function CareerScreen() {
+         <Segmented<Tab>
+           value={tab}
+           onChange={setTab}
+-          options={[{ value: 'roadmap', label: 'Roadmap' }, { value: 'gap', label: 'Skill gap' }, { value: 'salary', label: 'Salary' }]}
++          options={[{ value: 'roadmap', label: 'Roadmap' }, { value: 'gap', label: 'Skill gap' }, { value: 'job', label: 'The job' }, { value: 'salary', label: 'Salary' }]}
+         />
+         {tab === 'roadmap' && (
+           <RoadmapView uri={uri} onSnack={showSnack} focusSkill={skill} initialOptional={!!optional} scrollRef={scrollRef} />
+         )}
+         {tab === 'gap' && <GapView uri={uri} />}
++        {tab === 'job' && <JobView uri={uri} />}
+         {tab === 'salary' && <SalaryView uri={uri} />}
+       </Screen>
+       {snack && (
+@@ -188,8 +190,8 @@ function RoadmapView({ uri, onSnack, focusSkill, initialOptional, scrollRef }: {
+         <P muted small>
+           {total} skill{total === 1 ? '' : 's'} to learn in {data.steps.length} stage{data.steps.length === 1 ? '' : 's'}.{' '}
+           {data.ordered_by_prerequisites
+-            ? 'Stages follow CGU-approved “learn before” links.'
+-            : 'No approved prerequisite links apply yet, so all skills are in one stage.'}
++            ? 'Stages follow “learn before” links approved by the Career Guidance Unit.'
++            : 'None of these skills depend on each other, so you can learn them in any order.'}
+         </P>
+         <Checkbox checked={optional} onPress={() => setOptional(!optional)} label="Include optional skills" />
+       </Card>
+@@ -259,7 +261,7 @@ function MilestoneCard({ skill, status, onSet, busy, onSuggest, open, onToggle,
+       </View>
+       {open && (
+         <View style={{ gap: 8 }}>
+-          {skill.resources.length === 0 && <P muted small>No CGU-approved learning resource for this skill yet.</P>}
++          {skill.resources.length === 0 && <P muted small>No learning resource linked to this skill yet. Know a good one? Suggest it below.</P>}
+           {skill.resources.map((r) => {
+             const host = linkHost(r.url);
+             return (
+@@ -332,6 +334,52 @@ function GapView({ uri }: { uri: string }) {
+   );
+ }
+ 
++// O*NET evidence: keep in step with web pages/Careers.tsx OnetPanel.
++function JobView({ uri }: { uri: string }) {
++  const [allTasks, setAllTasks] = useState(false);
++  const o = useQuery({ queryKey: ['onet', uri], queryFn: () => Api.onet(uri), staleTime: 60 * 60_000,
++    retry: (n, e) => !(e instanceof ApiError && e.status === 404) && n < 2 });
++  if (o.isLoading) return <Loading />;
++  if (o.error instanceof ApiError && o.error.status === 404) {
++    return <Empty icon="briefcase-outline" title="No job details for this career yet" body="Only the target careers have O*NET job details." />;
++  }
++  if (o.error) return <ErrorBox error={o.error} onRetry={() => o.refetch()} />;
++  const d = o.data!;
++  const tasks = allTasks ? d.tasks : d.tasks.slice(0, 4);
++  return (
++    <View style={{ gap: 12 }}>
++      <Card>
++        <H2>Typical tasks</H2>
++        <Row style={{ flexWrap: 'wrap' }}>
++          <Badge tone="progress" label={`O*NET: ${d.title}`} />
++          {d.job_zone_name && <Badge tone="optional" label={d.job_zone_name.replace(/^Job Zone [^:]+: /, '')} />}
++        </Row>
++        {tasks.map((t) => <P key={t}>• {t}</P>)}
++        {d.tasks.length > 4 && (
++          <Button title={allTasks ? 'Show fewer' : `Show all ${d.tasks.length}`} variant="ghost" onPress={() => setAllTasks(!allTasks)} />
++        )}
++      </Card>
++      {d.in_demand_technologies.length > 0 && (
++        <Card>
++          <H2>Technologies employers ask for</H2>
++          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
++            {d.in_demand_technologies.map((t) => <Chip key={t} label={t} />)}
++          </View>
++        </Card>
++      )}
++      {(d.top_skills.length > 0 || d.top_knowledge.length > 0 || d.sample_titles.length > 0) && (
++        <Card>
++          {d.top_skills.length > 0 && <P><Text style={{ fontWeight: '700' }}>Most important skills: </Text>{d.top_skills.map((r) => r.name).join(', ')}</P>}
++          {d.top_knowledge.length > 0 && <P><Text style={{ fontWeight: '700' }}>Knowledge: </Text>{d.top_knowledge.map((r) => r.name).join(', ')}</P>}
++          {d.sample_titles.length > 0 && <P><Text style={{ fontWeight: '700' }}>{"Job titles you'll see: "}</Text>{d.sample_titles.join(' · ')}</P>}
++          {d.job_zone_education && <P muted small>{d.job_zone_education}</P>}
++        </Card>
++      )}
++      <P muted small>{d.mapping_note} {d.attribution}</P>
++    </View>
++  );
++}
++
+ // Salary wording and rules: keep in step with web pages/Careers.tsx SalaryBars.
+ const LEVEL: Record<string, string> = { entry: 'Entry level', mid: 'Mid level', senior: 'Senior' };
+ const LEVEL_ORDER: Record<string, number> = { entry: 0, mid: 1, senior: 2 };

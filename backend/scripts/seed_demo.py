@@ -1,6 +1,6 @@
 """Load or remove the synthetic DEMO dataset.
 
-    python -m scripts.seed_demo          # (re)load demo users, edges, salaries, resources, listings
+    python -m scripts.seed_demo          # (re)load demo users, salaries, extra resources, listings
     python -m scripts.seed_demo --wipe   # remove every demo record
 
 Every row created here has is_demo = True (or belongs to a demo user), so --wipe removes exactly
@@ -118,17 +118,9 @@ def seed(db: Session) -> dict[str, int]:
                                     evidence_text=c.text, confidence=c.confidence, confirmed=True))
         users[p["key"]] = u
 
-    # Draft prerequisite edges, approved by the demo CGU account so roadmaps are ordered.
+    # Prerequisite edges are no longer demo data: the CGU-approved set in data/curated/prerequisites.csv is
+    # loaded as real records by scripts.load_reference_data, so demo roadmaps use the same ordering.
     edges = 0
-    for r in read_csv(DEMO / "prerequisites_draft.csv"):
-        a, b = labels.get(r["prerequisite_label"]), labels.get(r["dependent_label"])
-        if not a or not b:
-            raise SystemExit(f"Unknown ESCO label in prerequisites_draft.csv: {r}")
-        db.add(PrerequisiteReview(prerequisite_skill_uri=a, dependent_skill_uri=b, scope=r["scope"],
-                                  evidence_url=r["evidence_url"], evidence_location=r["evidence_location"],
-                                  rationale=r["rationale"] + " [student draft - pending real supervisor review]",
-                                  review_status=ReviewStatus.approved, reviewer_id=cgu.id, reviewed_at=NOW, is_demo=True))
-        edges += 1
 
     rng = random.Random(42)
     salaries = 0
@@ -145,10 +137,13 @@ def seed(db: Session) -> dict[str, int]:
                 salaries += 1
 
     resources = 0
+    real = {(a, b) for a, b in db.execute(select(LearningResource.skill_uri, LearningResource.url)).all()}
     for r in read_csv(DEMO / "resources_demo.csv"):
         uri = labels.get(r["skill_label"])
         if not uri:
             raise SystemExit(f"Unknown ESCO label in resources_demo.csv: {r['skill_label']}")
+        if (uri, r["url"]) in real:  # already in the CGU-approved curated list
+            continue
         db.add(LearningResource(title=r["title"], provider=r["provider"], url=r["url"], skill_uri=uri,
                                 is_local=r["is_local"] == "true", cost_lkr=float(r["cost_lkr"]) if r["cost_lkr"] else None,
                                 page_checked=date.today(), review_status=ReviewStatus.approved, reviewer_id=cgu.id,
