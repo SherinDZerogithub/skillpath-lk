@@ -1,0 +1,4 @@
+benchmark_id,kind,label,mean_lkr,male_mean_lkr,female_mean_lkr,period,gross_or_net,reference_year,isco_major_group,source_table,source_page,source_id
+DOL2022_ICT,sector,All employees in the ICT sector,156384,166803,134678,month,gross,2022,,Table 7.1,52,DOL_2022
+DOL2022_PROF,occupation_group,Professionals in all sectors,122409,145464,89761,month,gross,2022,2,Table 7.2,54,DOL_2022
+DOL2022_ALL,all,All employees in the survey,62797,73732,46843,month,gross,2022,,Table 7.1,52,DOL_2022

@@ -3,10 +3,18 @@
 CSSI (Country-Based Salary Sequence Integration) is behind settings.enable_cssi because the
 methodology (Ch. 3, 3.6.3) keeps it optional pending supervisor approval and documented assumptions.
 Implement `cssi_adjust` once the formula and its source data (e.g. World Bank PPP) are approved.
+
+`official_benchmark` is separate from those observations: it returns published averages for a whole sector or
+occupation group (Department of Labour survey, 2022). They are context, never pay for a job title, so they are
+not stored as SalaryObservation rows and never count towards MIN_OBSERVATIONS.
 """
 from dataclasses import dataclass
 from datetime import date
+from functools import lru_cache
+from pathlib import Path
 from statistics import median
+
+from ..graph.store import read_csv
 
 
 @dataclass
@@ -52,6 +60,46 @@ def summarise(rows) -> list[SalarySummary]:
             next(iter(gross_or_net_values)) if len(gross_or_net_values) == 1 else "mixed",
         ))
     return out
+
+
+@dataclass
+class BenchmarkFigure:
+    benchmark_id: str
+    kind: str  # sector | occupation_group | all
+    label: str
+    mean_lkr: int
+    source_table: str
+    source_page: str  # page number printed in the report
+
+
+@dataclass
+class OfficialBenchmark:
+    reference_year: int
+    period: str
+    gross_or_net: str
+    figures: list[BenchmarkFigure]
+    source_name: str
+    source_url: str
+    note: str
+
+
+BENCHMARK_FILE = Path("labour") / "lk_earnings_benchmark_2022.csv"
+BENCHMARK_SOURCE = ("Department of Labour, Sri Lanka: Annual Survey of Private and Semi-Government Sector "
+                    "Employment 2022")
+BENCHMARK_URL = ("https://labourdept.gov.lk/wp-content/uploads/2025/07/"
+                 "Annual-Survey-of-Private-and-Semi-Government-Sector-Employment-2022.pdf")
+BENCHMARK_NOTE = ("Averages from 2022 across all ages and experience levels. They include allowances and overtime, "
+                  "and they are not pay for this job title.")
+
+
+@lru_cache
+def official_benchmark(reference_dir: Path) -> OfficialBenchmark:
+    rows = read_csv(reference_dir / BENCHMARK_FILE)
+    return OfficialBenchmark(
+        reference_year=int(rows[0]["reference_year"]), period=rows[0]["period"], gross_or_net=rows[0]["gross_or_net"],
+        figures=[BenchmarkFigure(r["benchmark_id"], r["kind"], r["label"], int(r["mean_lkr"]), r["source_table"],
+                                 r["source_page"]) for r in rows],
+        source_name=BENCHMARK_SOURCE, source_url=BENCHMARK_URL, note=BENCHMARK_NOTE)
 
 
 def cssi_adjust(*_args, **_kwargs):

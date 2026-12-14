@@ -15,7 +15,7 @@ from ..security import current_user
 from ..services.gap import compare_careers, skill_gap
 from ..services.roadmap import PrerequisiteCycle, build_roadmap
 from ..services.onet import get_onet
-from ..services.salary import summarise
+from ..services.salary import official_benchmark, summarise
 from .profile import confirmed_skill_uris
 
 router = APIRouter(tags=["careers"])
@@ -167,6 +167,13 @@ def salary(occupation_uri: str, db: Session = Depends(get_db)):
         query = query.where(SalaryObservation.is_demo.is_(False))
     rows = db.scalars(query).all()
     return [asdict(s) for s in summarise(rows)]
+
+
+@router.get("/careers/salary/benchmark")
+def salary_benchmark():
+    """Official sector and occupation-group averages. Every target career is an ISCO-08 professional
+    (major group 2, checked by scripts.validate_datasets), so the same figures apply to all of them."""
+    return asdict(official_benchmark(get_settings().reference_dir))
 
 
 @router.get("/careers/salary/scale")

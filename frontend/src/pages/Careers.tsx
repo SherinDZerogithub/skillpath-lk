@@ -1,7 +1,7 @@
 import { RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, qs } from "../api";
-import { DetailTabs, Gap, JobPanel, Loadable, Onet, PanelLoading, PayPanel, RoadmapStep, Salary, SkillsPanel, StartPanel, TabId } from "../components/CareerDetails";
+import { Benchmark, DetailTabs, Gap, JobPanel, Loadable, Onet, PanelLoading, PayPanel, RoadmapStep, Salary, SkillsPanel, StartPanel, TabId } from "../components/CareerDetails";
 import { Answers, CareerMap, CareerRow, MatchGame } from "../components/CareerMap";
 import { CAREER_INFO, Confetti, EVIDENCE_SOURCES, Icon, LoadError, PageHeader, useToast } from "../ui";
 
@@ -24,6 +24,7 @@ export default function Careers() {
   const [salaryError, setSalaryError] = useState(false);
   const [reloadDetails, setReloadDetails] = useState(0);
   const [salaryScale, setSalaryScale] = useState<number | null>(null);
+  const [benchmark, setBenchmark] = useState<Benchmark | null>(null);
   const [goal, setGoal] = useState<string | null>(null);
   const [cheer, setCheer] = useState(0);
   const [evidenceBySkill, setEvidenceBySkill] = useState<Map<string, string[]>>(new Map());
@@ -39,6 +40,7 @@ export default function Careers() {
     setListError("");
     setListLoading(true);
     api<{ max_lkr: number | null }>("/careers/salary/scale").then((r) => setSalaryScale(r.max_lkr)).catch(() => setSalaryScale(null));
+    api<Benchmark>("/careers/salary/benchmark").then(setBenchmark).catch(() => setBenchmark(null));
     Promise.all([api<CareerRow[]>("/careers/compare"), api<Profile>("/profile").catch(() => null)]).then(([r, prof]) => {
       setRows(r);
       const evidence = new Map<string, string[]>();
@@ -161,7 +163,7 @@ export default function Careers() {
           ) : (
             <DetailTabs tab={tab} onTab={setTab}>
               {tab === "job" && <JobPanel key={sel} onet={onet} />}
-              {tab === "pay" && <PayPanel salary={salary} failed={salaryError} sharedMax={salaryScale} />}
+              {tab === "pay" && <PayPanel salary={salary} failed={salaryError} sharedMax={salaryScale} benchmark={benchmark} />}
               {tab === "skills" && (gap ? <SkillsPanel key={sel} gap={gap} evidenceBySkill={evidenceBySkill} onOpen={toRoadmap} /> : <PanelLoading label="Loading skills" />)}
               {tab === "start" && <StartPanel next={next} complete={gap?.essential_coverage === 1} onRoadmap={() => toRoadmap()} />}
             </DetailTabs>

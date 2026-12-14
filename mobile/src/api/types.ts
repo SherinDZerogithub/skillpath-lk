@@ -161,6 +161,17 @@ export interface SalarySummary {
   gross_or_net: 'gross' | 'net' | 'mixed';
 }
 
+/** GET /careers/salary/benchmark: official averages, not pay for a job title. */
+export interface SalaryBenchmark {
+  reference_year: number;
+  period: string;
+  gross_or_net: string;
+  figures: { benchmark_id: string; kind: string; label: string; mean_lkr: number; source_table: string; source_page: string }[];
+  source_name: string;
+  source_url: string;
+  note: string;
+}
+
 /** GET /careers/onet: O*NET 30.3 evidence via the CGU-approved ESCO-O*NET mapping (backend services/onet.py). */
 export interface OnetProfile {
   soc_code: string;

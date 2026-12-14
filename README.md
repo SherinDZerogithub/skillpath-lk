@@ -139,13 +139,14 @@ span-to-ESCO hit@k plus skill-set P/R/F1 ("all gold" and "in-scope gold"). Repor
 
 * `data/reference/` — unchanged, versioned subsets of ESCO v1.2.0, O*NET 30.3, GeoNames LK, SkillSpan TECH
   (see `data/reference/ATTRIBUTION.md` for licences and required credits).
-* `data/curated/` — project-created evidence, **approved by the Career Guidance Unit (11 December 2026)**. It loads as
-  approved and reaches students straight away: `target_careers.csv` (10 careers), `esco_onet_mapping.csv` (career → related
+* `data/curated/` — project-created evidence, **approved by the Career Guidance Unit (11 December 2026)** except the 88 project-approved resources noted below. Approved rows load as
+  approved and reach students straight away: `target_careers.csv` (10 careers), `esco_onet_mapping.csv` (career → related
   O*NET occupation), `prerequisites.csv` (51 learn-before edges that order every roadmap), `learning_resources.csv`.
   Anything students or staff add later in the app (suggested resources, salary records, new edges) still goes through
   the CGU Review queue. `salary_evidence_to_collect.csv` and `local_demand_evidence_to_collect.csv` are still empty:
-  no salary figures are shown until real records are added.
-* `data/curated/learning_resources.csv` — 109 CGU-approved resources for 59 skills (all 10 careers). Re-running the
+  no job-title salary figures are shown until real records are added.
+* `data/curated/learning_resources.csv` — 197 resources for 147 skills: 109 CGU-approved, and 88 approved by the project team on
+  14 December 2026 (not yet reviewed by the CGU). All load as approved. Re-running the
   loader approves any copy an older database still holds as pending. Check the links on your PC:
   `docker compose exec backend python -m scripts.check_resource_links --write` (sets `page_checked` for working links),
   then `docker compose exec backend python -m scripts.load_reference_data --only postgres` to load new rows.
@@ -153,6 +154,9 @@ span-to-ESCO hit@k plus skill-set P/R/F1 ("all gold" and "in-scope gold"). Repor
 * `data/reference/onet/` — O*NET 30.3 (CC BY 4.0). Each career page shows "On the job" (web) / "The job" tab (mobile):
   typical tasks, in-demand technologies, job titles, preparation level and top skills/knowledge of the related O*NET
   occupation (`GET /api/careers/onet`). Neo4j also gets `(:Occupation)-[:RELATED_ONET]->(:OnetOccupation)`.
+* `data/reference/labour/` — three official 2022 averages (ICT sector, Professionals, all employees) from the Department
+  of Labour survey, shown under "Official averages" on every career's Pay tab (`GET /api/careers/salary/benchmark`).
+  They are context, not job-title pay: they are not salary records and never count towards the 3-record minimum.
 * `data/reference/external_sources.csv` — register of downloaded external sources with versions and hashes.
 * Student annotations contain personal data: they are git-ignored and must stay on university storage.
 

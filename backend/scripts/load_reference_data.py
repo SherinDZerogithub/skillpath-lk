@@ -118,11 +118,14 @@ def load_postgres():
             if not db.scalars(select(Department).where(Department.name == name)).first():
                 db.add(Department(name=name, faculty=faculty))
         # One URL may teach several skills (e.g. the PostgreSQL tutorial), so a row is new per (skill, URL).
-        # The CGU approved the whole curated list, so rows load as approved and reach students at once.
+        # Rows the CGU approved (mapping_status) reach students at once; the rest wait in the CGU Review queue.
         existing = {(a, b) for a, b in db.execute(select(LearningResource.skill_uri, LearningResource.url)).all()}
-        res = upgraded = 0
+        res = upgraded = waiting = 0
         for r in read_csv(s.curated_dir / "learning_resources.csv"):
+            approved = r["mapping_status"].startswith("approved")
             if (r["skill_uri"], r["url"]) in existing:
+                if not approved:
+                    continue
                 # A database loaded before the approval still holds this curated row as pending: approve it.
                 upgraded += db.execute(LearningResource.__table__.update().where(
                     LearningResource.skill_uri == r["skill_uri"], LearningResource.url == r["url"],
@@ -137,12 +140,15 @@ def load_postgres():
                                     cost_lkr=float(price) if price else None,  # blank = price not checked, never "free"
                                     page_checked=date.fromisoformat(checked) if checked else None,
                                     note=r.get("availability_note") or None,
-                                    review_status=ReviewStatus.approved, reviewed_at=datetime.now(timezone.utc)))
+                                    review_status=ReviewStatus.approved if approved else ReviewStatus.pending,
+                                    reviewed_at=datetime.now(timezone.utc) if approved else None))
             existing.add((r["skill_uri"], r["url"]))
-            res += 1
+            res += approved
+            waiting += not approved
         edges = load_prerequisites(db, s.curated_dir / "prerequisites.csv")
         db.commit()
     print(f"PostgreSQL: {len(rows)} postal locations, {res} new CGU-approved resources ({upgraded} approved in place), "
+          f"{waiting} new resources waiting for CGU review, "
           f"{edges} new CGU-approved prerequisite edges")
 
 

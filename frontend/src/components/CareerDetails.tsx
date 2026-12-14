@@ -7,6 +7,8 @@ export type Gap = { essential_coverage: number; have_essential: Skill[]; missing
 export type Salary = { experience_level: string; observations: number; real_observations: number; demo_observations: number;
   median_min_lkr: number | null; median_max_lkr: number | null; sources: string[]; sufficient: boolean; includes_demo: boolean;
   latest_observation: string | null; period: string; gross_or_net: string };
+export type Benchmark = { reference_year: number; figures: { benchmark_id: string; kind: string; label: string; mean_lkr: number; source_table: string; source_page: string }[];
+  source_name: string; source_url: string; note: string };
 type Rated = { name: string; importance: number };
 export type Onet = { soc_code: string; title: string; description: string; job_zone: number | null; job_zone_name: string | null;
   job_zone_education: string | null; tasks: string[]; in_demand_technologies: string[]; sample_titles: string[];
@@ -108,7 +110,30 @@ const LEVEL_ORDER: Record<string, number> = { entry: 0, mid: 1, senior: 2 };
 const LEVEL_NAMES: Record<string, string> = { entry: "Entry level", mid: "Mid level", senior: "Senior" };
 const levelName = (level: string) => LEVEL_NAMES[level] ?? level;
 
-export function PayPanel({ salary, failed, sharedMax }: { salary: Salary[] | null; failed: boolean; sharedMax: number | null }) {
+/** Official averages for the whole sector or occupation group. Kept apart from job pay, which needs CGU-approved evidence. */
+function BenchmarkCard({ benchmark }: { benchmark: Benchmark }) {
+  const top = Math.max(...benchmark.figures.map((f) => f.mean_lkr));
+  return (
+    <section aria-labelledby="benchmark-title" className="mt-6 rounded-2xl border border-ink/10 p-5">
+      <h3 id="benchmark-title" className="font-display text-lg font-bold">Official averages, {benchmark.reference_year}</h3>
+      <p className="mt-1 text-sm text-ink/65">Average monthly pay before deductions, in Sri Lanka</p>
+      <ul className="mt-4 space-y-3">{benchmark.figures.map((f) => (
+        <li key={f.benchmark_id}>
+          <span className="flex flex-wrap justify-between gap-x-4 text-sm"><span className="text-ink/70">{f.label}</span><b className="font-semibold">{lkr(f.mean_lkr)}</b></span>
+          <span aria-hidden className="mt-1 block h-2 rounded-full bg-ink/5"><span className="block h-full rounded-full bg-brand-200" style={{ width: `${f.mean_lkr / top * 100}%` }} /></span>
+        </li>))}
+      </ul>
+      <p className="mt-4 text-sm text-ink/65">{benchmark.note}</p>
+      <p className="mt-2 text-xs text-ink/60">Source: <a className="font-semibold text-brand-700 underline" href={benchmark.source_url} target="_blank" rel="noreferrer">{benchmark.source_name}</a> ({[...new Set(benchmark.figures.map((f) => `${f.source_table}, page ${f.source_page}`))].join("; ")}).</p>
+    </section>
+  );
+}
+
+export function PayPanel({ benchmark, ...job }: { salary: Salary[] | null; failed: boolean; sharedMax: number | null; benchmark: Benchmark | null }) {
+  return <div><JobPay {...job} />{benchmark && <BenchmarkCard benchmark={benchmark} />}</div>;
+}
+
+function JobPay({ salary, failed, sharedMax }: { salary: Salary[] | null; failed: boolean; sharedMax: number | null }) {
   const [level, setLevel] = useState<string | null>(null);
   if (failed) return <Empty>Salary data couldn't be loaded.</Empty>;
   if (!salary) return <PanelLoading label="Loading salary data" />;

@@ -66,7 +66,7 @@ export default function CareerScreen() {
         )}
         {tab === 'gap' && <GapView uri={uri} />}
         {tab === 'job' && <JobView uri={uri} />}
-        {tab === 'salary' && <SalaryView uri={uri} />}
+        {tab === 'salary' && <><SalaryView uri={uri} /><BenchmarkCard /></>}
       </Screen>
       {snack && (
         <Snackbar key={snack.id} message={snack.message} actionLabel={snack.actionLabel} onAction={snack.onAction}
@@ -389,6 +389,29 @@ const payName = (value: string) => value === 'net' ? 'take-home' : value;
 /** Spoken after an amount: "a month", "a year", or a warning that the period isn't consistent. */
 const periodSuffix = (value: string) => value === 'month' ? ' a month' : value === 'year' ? ' a year' : ' (mixed periods)';
 const axisLabel = (value: number) => value === 0 ? '0' : value >= 1_000_000 ? `${(value / 1_000_000).toFixed(1)}M` : `${Math.round(value / 1000)}k`;
+
+/** Official sector and occupation-group averages. Keep in step with web components/CareerDetails.tsx BenchmarkCard. */
+function BenchmarkCard() {
+  const { data } = useQuery({ queryKey: ['salary-benchmark'], queryFn: Api.salaryBenchmark, staleTime: 60 * 60_000 });
+  if (!data) return null;
+  const pages = [...new Set(data.figures.map((f) => `${f.source_table}, page ${f.source_page}`))].join('; ');
+  return (
+    <Card>
+      <H2>{`Official averages, ${data.reference_year}`}</H2>
+      <P small muted>Average monthly pay before deductions, in Sri Lanka</P>
+      {data.figures.map((f) => (
+        <Row key={f.benchmark_id} style={{ justifyContent: 'space-between', gap: 12 }}>
+          <Text style={{ flex: 1, fontSize: 14, color: colors.text }}>{f.label}</Text>
+          <Text style={{ fontSize: 14, fontWeight: '700', color: colors.text }}>{lkr(f.mean_lkr)}</Text>
+        </Row>
+      ))}
+      <P small muted>{data.note}</P>
+      <Pressable accessibilityRole="link" onPress={() => openExternal(data.source_url)} hitSlop={8}>
+        <Text style={{ color: colors.primary, fontSize: 12, textDecorationLine: 'underline' }}>{`Source: ${data.source_name} (${pages})`}</Text>
+      </Pressable>
+    </Card>
+  );
+}
 
 function SalaryView({ uri }: { uri: string }) {
   const s = useQuery({ queryKey: ['salary', uri], queryFn: () => Api.salary(uri) });

@@ -30,6 +30,21 @@ def test_curated_resources_load_approved_with_price_and_note(client):
         assert db.scalar(select(func.count()).select_from(LearningResource)) == before
 
 
+def test_unreviewed_curated_resources_wait_for_the_cgu(client):
+    from app.config import get_settings
+    from app.db import get_engine
+    from app.graph.store import read_csv
+    from app.models import LearningResource, ReviewStatus
+
+    expected = {(r["skill_uri"], r["url"]): r["mapping_status"].startswith("approved")
+                for r in read_csv(get_settings().curated_dir / "learning_resources.csv")}
+    with Session(get_engine()) as db:
+        status = {(r.skill_uri, r.url): r.review_status for r in db.scalars(
+            select(LearningResource).where(LearningResource.is_demo.is_(False)))}
+    for key, approved in expected.items():
+        assert status[key] == (ReviewStatus.approved if approved else ReviewStatus.pending), key
+
+
 def test_validator_reports_resource_coverage():
     from app.config import get_settings
     from scripts.validate_datasets import validate
@@ -80,3 +95,9 @@ def test_onet_profile_for_every_target_career(client):
         assert body["soc_code"] and body["title"] and body["tasks"] and body["in_demand_technologies"]
         assert isinstance(body["top_skills"], list) and "CC BY 4.0" in body["attribution"]  # newer SOCs have no ratings
     assert client.get("/api/careers/onet", params={"occupation_uri": "nope"}).status_code == 404
+
+
+def test_salary_benchmark_is_served_without_job_evidence(client):
+    body = client.get("/api/careers/salary/benchmark").json()
+    assert [f["kind"] for f in body["figures"]] == ["sector", "occupation_group", "all"]
+    assert "not pay for this job title" in body["note"]

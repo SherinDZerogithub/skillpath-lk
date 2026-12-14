@@ -6,7 +6,7 @@ import pytest
 from app.services.extraction.dictionary import DictionaryExtractor
 from app.services.gap import skill_gap
 from app.services.roadmap import PrerequisiteCycle, _closure_edges, build_roadmap, topological_layers
-from app.services.salary import summarise
+from app.services.salary import official_benchmark, summarise
 
 
 def test_salary_summary_counts_real_and_demo_rows_separately():
@@ -24,6 +24,16 @@ def test_salary_summary_counts_real_and_demo_rows_separately():
 
     demo = summarise([row(True, 1), row(True, 2), row(True, 3)])[0]
     assert demo.sufficient and demo.demo_observations == 3 and demo.includes_demo
+
+
+def test_official_benchmark_is_labelled_context_not_job_pay():
+    from app.config import get_settings
+
+    b = official_benchmark(get_settings().reference_dir)
+    assert {f.benchmark_id: f.mean_lkr for f in b.figures} == {
+        "DOL2022_ICT": 156384, "DOL2022_PROF": 122409, "DOL2022_ALL": 62797}  # Tables 7.1 and 7.2
+    assert (b.reference_year, b.period, b.gross_or_net) == (2022, "month", "gross")
+    assert "not pay for this job title" in b.note and b.source_url.startswith("https://labourdept.gov.lk/")
 
 
 def test_graph_meets_objective_2_targets(graph):

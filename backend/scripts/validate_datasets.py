@@ -98,6 +98,19 @@ def validate(reference: Path, curated: Path) -> Report:
             r.check(False, "prerequisites: the approved edges contain a cycle")
         r.info.append(f"Prerequisites: {len(approved)} CGU-approved learn-before edges")
 
+    benchmark = read_csv(reference / "labour" / "lk_earnings_benchmark_2022.csv")
+    source_ids = {x["source_id"] for x in read_csv(reference / "external_sources.csv")}
+    for b in benchmark:
+        r.check(b["source_id"] in source_ids, f"Earnings benchmark {b['benchmark_id']}: source not in external_sources.csv")
+        low, high = sorted((int(b["male_mean_lkr"]), int(b["female_mean_lkr"])))
+        r.check(low <= int(b["mean_lkr"]) <= high,
+                f"Earnings benchmark {b['benchmark_id']}: average is outside the male/female averages")
+    isco = {o["conceptUri"]: o["iscoGroup"] for o in occs}
+    group = next((b["isco_major_group"] for b in benchmark if b["kind"] == "occupation_group"), "")
+    other = [t["display_name"] for t in targets if isco.get(t["esco_occupation_uri"], "")[:1] != group]
+    r.check(not other, f"Earnings benchmark: ISCO major group {group} does not cover {', '.join(other)}")
+    r.info.append(f"Official earnings benchmark: {len(benchmark)} averages (Department of Labour, 2022)")
+
     salaries = read_csv(curated / "salary_evidence_to_collect.csv")
     r.check(len(salaries) > 0, "No salary observations yet (Objective 3)", "warning")
     for s in salaries:
@@ -134,6 +147,8 @@ def validate_resources(r: Report, curated: Path, skill_ids: set[str], targets: l
         r.check(not price or price.replace(".", "", 1).isdigit(), f"Resource {rid}: price must be blank (not checked) or LKR")
     dup = [k for k, v in Counter((x["skill_uri"], x["url"]) for x in res).items() if v > 1]
     r.check(not dup, f"learning_resources: {len(dup)} duplicate (skill, URL) rows")
+    waiting = sum(1 for x in res if not x["mapping_status"].startswith("approved"))
+    r.check(not waiting, f"{waiting} learning resources are waiting for CGU review (hidden from students)", "warning")
     unchecked = sum(1 for x in res if not x.get("page_checked"))
     r.check(not unchecked, f"{unchecked} learning resources have no page_checked date: run scripts.check_resource_links",
             "warning")

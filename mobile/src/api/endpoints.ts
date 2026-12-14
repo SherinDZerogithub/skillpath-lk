@@ -3,7 +3,7 @@ import { api, fileForm, PickedFile } from './client';
 import type {
   AdminUser, ChatMessage, CompareRow, ConfirmItem, DemoStatus, ExtractionResult, GapResult, Health, Listing, ListingIn, MyListing,
   MarketplaceLocation, Me, MilestoneStatus, Occupation, OnetProfile, Profile, ProfileUpdate, RequestStatus, ReviewHistoryRow, ReviewQueue, ReviewStatus, Role, Roadmap,
-  SalarySummary, SessionRequestRow, Skill, TokenOut, PublicConfig,
+  SalaryBenchmark, SalarySummary, SessionRequestRow, Skill, TokenOut, PublicConfig,
 } from './types';
 
 // ---- system ----
@@ -58,6 +58,7 @@ export const suggestResource = (body: { title: string; url: string; skill_uri: s
   api<{ id: number }>('POST', '/resources/suggest', { body });
 export const salary = (occupation_uri: string) =>
   api<SalarySummary[]>('GET', '/careers/salary', { query: { occupation_uri } });
+export const salaryBenchmark = () => api<SalaryBenchmark>('GET', '/careers/salary/benchmark');
 /** Highest sufficient median across all careers, so every career's bars share one scale (as on web). */
 export const onet = (occupation_uri: string) =>
   api<OnetProfile>('GET', '/careers/onet', { query: { occupation_uri } });
