@@ -143,6 +143,20 @@ def marketplace_location(user: User = Depends(current_user), db: Session = Depen
     return {"status": "ok", "area_label": f"{loc.place_name}, {loc.district}"}
 
 
+@router.get("/locations")
+def marketplace_locations(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Places that currently have an active in-person peer session."""
+    query = select(Listing.area_label).where(
+        Listing.status == ListingStatus.active,
+        Listing.tutor_id != user.id,
+        Listing.mode.in_(["in_person", "both"]),
+        Listing.area_label.is_not(None),
+    )
+    if not get_settings().allow_paid_sessions:
+        query = query.where(Listing.price_lkr == 0)
+    return db.scalars(query.distinct().order_by(Listing.area_label)).all()
+
+
 @router.post("/listings")
 def create_listing(body: ListingIn, user: User = Depends(current_user), db: Session = Depends(get_db),
                    graph: GraphStore = Depends(get_graph)):
@@ -166,7 +180,7 @@ def create_listing(body: ListingIn, user: User = Depends(current_user), db: Sess
 
 @router.get("/listings")
 def search_listings(response: Response, skill_uri: str | None = None, max_price_lkr: float | None = None, within_km: float | None = None,
-                    more_than_km: float | None = None, session_mode: str | None = None,
+                    more_than_km: float | None = None, session_mode: str | None = None, area_label: str | None = None,
                     user: User = Depends(current_user), db: Session = Depends(get_db),
                     graph: GraphStore = Depends(get_graph)):
     q = select(Listing).where(Listing.status == ListingStatus.active, Listing.tutor_id != user.id)
@@ -180,6 +194,8 @@ def search_listings(response: Response, skill_uri: str | None = None, max_price_
         q = q.where(Listing.mode.in_(["online", "both"]))
     elif session_mode == "in_person":
         q = q.where(Listing.mode.in_(["in_person", "both"]))
+    if area_label:
+        q = q.where(Listing.area_label == area_label)
     me = _postal(db, user)
     if within_km is not None and me is None:
         response.headers["X-Distance-Filter"] = "ignored"

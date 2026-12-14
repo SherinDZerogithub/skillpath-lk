@@ -5,7 +5,7 @@ import { cleanGithubUser, isValidGithubUser } from "../githubUser";
 import { AVATAR, AvatarColour, Icon, LoadError, PageHeader, Spinner, Switch, usePrefs, useToast } from "../ui";
 
 type Profile = { email: string; full_name: string | null; github_username: string | null; target_occupation_uri: string | null;
-  postal_code: string | null; research_consent: boolean; research_consent_at: string | null; research_consent_version: string | null;
+  postal_code: string | null; postal_area_label: string | null; research_consent: boolean; research_consent_at: string | null; research_consent_version: string | null;
   avatar_colour: AvatarColour | null; department: string | null; faculty: string | null;
   skills: { skill_uri: string; label: string; source: string }[] };
 
@@ -263,6 +263,7 @@ function PrivacySection({ p, config, onSaved }: { p: Profile; config: { research
                error={invalid ? "Sri Lankan postal codes have 5 digits." : postalError || undefined}>
           <input className="input max-w-[12rem]" inputMode="numeric" maxLength={5} placeholder="e.g. 10250" value={code} aria-invalid={invalid}
                  onChange={(e) => { setCode(e.target.value.replace(/\D/g, "")); setPostalError(""); }} />
+          {p.postal_area_label && <span className="mt-1 block text-xs font-normal text-ink/55">Saved place: {p.postal_area_label}</span>}
         </Field>
         <div className="rounded-2xl bg-paper p-4">
           <Switch checked={agree} onChange={(value) => setAgree(config?.research_info_url ? value : false)} disabled={!config?.research_info_url && !p.research_consent}

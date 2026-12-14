@@ -38,6 +38,8 @@ export default function Marketplace() {
   const [requests, setRequests] = useState<Req[]>([]);
   const [maxPrice, setMaxPrice] = useState("");
   const [km, setKm] = useState("");
+  const [areaLabel, setAreaLabel] = useState("");
+  const [places, setPlaces] = useState<string[]>([]);
   const [open, setOpen] = useState<Req | null>(null);
   const [offering, setOffering] = useState(false);
   const [editing, setEditing] = useState<OwnListing | null>(null);
@@ -64,6 +66,7 @@ export default function Marketplace() {
   }
 
   useEffect(() => { api<Location>("/marketplace/location").then((loc) => { setLocation(loc); if (loc.status !== "ok") setKm(""); }).catch(() => setLocation(null)); }, []);
+  useEffect(() => { api<string[]>("/marketplace/locations").then(setPlaces).catch(() => setPlaces([])); }, []);
   useEffect(() => { api<{ allow_paid_sessions: boolean }>("/config").then((c) => setAllowPaid(c.allow_paid_sessions)).catch(() => {}); }, []);
 
   const applyRequests = (r: Req[], { notify }: { notify: boolean }) => {
@@ -104,7 +107,7 @@ export default function Marketplace() {
     setListingsError("");
     if (listings === null) setListingsLoading(true);
     const listingLoad = Promise.all([
-      api<Listing[]>("/marketplace/listings" + qs({ max_price_lkr: maxPrice, more_than_km: km, session_mode: "in_person" })),
+      api<Listing[]>("/marketplace/listings" + qs({ max_price_lkr: maxPrice, more_than_km: km, area_label: areaLabel, session_mode: "in_person" })),
       api<Listing[]>("/marketplace/listings" + qs({ max_price_lkr: maxPrice, session_mode: "online" })),
     ]).then(([inPerson, online]) => setListings([...inPerson, ...online])).catch((e: unknown) => {
       if (listings !== null) toast((e as Error).message, "error"); else setListingsError((e as Error).message);
@@ -113,7 +116,7 @@ export default function Marketplace() {
     const mineLoad = api<OwnListing[]>("/marketplace/listings/mine").then(setOwnListings).catch(() => {});
     return Promise.all([listingLoad, requestsLoad, mineLoad]).then(([, r]) => r);
   };
-  useEffect(() => { void load(); }, [maxPrice, km]);
+  useEffect(() => { void load(); }, [maxPrice, km, areaLabel]);
 
   const refreshRequests = () => api<Req[]>("/marketplace/requests").then((r) => applyRequests(r, { notify: true })).catch(() => {});
   usePolling(refreshRequests, 30_000, true);
@@ -195,6 +198,14 @@ export default function Marketplace() {
               <Icon name="pin" className="h-4 w-4 text-ink/40" />
               {DISTANCES.map(([v, label]) => <button key={v} className={`pill ${location && location.status !== "ok" ? "cursor-not-allowed opacity-40" : ""}`} aria-pressed={km === v} aria-disabled={location !== null && location.status !== "ok"} disabled={location !== null && location.status !== "ok"} onClick={() => setKm(v)}>{label}</button>)}
             </div>
+            {places.length > 0 && <label className="flex items-center gap-2 text-sm font-medium text-ink/70">
+              <Icon name="pin" className="h-4 w-4 text-ink/40" />
+              <span>Place</span>
+              <select className="input w-auto min-w-40 py-2" value={areaLabel} onChange={(e) => setAreaLabel(e.target.value)} aria-label="Filter in-person sessions by place">
+                <option value="">All places</option>
+                {places.map((place) => <option key={place} value={place}>{place}</option>)}
+              </select>
+            </label>}
           </div>
           {location?.status === "ok" ? (
             <p className="text-xs text-ink/45">In-person distances from {location.area_label}, using approximate postal areas, never your live location.</p>

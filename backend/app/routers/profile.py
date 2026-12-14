@@ -107,10 +107,13 @@ def get_profile(user: User = Depends(current_user), db: Session = Depends(get_db
     skills = db.scalars(select(StudentSkill).where(StudentSkill.profile_id == p.id)).all()
     labels = graph.skills({s.skill_uri for s in skills})
     department = db.get(Department, user.department_id) if user.department_id else None
+    postal_location = db.scalars(select(PostalLocation).where(PostalLocation.postal_code == p.postal_code)).first() if p.postal_code else None
     return {
         "email": user.email, "full_name": user.full_name, "github_username": p.github_username,
         "target_occupation_uri": p.target_occupation_uri, "riasec_code": p.riasec_code,
-        "postal_code": p.postal_code, "research_consent": p.research_consent, "avatar_colour": p.avatar_colour,
+        "postal_code": p.postal_code,
+        "postal_area_label": f"{postal_location.place_name}, {postal_location.district}" if postal_location else None,
+        "research_consent": p.research_consent, "avatar_colour": p.avatar_colour,
         "research_consent_at": p.research_consent_at, "research_consent_version": p.research_consent_version,
         "department": department.name if department else None, "faculty": department.faculty if department else None,
         "skills": [{"skill_uri": s.skill_uri, "label": labels[s.skill_uri].label if s.skill_uri in labels else s.skill_uri,
