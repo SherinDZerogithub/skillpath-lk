@@ -65,6 +65,16 @@
 
 .how-it-works-dot { animation: how-it-works-travel 4s ease-in-out infinite alternate; }
 
+/* Dots of the path to the open career appear one after another, from "You" outwards. */
+.career-dot { animation: pop 240ms cubic-bezier(.2, .8, .2, 1) both; transform-box: fill-box; transform-origin: center; }
+
+/* Skill garden: trees grow in one after another, then lean a little when pointed at. */
+@keyframes tree-grow { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes tree-sway { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-2deg); } 70% { transform: rotate(2deg); } }
+.garden-tree { transform-origin: 50% 92%; animation: tree-grow 700ms cubic-bezier(.2, 1.2, .4, 1) calc(var(--i, 0) * 80ms) both; }
+.garden-plot:hover .garden-tree { animation: tree-sway 1.6s ease-in-out; }
+.garden-fresh { animation: pop 500ms cubic-bezier(.2, 1.6, .4, 1) 150ms both; transform-box: fill-box; transform-origin: center; }
+
 @layer base {
   html { -webkit-font-smoothing: antialiased; }
   body { @apply bg-paper font-sans text-ink; }
@@ -115,5 +125,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  .career-dot, .garden-tree, .garden-fresh { animation: none !important; }
   .how-it-works-dot { animation: none !important; left: 83.33%; }
 }

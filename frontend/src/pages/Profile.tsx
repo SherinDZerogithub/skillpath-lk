@@ -2,18 +2,19 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, qs, Skill } from "../api";
 import EvidenceImport from "../components/EvidenceImport";
-import { Confetti, EvidenceBadge, Icon, LoadError, Ring, SKILL_GROUPS, usePrefs, SkillGroup, greeting, groupOf, levelFor, pointsFor, useToast } from "../ui";
+import SkillGarden, { Basket, GardenSkill, isBacked } from "../components/SkillGarden";
+import { Confetti, Icon, LoadError, Ring, SKILL_GROUPS, usePrefs, greeting, groupOf, levelFor, pointsFor, useToast } from "../ui";
 
 type ProfileSkill = { skill_uri: string; label: string; source: string; origin?: string; evidence_text?: string | null; confirmed: boolean };
 type Profile = { email: string; full_name: string | null; github_username: string | null; postal_code: string | null;
   research_consent: boolean; target_occupation_uri: string | null; skills: ProfileSkill[] };
 type Match = { occupation_uri: string; display_name: string; essential_coverage: number; missing_essential: number };
 
-const SOURCES: Record<string, { label: string; dot: string; bar: string }> = {
-  github: { label: "GitHub", dot: "bg-ink", bar: "bg-ink" },
-  linkedin: { label: "LinkedIn", dot: "bg-sky-500", bar: "bg-sky-500" },
-  certificate: { label: "Certificate", dot: "bg-sun-400", bar: "bg-sun-400" },
-  manual: { label: "Added by me", dot: "bg-brand-400", bar: "bg-brand-400" },
+const SOURCES: Record<string, { label: string; dot: string }> = {
+  github: { label: "GitHub", dot: "bg-ink" },
+  linkedin: { label: "LinkedIn", dot: "bg-sky-500" },
+  certificate: { label: "Certificate", dot: "bg-sun-400" },
+  manual: { label: "Added by me", dot: "bg-brand-400" },
 };
 const src = (s: string) => SOURCES[s] ?? SOURCES.manual;
 
@@ -37,6 +38,8 @@ export default function ProfilePage() {
   const optionId = (index: number) => `skill-hit-${searchId}-${index}`;
   const [filter, setFilter] = useState<string | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
+  const [tree, setTree] = useState<string | null>(null);   // null = the biggest tree
+  const [hot, setHot] = useState<string | null>(null);
   const [quest, setQuest] = useState({ sessions: false, started: false });
   const [levelUp, setLevelUp] = useState(0);
   const [prefs] = usePrefs();
@@ -130,7 +133,7 @@ export default function ProfilePage() {
   const addSkill = (s: Skill) => {
     const before = matches;
     return api("/profile/skills", { method: "POST", json: { skill_uri: s.uri } })
-      .then(() => { setFresh(s.uri); load(); void notifyAdded(s.label, before); }).catch((e) => toast(e.message, "error"));
+      .then(() => { setFresh(s.uri); setTree(groupOf(s.label).id); load(); void notifyAdded(s.label, before); }).catch((e) => toast(e.message, "error"));
   };
   // Removing keeps a copy of where the skill came from, so Undo puts it back exactly as it was.
   const remove = (uri: string, label: string) => {
@@ -140,7 +143,7 @@ export default function ProfilePage() {
       toast(`Removed ${label}`, "info", { label: "Undo", run: () => {
         const before = matches;
         api("/profile/skills/confirm-many", { method: "POST", json: { items: sources.map((source) => ({ skill_uri: uri, source })) } })
-          .then(() => { setFresh(uri); load(); void notifyAdded(label, before); }).catch((e) => toast(e.message, "error"));
+          .then(() => { setFresh(uri); setTree(groupOf(label).id); load(); void notifyAdded(label, before); }).catch((e) => toast(e.message, "error"));
       } });
     }).catch((e) => toast(e.message, "error"));
   };
@@ -157,9 +160,13 @@ export default function ProfilePage() {
 
   const counts: Record<string, number> = {};
   for (const [, s] of bySkill) for (const so of s.sources) counts[so in SOURCES ? so : "manual"] = (counts[so in SOURCES ? so : "manual"] ?? 0) + 1;
-  const totalTags = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
-  const shown = [...bySkill].filter(([, s]) => !filter || s.sources.some((x) => (x in SOURCES ? x : "manual") === filter))
-    .sort((a, b) => a[1].label.localeCompare(b[1].label));
+  const garden: (GardenSkill & { roadmap: boolean })[] = [...bySkill].map(([uri, s]) => ({ uri, ...s,
+    match: !filter || s.sources.some((x) => (x in SOURCES ? x : "manual") === filter) }));
+  const shown = garden.filter((s) => s.match);
+  const backed = shown.filter((s) => isBacked(s.sources)).length;
+  const sizeOf = (id: string) => garden.filter((s) => groupOf(s.label).id === id).length;
+  const treeId = tree ?? SKILL_GROUPS.reduce((best, g) => (sizeOf(g.id) > sizeOf(best.id) ? g : best)).id;
+  const treeGroup = SKILL_GROUPS.find((g) => g.id === treeId)!;
 
   function onKey(e: React.KeyboardEvent) {
     if (e.key === "Escape") { setHitsOpen(false); return; }
@@ -219,31 +226,45 @@ export default function ProfilePage() {
         { done: quest.sessions, title: "Join a peer session", hint: "Request a session from a senior, or offer to teach something.", to: "/marketplace" },
       ]} />}
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.1fr_1fr]">
-        <section className="card min-w-0 space-y-5">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="h1">Your collection</h2>
-            <span className="font-display text-3xl font-bold text-brand-600">{have.size}<span className="ml-1 text-sm font-semibold text-ink/40">skills</span></span>
+      <section className="relative mb-6 overflow-hidden rounded-3xl border border-ink/8 bg-linear-to-b from-sky-200 via-sky-50 to-white p-4 sm:p-6" aria-labelledby="garden-title">
+        <svg aria-hidden viewBox="0 0 1120 260" preserveAspectRatio="xMidYMin slice" className="pointer-events-none absolute inset-x-0 top-0 h-64 w-full max-sm:opacity-60">
+          <circle cx="850" cy="118" r="46" fill="#fbdc8a" opacity="0.5" /><circle cx="850" cy="118" r="30" fill="#f5b82e" />
+          <g fill="white" opacity="0.85">
+            <path d="M120 176h120a20 20 0 0 0 0-40 34 34 0 0 0-62-14 26 26 0 0 0-42 14h-16a20 20 0 0 0 0 40z" />
+            <path d="M660 128h84a15 15 0 0 0 0-30 25 25 0 0 0-46-10 19 19 0 0 0-31 10h-7a15 15 0 0 0 0 30z" />
+            <path d="M960 172h96a17 17 0 0 0 0-34 28 28 0 0 0-52-11 21 21 0 0 0-34 11h-10a17 17 0 0 0 0 34z" />
+          </g>
+        </svg>
+        <div className="relative flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+          <div>
+            <h2 id="garden-title" className="font-display text-2xl font-bold">Your skill garden <span className="ml-1 text-brand-700">{have.size}</span></h2>
+            <p className="mt-1 max-w-md text-sm text-ink/70">{have.size ? "Every fruit is a skill. Pick a tree to see what's on it." : "Every skill you add grows here. Search below, or import them from GitHub."}</p>
           </div>
-
           {have.size > 0 && (
-            <div>
-              <div className="flex h-2.5 overflow-hidden rounded-full bg-paper">
-                {Object.entries(counts).map(([k, n]) => (
-                  <div key={k} className={`${src(k).bar} transition-all duration-700`} style={{ width: `${(n / totalTags) * 100}%` }} />
-                ))}
-              </div>
-              <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filter by where the skill came from">
-                <button className="pill" aria-pressed={!filter} onClick={() => setFilter(null)}>All</button>
-                {Object.entries(counts).map(([k, n]) => (
-                  <button key={k} className="pill" aria-pressed={filter === k} onClick={() => setFilter(filter === k ? null : k)}>
-                    <span className={`h-2 w-2 rounded-full ${src(k).dot}`} />{src(k).label}<span className="opacity-60">{n}</span>
-                  </button>
-                ))}
-              </div>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by where the skill came from">
+              <button className="pill" aria-pressed={!filter} onClick={() => setFilter(null)}>All</button>
+              {Object.entries(counts).map(([k, n]) => (
+                <button key={k} className="pill" aria-pressed={filter === k} onClick={() => setFilter(filter === k ? null : k)}>
+                  <span className={`h-2 w-2 rounded-full ${src(k).dot}`} />{src(k).label}<span className="opacity-60">{n}</span>
+                </button>
+              ))}
             </div>
           )}
+        </div>
+        <div className="relative mt-4">
+          <SkillGarden skills={garden} selected={treeId} onSelect={setTree} hot={hot} fresh={fresh} />
+        </div>
+        {have.size > 0 && (
+          <p className="relative mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-ink/70">
+            <span className="flex items-center gap-2"><span aria-hidden className="h-3.5 w-3.5 rounded-full bg-ink" /><b className="text-ink">{backed}</b> backed by evidence</span>
+            <span className="flex items-center gap-2"><span aria-hidden className="h-3.5 w-3.5 rounded-full border-2 border-ink bg-white" /><b className="text-ink">{shown.length - backed}</b> self-reported</span>
+            {backed < shown.length && <a href="#evidence-import" onClick={jumpToImport} className="font-semibold text-brand-700 hover:underline">Import evidence to fill in the hollow ones</a>}
+          </p>
+        )}
+      </section>
 
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.1fr_1fr]">
+        <section className="card min-w-0 space-y-6">
           <div ref={searchWrapRef} className="relative">
             <Icon name="search" className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink/40" />
             <input className="input pl-10" placeholder="Add a skill, e.g. Python, Figma, SQL" value={q} onKeyDown={onKey}
@@ -273,24 +294,8 @@ export default function ProfilePage() {
             <span className="sr-only" aria-live="polite" aria-atomic="true">{searchAnnouncement}</span>
           </div>
 
-          {have.size > 0 ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {SKILL_GROUPS.map((g) => {
-                const items = shown.filter(([, s]) => groupOf(s.label).id === g.id);
-                if (!items.length) return null;
-                return (
-                  <Shelf key={g.id} group={g} items={items} total={have.size} fresh={fresh}
-                         onRemove={(uri, label) => remove(uri, label)} />
-                );
-              })}
-              {!shown.length && <p className="muted sm:col-span-2">No skills from this source yet.</p>}
-            </div>
-          ) : (
-            <div className="rounded-2xl border-2 border-dashed border-ink/12 p-8 text-center">
-              <p className="font-display text-lg font-bold">Start your collection</p>
-              <p className="muted mt-1">Search for a skill above, or <a href="#evidence-import" onClick={jumpToImport} className="font-semibold text-brand-700 underline">import them from GitHub</a>. It takes a few seconds.</p>
-            </div>
-          )}
+          <Basket key={treeId} group={treeGroup} skills={shown.filter((s) => groupOf(s.label).id === treeId)} fresh={fresh} filtered={!!filter}
+                  sourceLabel={(x) => src(x).label} onHover={setHot} onRemove={remove} />
         </section>
 
         {/* TODO: summarize match changes when EvidenceImport adds several skills at once. */}
@@ -432,58 +437,6 @@ function Quest({ steps }: { steps: { done: boolean; title: string; hint: string;
         </ol>
       )}
     </section>
-  );
-}
-
-/** One category of skills: a compact card that shows a few skills and opens to show all of them. */
-function Shelf({ group, items, total, fresh, onRemove }: {
-  group: SkillGroup; items: [string, { label: string; sources: string[]; roadmap: boolean }][]; total: number; fresh: string | null;
-  onRemove: (uri: string, label: string) => void;
-}) {
-  const PREVIEW = 4;
-  const hasFresh = items.some(([uri]) => uri === fresh);
-  const [open, setOpen] = useState(false);
-  const expanded = open || hasFresh || items.length <= PREVIEW + 1;
-  const list = expanded ? items : items.slice(0, PREVIEW);
-  return (
-    <div className={`flex flex-col rounded-2xl border border-ink/8 bg-white p-4 transition ${open ? "sm:col-span-2" : ""} ${hasFresh ? "border-sun-400" : ""}`}>
-      <div className="flex items-center gap-3">
-        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${group.tint}`}><Icon name={group.icon} className="h-5 w-5" /></span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold">{group.name}</p>
-          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-paper">
-            <div className={`h-full rounded-full ${group.bar} transition-all duration-700`} style={{ width: `${(items.length / total) * 100}%` }} />
-          </div>
-        </div>
-        <span className="font-display text-2xl font-bold">{items.length}</span>
-      </div>
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {list.map(([uri, s]) => (
-          <span key={uri} className={`group/chip inline-flex items-center gap-1.5 rounded-full bg-paper py-1 pr-1 pl-2.5 text-[13px] font-medium
-                                      ${fresh === uri ? "animate-pop bg-sun-100" : ""}`}>
-            <span className="flex -space-x-0.5" title={s.sources.map((x) => src(x).label).join(", ")}>
-              {s.sources.map((x) => <span key={x} className={`h-1.5 w-1.5 rounded-full ring-1 ring-paper ${src(x).dot}`} />)}
-            </span>
-            {s.label.replace(/ \(computer programming\)$/, "")}
-            <EvidenceBadge sources={s.sources} iconOnly />
-            {s.roadmap && !s.sources.some((source) => ["github", "linkedin", "certificate"].includes(source)) &&
-              <span title="You marked this done on your roadmap. Import a certificate or GitHub project to back it up." className="text-[10px] font-medium text-ink/45">Self-reported</span>}
-            <button aria-label={`Remove ${s.label}`} onClick={() => onRemove(uri, s.label)}
-                    className="hit-44 grid h-5 w-5 place-items-center rounded-full text-ink/25 transition hover:bg-hib-50 hover:text-hib-500 group-hover/chip:text-ink/50 pointer-coarse:text-ink/55">
-              <Icon name="x" className="h-3 w-3" />
-            </button>
-          </span>
-        ))}
-        {!expanded && (
-          <button className="rounded-full px-2.5 py-1 text-[13px] font-semibold text-brand-600 hover:bg-brand-50" onClick={() => setOpen(true)}>
-            +{items.length - PREVIEW} more
-          </button>
-        )}
-        {open && !hasFresh && items.length > PREVIEW + 1 && (
-          <button className="rounded-full px-2.5 py-1 text-[13px] font-semibold text-ink/50 hover:bg-paper" onClick={() => setOpen(false)}>Show less</button>
-        )}
-      </div>
-    </div>
   );
 }
 

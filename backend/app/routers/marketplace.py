@@ -103,15 +103,24 @@ def _point_of(loc: PostalLocation):
     return select(PostalLocation.point).where(PostalLocation.id == loc.id).scalar_subquery()
 
 
+def _teaching_stats(db: Session, tutor_ids: set[int]) -> dict[int, tuple[int, int]]:
+    """{tutor id: (different students taught, sessions completed)}, over all of a tutor's listings. Students are
+    counted once each, so repeating sessions with the same friend doesn't make a tutor look more popular."""
+    if not tutor_ids:
+        return {}
+    rows = db.execute(select(Listing.tutor_id, func.count(SessionRequest.learner_id.distinct()), func.count(SessionRequest.id))
+                      .join(SessionRequest, SessionRequest.listing_id == Listing.id)
+                      .where(Listing.tutor_id.in_(tutor_ids), SessionRequest.status == RequestStatus.completed)
+                      .group_by(Listing.tutor_id)).all()
+    return {tutor_id: (students, sessions) for tutor_id, students, sessions in rows}
+
+
 def _listings_out(db: Session, graph: GraphStore, rows: list[tuple[Listing, float | None]]) -> list[dict]:
     """Public JSON for listings, given (listing, distance in metres or None) pairs. Batches the lookups."""
     labels = graph.skills({l.skill_uri for l, _ in rows})
     tutor_ids = {l.tutor_id for l, _ in rows}
     people = _public_people(db, tutor_ids)
-    completed = dict(db.execute(select(Listing.tutor_id, func.count(SessionRequest.id))
-        .join(SessionRequest, SessionRequest.listing_id == Listing.id)
-        .where(Listing.tutor_id.in_(tutor_ids), SessionRequest.status == RequestStatus.completed)
-        .group_by(Listing.tutor_id)).all()) if tutor_ids else {}
+    stats = _teaching_stats(db, tutor_ids)
     profile_sources = {(profile_user_id, skill_uri): source.value for profile_user_id, skill_uri, source in db.execute(
         select(StudentProfile.user_id, StudentSkill.skill_uri, StudentSkill.source)
         .join(StudentSkill, StudentSkill.profile_id == StudentProfile.id)
@@ -122,7 +131,8 @@ def _listings_out(db: Session, graph: GraphStore, rows: list[tuple[Listing, floa
         "skill_profile_source": profile_sources.get((l.tutor_id, l.skill_uri)),
         "area_label": l.area_label,
         "tutor": {**people.get(l.tutor_id, {"name": "A SkillPath student", "department": None, "avatar_colour": "sun"}),
-                  "sessions_completed": completed.get(l.tutor_id, 0)},
+                  "students_taught": stats.get(l.tutor_id, (0, 0))[0],
+                  "sessions_completed": stats.get(l.tutor_id, (0, 0))[1]},
         "distance_km": round(distance_m / 1000, 1) if distance_m is not None else None,
     } for l, distance_m in rows]
 
@@ -155,6 +165,31 @@ def marketplace_locations(user: User = Depends(current_user), db: Session = Depe
     if not get_settings().allow_paid_sessions:
         query = query.where(Listing.price_lkr == 0)
     return db.scalars(query.distinct().order_by(Listing.area_label)).all()
+
+
+@router.get("/popular")
+def popular_tutors(user: User = Depends(current_user), db: Session = Depends(get_db),
+                   graph: GraphStore = Depends(get_graph)):
+    """Tutors with an open listing, by how many different students finished a session with them (new tutors
+    come last, with 0). Only counts are shared, never who the students were."""
+    query = select(Listing).where(Listing.status == ListingStatus.active)
+    if not get_settings().allow_paid_sessions:
+        query = query.where(Listing.price_lkr == 0)
+    by_tutor: dict[int, list[Listing]] = {}
+    for l in db.scalars(query.order_by(Listing.id)):
+        by_tutor.setdefault(l.tutor_id, []).append(l)
+    taught = _teaching_stats(db, set(by_tutor) | {user.id})
+    stats = {t: taught.get(t, (0, 0)) for t in {*by_tutor, user.id}}
+    ranked = sorted(by_tutor, key=lambda t: (-stats[t][0], -stats[t][1], t))[:5]
+    people = _public_people(db, set(ranked))
+    labels = graph.skills({l.skill_uri for t in ranked for l in by_tutor[t]})
+    mine = stats[user.id]
+    return {
+        "tutors": [{**people[t], "students_taught": stats[t][0], "sessions_completed": stats[t][1], "is_me": t == user.id,
+                    "skills": list(dict.fromkeys(labels[l.skill_uri].label for l in by_tutor[t] if l.skill_uri in labels)),
+                    "listing_ids": [l.id for l in by_tutor[t]]} for t in ranked],
+        "me": {"students_taught": mine[0], "sessions_completed": mine[1]},
+    }
 
 
 @router.post("/listings")

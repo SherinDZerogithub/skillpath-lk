@@ -239,6 +239,11 @@ def test_student_journey_profile_gap_roadmap(client, caplog, graph):
     client.put("/api/profile/milestones", json={"occupation_uri": occ, "skill_uri": second, "status": "completed"}, headers=h)
     rm2 = client.get("/api/careers/roadmap", params={"occupation_uri": occ}, headers=h).json()
     assert second not in {s["uri"] for step in rm2["steps"] for s in step}
+    # The full path keeps its shape; the finished skill is flagged instead of dropped.
+    known = lambda r: {s["uri"]: s["known"] for step in r["full_steps"] for s in step}
+    assert [[s["uri"] for s in step] for step in rm2["full_steps"]] == [[s["uri"] for s in step] for step in rm["full_steps"]]
+    assert known(rm)[first] and not known(rm)[second] and known(rm2)[second]
+    assert {u for u, k in known(rm2).items() if not k} == {s["uri"] for step in rm2["steps"] for s in step}
 
 
 def test_roadmap_skill_origin_undo_and_preserves_imported_skill(client, caplog, graph):
@@ -452,6 +457,36 @@ def test_marketplace_unnamed_tutor_uses_public_fallback(client, caplog, graph):
     listing = next(x for x in client.get("/api/marketplace/listings", headers=learner).json() if x["id"] == listing_id)
     assert listing["tutor"]["name"] == "A SkillPath student"
     assert "unnamedtutor@sjp.ac.lk" not in str(listing)
+
+
+def test_marketplace_popularity_counts_each_student_once(client, caplog, graph):
+    from app.db import get_engine
+    from app.models import Listing, ListingStatus, RequestStatus, SessionRequest, User
+    heads = {n: login(client, caplog, f"popular-{n}@sjp.ac.lk") for n in ("star", "quiet", "gone", "a", "b")}
+    skill = graph.search_skills("JavaScript")[0].uri
+    with Session(get_engine()) as db:
+        ids = {n: db.query(User).filter_by(email=f"popular-{n}@sjp.ac.lk").one().id for n in heads}
+        rows = {n: Listing(tutor_id=ids[n], skill_uri=skill, title=n, description="d", price_lkr=0, mode="online",
+                           status=ListingStatus.closed if n == "gone" else ListingStatus.active) for n in ("star", "quiet", "gone")}
+        db.add_all(rows.values())
+        db.flush()
+        lids = {n: l.id for n, l in rows.items()}
+        done, open_ = RequestStatus.completed, RequestStatus.accepted
+        for tutor, learner, status in [("star", "a", done), ("star", "a", done), ("star", "b", done),
+                                       ("quiet", "a", done), ("quiet", "a", done), ("quiet", "a", done), ("quiet", "b", open_),
+                                       ("gone", "a", done)]:
+            db.add(SessionRequest(listing_id=lids[tutor], learner_id=ids[learner], status=status))
+        db.commit()
+
+    body = client.get("/api/marketplace/popular", headers=heads["star"]).json()
+    ours = [t for t in body["tutors"] if set(t["listing_ids"]) & set(lids.values())]
+    assert [(t["students_taught"], t["sessions_completed"], t["is_me"]) for t in ours] == [(2, 3, True), (1, 3, False)]
+    assert body["me"] == {"students_taught": 2, "sessions_completed": 3}
+    assert "@sjp.ac.lk" not in str(body)
+    # A closed listing drops off the street, but the tutor still sees their own count.
+    assert client.get("/api/marketplace/popular", headers=heads["gone"]).json()["me"]["students_taught"] == 1
+    listed = client.get(f"/api/marketplace/listings/{lids['star']}", headers=heads["a"]).json()
+    assert listed["tutor"]["students_taught"] == 2 and listed["tutor"]["sessions_completed"] == 3
 
 
 def test_marketplace_open_requests_are_unique_per_listing(client, caplog, graph):

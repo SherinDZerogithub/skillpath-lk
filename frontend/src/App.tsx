@@ -190,7 +190,7 @@ function PeerNotifications() {
   const label = (item: PeerNotification) => item.kind === "request" ? `${item.actor_name} requested a peer session` : item.kind === "message" ? `${item.actor_name} sent a message` : `${item.actor_name} ${item.kind.replace("status_", "updated the session to ")}`;
   return <div ref={ref} className="relative">
     <button type="button" onClick={() => { const next = !open; setOpen(next); if (next && unread) { void api("/marketplace/notifications/read", { method: "POST" }).then(() => { setItems((rows) => rows.map((row) => ({ ...row, read: true }))); }); } }} aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"} aria-expanded={open} className="relative grid h-10 w-10 place-items-center rounded-full border border-ink/10 hover:bg-paper">
-      <Icon name="bell" className="h-5 w-5" />{unread > 0 && <span aria-live="polite" className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-hib-600 px-1 text-[10px] font-bold leading-none text-white">{unread > 99 ? "99+" : unread}</span>}
+      <Icon name="bell" className="h-5 w-5" />{unread > 0 && <span aria-live="polite" className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-red-600 px-1 text-[10px] font-bold leading-none text-white">{unread > 99 ? "99+" : unread}</span>}
     </button>
     {open && <div className="absolute right-0 z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-ink/10 bg-white p-2 shadow-xl">
       <div className="px-3 py-2 text-sm font-semibold">Peer notifications</div>

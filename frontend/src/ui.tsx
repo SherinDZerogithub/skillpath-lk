@@ -4,7 +4,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useId, us
 
 type IconName = "skills" | "careers" | "roadmap" | "peers" | "review" | "search" | "check" | "plus" | "x" | "logout" | "info" | "refresh" | "bell"
   | "external" | "pin" | "chevron" | "spark" | "github" | "flag" | "send" | "chat"
-  | "code" | "database" | "brain" | "layers" | "shield" | "grid" | "lock" | "star" | "trophy" | "gear" | "key" | "user" | "download";
+  | "code" | "database" | "brain" | "layers" | "shield" | "grid" | "lock" | "star" | "trophy" | "gear" | "key" | "user" | "download" | "heart";
 
 const PATHS: Record<IconName, ReactNode> = {
   bell: <><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></>,
@@ -34,6 +34,7 @@ const PATHS: Record<IconName, ReactNode> = {
   refresh: <><path d="M20 7v5h-5M4 17v-5h5" /><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2" /></>,
   lock: <><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" /></>,
   star: <><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.8l-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z" /></>,
+  heart: <><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" /></>,
   trophy: <><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4" /></>,
   code: <><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15" /></>,
   database: <><ellipse cx="12" cy="6" rx="7" ry="2.8" /><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" /></>,

@@ -121,8 +121,11 @@ def roadmap(occupation_uri: str, include_optional: bool = False, user: User = De
             db: Session = Depends(get_db), graph: GraphStore = Depends(get_graph)):
     if graph.occupation(occupation_uri) is None:
         raise HTTPException(404, "Unknown occupation")
+    known = confirmed_skill_uris(db, user)
     try:
-        rm = build_roadmap(graph, occupation_uri, confirmed_skill_uris(db, user), include_optional)
+        rm = build_roadmap(graph, occupation_uri, known, include_optional)
+        # The whole path, including skills already covered, so the road view keeps its shape as skills get done.
+        full = build_roadmap(graph, occupation_uri, set(), include_optional)
     except PrerequisiteCycle as e:
         raise HTTPException(409, str(e))
     all_uris = {u for step in rm.steps for u in step}
@@ -139,6 +142,8 @@ def roadmap(occupation_uri: str, include_optional: bool = False, user: User = De
         "ordered_by_prerequisites": rm.ordered_by_prerequisites,
         "steps": [[{**s.model_dump(), "resources": by_skill.get(s.uri, [])} for s in _skills(graph, step)]
                   for step in rm.steps],
+        "full_steps": [[{**s.model_dump(), "known": s.uri in known} for s in _skills(graph, step)]
+                       for step in full.steps],
     }
 
 

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, qs, Skill } from "../api";
-import { AVATAR, AvatarColour, Icon, LoadError, PageHeader, Sheet, Spinner, initials, tileColour, useMediaQuery, usePolling, useToast } from "../ui";
+import { AVATAR, AvatarColour, Icon, LoadError, PageHeader, Sheet, Spinner, useMediaQuery, usePolling, useToast } from "../ui";
 import { Link } from "react-router-dom";
+import { Listing, MODE, Popular, PopularStreet, StallCard } from "../components/PeerStreet";
 
-type Listing = { id: number; title: string; description: string; price_lkr: number; mode: string; skill_label: string; skill_profile_source: string | null;
-  area_label: string | null; distance_km: number | null; tutor: { name: string; department: string | null; avatar_colour: AvatarColour; sessions_completed: number } };
+// A session offered both ways is returned by both searches, so each row remembers which list it belongs to.
+type Row = Listing & { place: "in_person" | "online" };
 type OwnListing = { id: number; title: string; description: string; skill_uri: string; skill_label: string; price_lkr: number; mode: string; area_label: string | null; status: string; open_requests: number };
 type Req = { id: number; listing_id: number; listing_title: string; status: string; role: "tutor" | "learner"; note: string | null;
   other_name: string; other_avatar_colour: AvatarColour; price_lkr: number; newest_message_id?: number | null };
@@ -23,7 +24,6 @@ const TRANSITIONS: Record<string, readonly string[]> = {
   completed: [], declined: [], cancelled: [],
 };
 const canMove = (from: string, to: string) => TRANSITIONS[from]?.includes(to) ?? false;
-const MODE: Record<string, string> = { online: "Online", in_person: "In person", both: "Online or in person" };
 const STATUS: Record<string, string> = {
   requested: "bg-sun-100 text-sun-700", accepted: "bg-brand-100 text-brand-800", completed: "bg-leaf-100 text-leaf-700",
   declined: "bg-hib-100 text-hib-700", cancelled: "bg-ink/8 text-ink/55",
@@ -31,7 +31,7 @@ const STATUS: Record<string, string> = {
 
 export default function Marketplace() {
   const toast = useToast();
-  const [listings, setListings] = useState<Listing[] | null>(null);
+  const [listings, setListings] = useState<Row[] | null>(null);
   const [ownListings, setOwnListings] = useState<OwnListing[]>([]);
   const [listingsLoading, setListingsLoading] = useState(true);
   const [listingsError, setListingsError] = useState("");
@@ -43,12 +43,12 @@ export default function Marketplace() {
   const [open, setOpen] = useState<Req | null>(null);
   const [offering, setOffering] = useState(false);
   const [editing, setEditing] = useState<OwnListing | null>(null);
-  const [reporting, setReporting] = useState<number | null>(null);
-  const [reason, setReason] = useState("");
+  const [popular, setPopular] = useState<Popular | null>(null);
+  const [stall, setStall] = useState<number[] | null>(null);   // listings of the tutor picked on the street
+  const [sort, setSort] = useState<"near" | "popular">("near");
   const [pending, setPending] = useState<number | null>(null);
   const [location, setLocation] = useState<Location | null>(null);
   const [allowPaid, setAllowPaid] = useState(false);
-  const [paymentInfo, setPaymentInfo] = useState<number | null>(null);
   const previousRequests = useRef<Req[] | null>(null);
   const expectedChanges = useRef(new Map<number, { status: string; timer: number }>());
   const sheetOpener = useRef<HTMLElement | null>(null);
@@ -109,12 +109,14 @@ export default function Marketplace() {
     const listingLoad = Promise.all([
       api<Listing[]>("/marketplace/listings" + qs({ max_price_lkr: maxPrice, more_than_km: km, area_label: areaLabel, session_mode: "in_person" })),
       api<Listing[]>("/marketplace/listings" + qs({ max_price_lkr: maxPrice, session_mode: "online" })),
-    ]).then(([inPerson, online]) => setListings([...inPerson, ...online])).catch((e: unknown) => {
+    ]).then(([inPerson, online]) => setListings([
+      ...inPerson.map((l): Row => ({ ...l, place: "in_person" })), ...online.map((l): Row => ({ ...l, place: "online" }))])).catch((e: unknown) => {
       if (listings !== null) toast((e as Error).message, "error"); else setListingsError((e as Error).message);
     }).finally(() => setListingsLoading(false));
     const requestsLoad = api<Req[]>("/marketplace/requests").then((r) => { applyRequests(r, { notify: false }); return r; }).catch(() => [] as Req[]);
     const mineLoad = api<OwnListing[]>("/marketplace/listings/mine").then(setOwnListings).catch(() => {});
-    return Promise.all([listingLoad, requestsLoad, mineLoad]).then(([, r]) => r);
+    const popularLoad = api<Popular>("/marketplace/popular").then(setPopular).catch(() => {});
+    return Promise.all([listingLoad, requestsLoad, mineLoad, popularLoad]).then(([, r]) => r);
   };
   useEffect(() => { void load(); }, [maxPrice, km, areaLabel]);
 
@@ -150,13 +152,13 @@ export default function Marketplace() {
     finally { setPending(null); }
   }
 
-  async function report(id: number) {
-    if (!reason.trim()) return;
+  async function report(id: number, reason: string) {
+    if (!reason.trim()) return false;
     try {
       await api("/marketplace/reports", { method: "POST", json: { listing_id: id, reason: reason.trim() } });
       toast("Report sent to the Career Guidance Unit", "info");
-      setReporting(null); setReason("");
-    } catch (e) { toast((e as Error).message, "error"); }
+      return true;
+    } catch (e) { toast((e as Error).message, "error"); return false; }
   }
 
   async function manageListing(l: OwnListing) {
@@ -182,14 +184,32 @@ export default function Marketplace() {
   }
   function showEdit(l: OwnListing, opener: HTMLElement) { sheetOpener.current = opener; if (!isDesktop) setOpen(null); setEditing(l); }
 
+  const picked = stall && popular?.tutors.find((t) => t.listing_ids[0] === stall[0]);
+  const section = (place: Row["place"]) => {
+    const rows = (listings ?? []).filter((l) => l.place === place && (!picked || picked.listing_ids.includes(l.id)));
+    return sort === "popular" ? [...rows].sort((a, b) => b.tutor.students_taught - a.tutor.students_taught) : rows;
+  };
+  const filtered = !!(maxPrice || km || areaLabel);
+  const pickStall = (ids: number[] | null) => {
+    setStall(ids);
+    if (ids) document.getElementById("sessions")?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+
   return (
     <>
       <PageHeader title="Peer sessions"
         subtitle={`Learn a skill from another student who already knows it, or teach one you're good at.${allowPaid ? "" : " All sessions are free while SkillPath is being tested."}`}
         aside={<button className="btn-sun py-3" onClick={(event) => showOffer(event.currentTarget)}><Icon name="plus" className="h-4 w-4" /> Offer a session</button>} />
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_360px]">
-        <section className="space-y-4">
+      {popular ? <PopularStreet popular={popular} selected={picked ? stall : null} onSelect={pickStall} onOffer={showOffer} />
+        : listingsLoading && <div className="mb-8 h-80 animate-pulse rounded-3xl bg-ink/5" />}
+
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section id="sessions" className="min-w-0 scroll-mt-24 space-y-4">
+          {picked && <div className="flex items-center justify-between gap-3 rounded-2xl bg-sun-100 px-4 py-2.5 text-sm font-semibold">
+            <span>Showing sessions by {picked.name}</span>
+            <button className="rounded-full px-2 py-1 text-brand-700 hover:underline" onClick={() => setStall(null)}>Show everyone</button>
+          </div>}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             {allowPaid && <div className="flex flex-wrap gap-1.5" role="group" aria-label="Price">
               {PRICES.map(([v, label]) => <button key={v} className="pill" aria-pressed={maxPrice === v} onClick={() => setMaxPrice(v)}>{label}</button>)}
@@ -197,6 +217,9 @@ export default function Marketplace() {
             <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="In-person distance">
               <Icon name="pin" className="h-4 w-4 text-ink/40" />
               {DISTANCES.map(([v, label]) => <button key={v} className={`pill ${location && location.status !== "ok" ? "cursor-not-allowed opacity-40" : ""}`} aria-pressed={km === v} aria-disabled={location !== null && location.status !== "ok"} disabled={location !== null && location.status !== "ok"} onClick={() => setKm(v)}>{label}</button>)}
+            </div>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Sort sessions">
+              {([["near", "Nearest first"], ["popular", "Most popular first"]] as const).map(([id, label]) => <button key={id} className="pill" aria-pressed={sort === id} onClick={() => setSort(id)}>{label}</button>)}
             </div>
             {places.length > 0 && <label className="flex items-center gap-2 text-sm font-medium text-ink/70">
               <Icon name="pin" className="h-4 w-4 text-ink/40" />
@@ -215,88 +238,28 @@ export default function Marketplace() {
 
           {listings === null && listingsLoading && [0, 1, 2].map((i) => <div key={i} className="h-40 animate-pulse rounded-3xl bg-ink/5" />)}
           {listings === null && listingsError && <LoadError message={listingsError} onRetry={() => void load()} retrying={listingsLoading} />}
-          {listings && <h2 className="h1 pt-2">In-person sessions</h2>}
-          {listings?.filter((l) => l.mode !== "online").map((l) => {
-            const existing = myOpen.get(l.id);
-            return (
-              <article key={l.id} className="card flex gap-4 p-5">
-                <span className={`hidden h-14 w-14 shrink-0 place-items-center rounded-2xl font-display text-lg font-bold sm:grid ${tileColour(l.skill_label)}`}>
-                  {initials(l.skill_label)}
-                </span>
-                <div className="min-w-0 flex-1 space-y-2">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="font-display text-lg font-bold leading-snug">{l.title}</h3>
-                      <div className="mt-1 flex flex-wrap gap-1.5 text-xs">
-                        <span className="chip">{l.skill_label}</span>
-                        {l.skill_profile_source && <span className="chip">On profile · {l.skill_profile_source === "manual" ? "added by tutor" : `from ${l.skill_profile_source}`}</span>}
-                        <span className="chip">{MODE[l.mode] ?? l.mode.replace("_", " ")}</span>
-                        {l.distance_km != null && <span className="chip"><Icon name="pin" className="h-3 w-3" />{l.distance_km} km, {l.area_label}</span>}
-                      </div>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-1">
-                      <span className={`rounded-full px-3 py-1 text-sm font-bold ${l.price_lkr ? "bg-ink text-white" : "bg-leaf-100 text-leaf-700"}`}>
-                        {allowPaid && l.price_lkr ? `Rs. ${l.price_lkr.toLocaleString("en-LK")}` : "Free"}
-                      </span>
-                      {allowPaid && l.price_lkr > 0 && <button type="button" aria-label="Payment information" aria-expanded={paymentInfo === l.id} className="hit-44 grid h-7 w-7 place-items-center rounded-full text-ink/50 hover:bg-paper" onClick={() => setPaymentInfo(paymentInfo === l.id ? null : l.id)}><Icon name="info" className="h-4 w-4" /></button>}
-                    </div>
-                  </div>
-                  {allowPaid && l.price_lkr > 0 && paymentInfo === l.id && <p className="text-xs text-ink/55">{PAYMENT_NOTICE}</p>}
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink/55">
-                    <span className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold ${AVATAR[l.tutor.avatar_colour]}`}>{l.tutor.name[0]?.toUpperCase()}</span>
-                    <span className="font-semibold text-ink">{l.tutor.name}</span>
-                    {l.tutor.department && <span>· {l.tutor.department}</span>}
-                    <span>· {l.tutor.sessions_completed > 0 ? `${l.tutor.sessions_completed} sessions taught` : "New tutor"}</span>
-                  </div>
-                  <p className="text-sm text-ink/65">{l.description}</p>
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    {existing ? (
-                      <>
-                        <span className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold ${existing.status === "accepted" ? "bg-brand-100 text-brand-800" : "bg-brand-50 text-brand-700"}`}>
-                          <Icon name="check" className="h-4 w-4" /> {existing.status === "accepted" ? "Accepted" : "Requested"}
-                        </span>
-                        <button className="rounded-full px-3 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50" onClick={(event) => showThread(existing, event.currentTarget)}>Open chat</button>
-                      </>
-                    ) : (
-                      <button className="btn" disabled={pending === l.id} onClick={(event) => request(l, event.currentTarget)}>
-                        {pending === l.id && <Spinner />} Request a session
-                      </button>
-                    )}
-                    <button className="rounded-full px-3 py-2 text-sm font-medium text-ink/45 hover:text-hib-700"
-                            onClick={() => { setReporting(reporting === l.id ? null : l.id); setReason(""); }}>Report</button>
-                  </div>
-                  {reporting === l.id && (
-                    <form className="flex animate-page gap-2 pt-1" onSubmit={(e) => { e.preventDefault(); report(l.id); }}>
-                      <input autoFocus className="input" placeholder="What's wrong with this listing?" value={reason} onChange={(e) => setReason(e.target.value)} />
-                      <button className="btn-ghost shrink-0" disabled={!reason.trim()}>Send report</button>
-                    </form>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-          {listings && listings.filter((l) => l.mode !== "online").length === 0 && (
-            <div className="card py-10 text-center">
-              <p className="font-display text-lg font-bold">No sessions match these filters</p>
-              <p className="muted mt-1">Try another distance or price, or be the first to offer one.</p>
-            </div>
+          {listings && picked && !section("in_person").length && !section("online").length && (
+            <p className="rounded-3xl border-2 border-dashed border-ink/15 px-6 py-8 text-center text-sm text-ink/65">None of {picked.name}'s sessions match these filters.</p>
           )}
-          {listings && <h2 className="h1 pt-5">Online sessions</h2>}
-          {listings?.filter((l) => l.mode !== "in_person").map((l) => {
-            const existing = myOpen.get(l.id);
-            return <article key={`online-${l.id}`} className="card flex gap-4 p-5">
-              <span className={`hidden h-14 w-14 shrink-0 place-items-center rounded-2xl font-display text-lg font-bold sm:grid ${tileColour(l.skill_label)}`}>{initials(l.skill_label)}</span>
-              <div className="min-w-0 flex-1 space-y-2"><h3 className="font-display text-lg font-bold leading-snug">{l.title}</h3>
-                <div className="flex flex-wrap gap-1.5 text-xs"><span className="chip">{l.skill_label}</span><span className="chip">{MODE[l.mode] ?? l.mode}</span></div>
-                <p className="text-sm text-ink/65">{l.description}</p>
-                <p className="text-xs text-ink/55">{l.tutor.name}{l.tutor.department ? ` · ${l.tutor.department}` : ""}</p>
-                {existing ? <button className="btn-ghost" onClick={(event) => showThread(existing, event.currentTarget)}>Open chat</button> : <button className="btn" disabled={pending === l.id} onClick={(event) => request(l, event.currentTarget)}>{pending === l.id && <Spinner />} Request a session</button>}
-              </div>
-            </article>;
+          {listings && ([["in_person", "In-person sessions"], ["online", "Online sessions"]] as const).map(([place, heading]) => {
+            const rows = section(place);
+            if (picked && !rows.length) return null;
+            const noMatch = filtered && (place === "in_person" || !!maxPrice);
+            return <div key={place} className="space-y-4 pt-2">
+              <h2 className="h1">{heading}</h2>
+              {rows.length > 0 ? <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {rows.map((l) => {
+                  const existing = myOpen.get(l.id);
+                  return <StallCard key={l.id} l={l} allowPaid={allowPaid} paymentNotice={PAYMENT_NOTICE} request={existing} pending={pending === l.id}
+                                    onRequest={(opener) => void request(l, opener)} onChat={(opener) => { if (existing) showThread(existing, opener); }}
+                                    onReport={(reason) => report(l.id, reason)} />;
+                })}
+              </div> : <div className="rounded-3xl border-2 border-dashed border-ink/15 px-6 py-8 text-center">
+                <p className="font-display text-lg font-bold">{noMatch ? "No sessions match these filters" : place === "online" ? "No online sessions yet" : "No in-person sessions yet"}</p>
+                <p className="muted mt-1">{noMatch ? "Try another filter, or be the first to offer one." : "Check back later, or offer one yourself."}</p>
+              </div>}
+            </div>;
           })}
-          {listings && listings.filter((l) => l.mode !== "in_person").length === 0 && (
-            <div className="card py-8 text-center"><p className="font-display font-bold">No online sessions yet</p><p className="muted mt-1">Check back later or offer one yourself.</p></div>
-          )}
         </section>
 
         <aside className="space-y-4 lg:sticky lg:top-24">
@@ -305,6 +268,10 @@ export default function Marketplace() {
 
           <div className="card space-y-3 p-5">
             <h2 className="h1">My listings</h2>
+            {popular && popular.me.students_taught > 0 && <p className="flex items-center gap-3 rounded-2xl bg-sun-50 p-3 text-sm">
+              <span className="font-display text-3xl font-bold text-sun-700">{popular.me.students_taught}</span>
+              <span>{popular.me.students_taught === 1 ? "student has" : "different students have"} learned from you{popular.me.sessions_completed > popular.me.students_taught ? `, over ${popular.me.sessions_completed} sessions` : ""}.</span>
+            </p>}
             {!ownListings.length && <><p className="muted">Sessions you offer show up here.</p><button className="btn-sun" onClick={(event) => showOffer(event.currentTarget)}><Icon name="plus" className="h-4 w-4" /> Offer a session</button></>}
             {ownListings.map((l) => <div key={l.id} className="space-y-2 border-t border-ink/10 pt-3">
               <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><p className="font-semibold">{l.title}</p><p className="text-xs text-ink/55">{l.skill_label} · {MODE[l.mode] ?? l.mode.replace("_", " ")} · {allowPaid && l.price_lkr ? `Rs. ${l.price_lkr.toLocaleString("en-LK")}` : "Free"}</p></div>
