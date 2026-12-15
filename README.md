@@ -7,7 +7,7 @@ Final-year project, Faculty of Computing, University of Sri Jayewardenepura.
 | Frontend | React 19 + TypeScript + Tailwind CSS (Vite) | Student, CGU and IT Admin screens |
 | API | FastAPI (Python 3.12) | REST API, OTP auth, business logic |
 | Relational DB | PostgreSQL 16 + PostGIS | users, profiles, evidence, governance, marketplace, distance filters |
-| Graph DB | Neo4j 5 | ESCO skills, occupations, REQUIRES and approved PREREQUISITE_OF edges |
+| Graph DB | Neo4j 5 | ESCO skills, occupations, REQUIRES and PREREQUISITE_OF edges |
 | NLP | DistilBERT (Hugging Face) + ESCO alias normaliser | skill extraction from GitHub, LinkedIn text, certificates |
 
 ## Objective → code map
@@ -22,9 +22,9 @@ Final-year project, Faculty of Computing, University of Sri Jayewardenepura.
 
 ## Start it (Windows)
 
-1. Open **Docker Desktop** and wait for "Engine running".
-2. Double-click **`start.bat`** in this folder. The first start downloads about 2 GB (5–15 minutes); later starts take under a minute.
-3. It opens the app (http://localhost:5173) and Mailpit (http://localhost:18025). Sign in with your university e-mail; the 6-digit code appears in Mailpit.
+1. Install and open **Docker Desktop**, then wait for it to show "Engine running".
+2. In the project folder, double-click **`start.bat`** (or run `.\start.bat` in PowerShell). On the first run it creates `backend/.env` from the example if needed, builds the containers, and loads the database data. The first start downloads about 2 GB (5–15 minutes); later starts take under a minute.
+3. Open the app at http://localhost:5173. OTP sign-in codes are captured by Mailpit at http://localhost:18025.
 
 | Script | What it does |
 |---|---|
@@ -36,8 +36,24 @@ Final-year project, Faculty of Computing, University of Sri Jayewardenepura.
 | `clean-all.bat` | deletes all local databases (asks you to type DELETE) |
 
 Addresses: app http://localhost:5173 · API docs http://localhost:18000/docs · Neo4j Browser http://localhost:7474
-(neo4j / skillpath-dev) · PostgreSQL on your PC: **localhost:5433** (skillpath / skillpath).
+(user `neo4j`, password `skillpath-dev`) · PostgreSQL on your PC: **localhost:5433** (database `skillpath`, user `skillpath`, password `skillpath`). These are local development credentials.
 Mac/Linux: `./start.sh`.
+
+## View the databases
+
+The app uses PostgreSQL for accounts, profiles, evidence, and marketplace data. It uses Neo4j for the skills and careers graph. Both start with the application and keep their data in Docker volumes.
+
+**PostgreSQL:** connect with a database client such as pgAdmin or DBeaver using host `localhost`, port `5433`, database `skillpath`, username `skillpath`, and password `skillpath`. In pgAdmin, register a server with those values, then open **Databases → skillpath → Schemas → public → Tables**. To inspect data in a table, right-click it and choose **View/Edit Data**. You can also use the command line:
+
+```powershell
+docker compose exec postgres psql -U skillpath -d skillpath
+```
+
+At the `psql` prompt, use `\dt` to list tables, `\d users` to inspect a table, and `SELECT * FROM users LIMIT 10;` to view sample rows. Type `\q` to exit.
+
+**Neo4j:** open http://localhost:7474 and sign in with username `neo4j` and password `skillpath-dev`. Run `MATCH (n) RETURN labels(n), n LIMIT 25;` to inspect graph nodes, or `MATCH (a)-[r]->(b) RETURN a, r, b LIMIT 50;` to view graph relationships.
+
+To stop the app while keeping database contents, run `stop.bat` (or `docker compose down`). `clean-all.bat` removes the local databases and their saved data.
 
 **While you develop:** edit files in `backend/app` or `frontend/src`; the API and the web page reload by themselves.
 If Neo4j ever fails to load, the API still starts with an in-memory copy of the graph and `/api/health` shows
@@ -49,17 +65,17 @@ Without a token GitHub allows 60 requests an hour (about 2 imports); put a token
 ## Demo mode (supervisor demos)
 
 Set `SEED_DEMO=true` before `docker compose up` only for supervisor demos (PowerShell: `$env:SEED_DEMO="true"; docker compose up`).
-The default build is the **real system**: it loads every CGU-approved dataset (below) and wipes demo rows on start.
+The default build loads the project's curated datasets (below) and wipes demo rows on start.
 Demo mode only adds a **synthetic demo dataset** (`data/demo/`, see its README) on top, for screenshots:
 
 | Real data (loaded in every build) | Demo extras (SEED_DEMO=true only) |
 |---|---|
 | ESCO v1.2.0 skills/occupations, O*NET 30.3 job evidence, GeoNames LK postal areas | — |
-| 51 CGU-approved prerequisite edges (`data/curated/prerequisites.csv`) | — |
-| 109 CGU-approved learning resources (`data/curated/learning_resources.csv`) | a few extra public resources not in the curated list |
-| 10 CGU-approved target careers + ESCO–O*NET mapping | — |
+| 51 prerequisite edges (`data/curated/prerequisites.csv`) | — |
+| 197 learning resources (`data/curated/learning_resources.csv`) | a few extra public resources not in the curated list |
+| 10 target careers + ESCO–O*NET mapping | — |
 | Students' own GitHub / LinkedIn / certificates | 6 fictional students: offline GitHub profiles `demo-nimal` … `demo-dilan`, pasted-LinkedIn text, SAMPLE certificate PDFs |
-| Reviewed LKR salary records (none collected yet: the CGU adds them in Review) | 90 synthetic records labelled "SYNTHETIC DEMO" (the UI shows a "demo figures" badge) |
+| LKR salary records (none collected yet) | 90 synthetic records labelled "SYNTHETIC DEMO" (the UI shows a "demo figures" badge) |
 | University SMTP | Mailpit catches every OTP e-mail: http://localhost:18025 |
 | Department list | 3 FoC department names (confirm the official names) |
 | Annotated student text | `student_annotations_demo.csv` (auto-labelled) to test `convert_annotations.py` and training |
@@ -139,15 +155,10 @@ span-to-ESCO hit@k plus skill-set P/R/F1 ("all gold" and "in-scope gold"). Repor
 
 * `data/reference/` — unchanged, versioned subsets of ESCO v1.2.0, O*NET 30.3, GeoNames LK, SkillSpan TECH
   (see `data/reference/ATTRIBUTION.md` for licences and required credits).
-* `data/curated/` — project-created evidence, **approved by the Career Guidance Unit (11 December 2026)** except the 88 project-approved resources noted below. Approved rows load as
-  approved and reach students straight away: `target_careers.csv` (10 careers), `esco_onet_mapping.csv` (career → related
-  O*NET occupation), `prerequisites.csv` (51 learn-before edges that order every roadmap), `learning_resources.csv`.
-  Anything students or staff add later in the app (suggested resources, salary records, new edges) still goes through
-  the CGU Review queue. `salary_evidence_to_collect.csv` and `local_demand_evidence_to_collect.csv` are still empty:
-  no job-title salary figures are shown until real records are added.
-* `data/curated/learning_resources.csv` — 197 resources for 147 skills: 109 CGU-approved, and 88 approved by the project team on
-  14 December 2026 (not yet reviewed by the CGU). All load as approved. Re-running the
-  loader approves any copy an older database still holds as pending. Check the links on your PC:
+* `data/curated/` — project-maintained career data: 10 target careers, their ESCO–O*NET mapping, 51 prerequisite edges,
+  and learning resources. `salary_evidence_to_collect.csv` and `local_demand_evidence_to_collect.csv` are currently empty,
+  so job-title salary figures are not available.
+* `data/curated/learning_resources.csv` — 197 resources for 147 skills. The startup loader imports these records into PostgreSQL. Check the links on your PC:
   `docker compose exec backend python -m scripts.check_resource_links --write` (sets `page_checked` for working links),
   then `docker compose exec backend python -m scripts.load_reference_data --only postgres` to load new rows.
   A blank `price` means "not checked", and the app then shows no price instead of "Free".
@@ -161,4 +172,4 @@ span-to-ESCO hit@k plus skill-set P/R/F1 ("all gold" and "in-scope gold"). Repor
 * Student annotations contain personal data: they are git-ignored and must stay on university storage.
 
 ## Scope switches
-* `ENABLE_CSSI=false` until the supervisor approves the CSSI formula and data (`services/salary.py`).
+* `ENABLE_CSSI=false` by default; enable it only after configuring the CSSI formula and data (`services/salary.py`).
