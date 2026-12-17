@@ -101,7 +101,8 @@ class Neo4jGraphStore:
         if edges:
             self._run(
                 """UNWIND $edges AS e
-                   MATCH (a:Skill {uri: e[0]}), (b:Skill {uri: e[1]})
+                   MATCH (a:Skill {uri: e[0]})
+                   MATCH (b:Skill {uri: e[1]})
                    MERGE (a)-[:PREREQUISITE_OF {scope: e[2]}]->(b)""",
                 edges=[list(e) for e in edges],
             )

@@ -1,0 +1,70 @@
+# SkillPath LK - production stack. Setup: deploy/README.md
+#   docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build
+# Differences from docker-compose.yml (development): built web app served by Caddy with HTTPS, no code
+# reloading, no demo data, no Mailpit, databases not reachable from outside, passwords from deploy/.env.
+name: skillpath-lk-prod
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: skillpath
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_DB: skillpath
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skillpath"]
+      interval: 5s
+      retries: 30
+
+  neo4j:
+    image: neo4j:5-community
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in deploy/.env}
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 512M
+    volumes: [neo4jdata:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_AUTH#neo4j/}\" 'RETURN 1' || exit 1"]
+      interval: 10s
+      start_period: 30s
+      retries: 30
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: [deploy/.env]
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: postgresql+psycopg://skillpath:${POSTGRES_PASSWORD}@postgres:5432/skillpath
+      GRAPH_BACKEND: neo4j
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD}
+      REFERENCE_DIR: /data/reference
+      CURATED_DIR: /data/curated
+      SEED_DEMO: "false"
+      SHOW_DEMO_SALARIES: "false"
+    volumes:
+      - ./data:/data:ro
+      - ./ml/models:/ml/models:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+      neo4j: { condition: service_healthy }
+    command: ["sh", "-c", "tr -d '\\r' < /app/scripts/start-backend.sh | sh"]
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: [caddy_data:/data, caddy_config:/config]
+    depends_on: [backend]
+
+volumes:
+  pgdata:
+  neo4jdata:
+  caddy_data:
+  caddy_config:

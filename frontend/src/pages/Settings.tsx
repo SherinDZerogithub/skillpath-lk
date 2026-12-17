@@ -6,7 +6,7 @@ import { AVATAR, AvatarColour, Icon, LoadError, PageHeader, Spinner, Switch, use
 
 type Profile = { email: string; full_name: string | null; github_username: string | null; target_occupation_uri: string | null;
   postal_code: string | null; postal_area_label: string | null; research_consent: boolean; research_consent_at: string | null; research_consent_version: string | null;
-  avatar_colour: AvatarColour | null; department: string | null; faculty: string | null;
+  avatar_colour: AvatarColour | null; department: string | null; faculty: string | null; department_id: number | null;
   skills: { skill_uri: string; label: string; source: string }[] };
 
 const SECTIONS = [
@@ -108,21 +108,26 @@ function SaveBar({ changed, busy, invalid, onDiscard }: { changed: boolean; busy
 function ProfileSection({ p, me, careers, onSaved }: { p: Profile; me: { email: string; role: string }; careers: Career[]; onSaved: () => void }) {
   const toast = useToast();
   const [prefs, setPrefs] = usePrefs();
-  const initial = { full_name: p.full_name ?? "", github_username: p.github_username ?? "", target_occupation_uri: p.target_occupation_uri ?? "" };
+  const initial = { full_name: p.full_name ?? "", github_username: p.github_username ?? "", target_occupation_uri: p.target_occupation_uri ?? "",
+    department_id: p.department_id == null ? "" : String(p.department_id) };
   const [f, setF] = useState(initial);
   const [busy, setBusy] = useState(false);
+  const [departments, setDepartments] = useState<{ id: number; name: string; faculty: string }[]>([]);
+  useEffect(() => { api<{ id: number; name: string; faculty: string }[]>("/profile/departments").then(setDepartments).catch(() => {}); }, []);
   useEffect(() => setF(initial), [p]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const name = f.full_name.trim();
   const gh = cleanGithubUser(f.github_username);
   const ghInvalid = gh !== "" && !isValidGithubUser(gh);
-  const changed = name !== initial.full_name.trim() || gh !== initial.github_username || f.target_occupation_uri !== initial.target_occupation_uri;
+  const changed = name !== initial.full_name.trim() || gh !== initial.github_username || f.target_occupation_uri !== initial.target_occupation_uri
+    || f.department_id !== initial.department_id;
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     try {
-      await api("/profile", { method: "PATCH", json: { full_name: name || null, github_username: gh || null, target_occupation_uri: f.target_occupation_uri || null } });
+      await api("/profile", { method: "PATCH", json: { full_name: name || null, github_username: gh || null, target_occupation_uri: f.target_occupation_uri || null,
+        department_id: f.department_id ? Number(f.department_id) : null } });
       toast("Profile saved");
       onSaved();
     } catch (err) { toast((err as Error).message, "error"); }
@@ -182,6 +187,12 @@ function ProfileSection({ p, me, careers, onSaved }: { p: Profile; me: { email: 
             <select className="input" value={f.target_occupation_uri} onChange={(e) => setF({ ...f, target_occupation_uri: e.target.value })}>
               <option value="">No goal yet</option>
               {careers.map((c) => <option key={c.uri} value={c.uri}>{c.display_name}</option>)}
+            </select>
+          </Field>
+          <Field label="Department" hint="Shown with your first name on peer sessions. Ask the IT Admin if yours is missing.">
+            <select className="input" value={f.department_id} onChange={(e) => setF({ ...f, department_id: e.target.value })}>
+              <option value="">Not set</option>
+              {departments.map((d) => <option key={d.id} value={String(d.id)}>{d.name} ({d.faculty})</option>)}
             </select>
           </Field>
         </div>

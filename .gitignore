@@ -17,3 +17,5 @@ frontend/*.tsbuildinfo
 mobile/dist-check/
 .expo/
 *.patch
+# production secrets
+deploy/.env

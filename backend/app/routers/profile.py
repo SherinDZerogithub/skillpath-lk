@@ -56,6 +56,7 @@ class ProfileUpdate(BaseModel):
     postal_code: str | None = Field(default=None, pattern=r"^\d{5}$")   # Sri Lankan postal codes have 5 digits
     research_consent: bool | None = None
     avatar_colour: str | None = Field(default=None, pattern="^(sun|brand|hib|leaf|sky)$")
+    department_id: int | None = None   # shown to other students on peer-session cards
 
     @field_validator("full_name", "github_username", "postal_code", "target_occupation_uri", "riasec_code", mode="before")
     @classmethod
@@ -116,12 +117,20 @@ def get_profile(user: User = Depends(current_user), db: Session = Depends(get_db
         "research_consent": p.research_consent, "avatar_colour": p.avatar_colour,
         "research_consent_at": p.research_consent_at, "research_consent_version": p.research_consent_version,
         "department": department.name if department else None, "faculty": department.faculty if department else None,
+        "department_id": user.department_id,
         "skills": [{"skill_uri": s.skill_uri, "label": labels[s.skill_uri].label if s.skill_uri in labels else s.skill_uri,
                     "source": s.source.value, "origin": "roadmap" if s.source == SkillSource.manual and s.evidence_text == ROADMAP_EVIDENCE
                     else "typed" if s.source == SkillSource.manual else s.source.value,
                     "confirmed": s.confirmed, "evidence_text": s.evidence_text}
                    for s in skills],
     }
+
+
+@router.get("/departments")
+def departments(_user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Departments a student can choose on their profile (managed by the IT Admin)."""
+    return [{"id": d.id, "name": d.name, "faculty": d.faculty}
+            for d in db.scalars(select(Department).order_by(Department.faculty, Department.name))]
 
 
 @router.patch("")
@@ -135,6 +144,11 @@ def update_profile(body: ProfileUpdate, user: User = Depends(current_user), db: 
     if data.get("target_occupation_uri") and graph.occupation(data["target_occupation_uri"]) is None:
         raise HTTPException(422, "Unknown career. Pick one from the careers list.")
     postal_changed = "postal_code" in data and data["postal_code"] != p.postal_code
+    if "department_id" in data:
+        department_id = data.pop("department_id")
+        if department_id is not None and db.get(Department, department_id) is None:
+            raise HTTPException(422, "Unknown department. Pick one from the list.")
+        user.department_id = department_id
     if "full_name" in data:
         user.full_name = data.pop("full_name")
     if "research_consent" in data:

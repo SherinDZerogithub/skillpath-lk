@@ -11,7 +11,7 @@ type HistoryRow = { id: number; kind: string; status: string; summary: string; r
 const val = (v: unknown) => v == null || v === "" ? "—" : String(v);
 const lkr = (v: unknown) => v == null ? "—" : `Rs. ${Number(v).toLocaleString("en-LK")}`;
 
-export default function Review() {
+export default function Review({ embedded = false }: { embedded?: boolean }) {
   const [q, setQ] = useState<Queue | null>(null);
   const [tab, setTab] = useState<Tab>("prerequisites");
   const [err, setErr] = useState("");
@@ -78,10 +78,10 @@ export default function Review() {
     const key = `${kind}:${id}`;
     setConfirm({ key, action: { kind, id, status, outcome, listingId, reason: reasons[key]?.trim() ?? "" } });
   };
-  if (loading && !q) return <div className="space-y-4"><PageHeader title="CGU review" subtitle="Review items before they reach students." /><div role="status" aria-label="Loading review queue" className="card animate-pulse space-y-4">{[0,1,2].map((i) => <div key={i} className="space-y-2 border-b border-ink/10 pb-4"><div className="h-5 w-1/3 rounded bg-ink/10"/><div className="h-4 w-2/3 rounded bg-ink/10"/><div className="h-10 w-full rounded bg-ink/5"/></div>)}</div></div>;
-  if (!q) return <div className="space-y-4"><PageHeader title="CGU review" subtitle="Review items before they reach students." />{err && <div className="rounded-2xl bg-hib-50 p-3 text-sm text-hib-700" role="alert">{err}</div>}<button className="btn" onClick={() => { setLoading(true); load(); }}>Retry</button></div>;
+  if (loading && !q) return <div className="space-y-4">{!embedded && <PageHeader title="CGU review" subtitle="Review items before they reach students." />}<div role="status" aria-label="Loading review queue" className="card animate-pulse space-y-4">{[0,1,2].map((i) => <div key={i} className="space-y-2 border-b border-ink/10 pb-4"><div className="h-5 w-1/3 rounded bg-ink/10"/><div className="h-4 w-2/3 rounded bg-ink/10"/><div className="h-10 w-full rounded bg-ink/5"/></div>)}</div></div>;
+  if (!q) return <div className="space-y-4">{!embedded && <PageHeader title="CGU review" subtitle="Review items before they reach students." />}{err && <div className="rounded-2xl bg-hib-50 p-3 text-sm text-hib-700" role="alert">{err}</div>}<button className="btn" onClick={() => { setLoading(true); load(); }}>Retry</button></div>;
   return <div className="space-y-4">
-    <PageHeader title="CGU review" subtitle="Approve or reject submissions before they reach students." />
+    {!embedded && <PageHeader title="CGU review" subtitle="Approve or reject submissions before they reach students." />}
     {err && <p className="rounded-2xl bg-hib-50 p-3 text-sm text-hib-700" role="alert">{err}</p>}
     <div role="tablist" aria-label="CGU review queues" className="flex flex-wrap gap-2">{(["prerequisites", "salaries", "resources", "reports", "history"] as Tab[]).map((kind) => <button key={kind} role="tab" aria-selected={tab === kind} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === kind ? "bg-ink text-white" : "bg-white text-ink/65 ring-1 ring-ink/10"}`} onClick={() => setTab(kind)}>{kind === "prerequisites" ? "Prerequisites" : kind === "salaries" ? "Salaries" : kind === "resources" ? "Resources" : kind === "reports" ? "Reports" : "Recent decisions"}{kind !== "history" && <span className="ml-2 rounded-full bg-paper px-2 py-0.5 text-xs text-ink">{q[kind].length}</span>}</button>)}</div>
     {tab !== "history" && <section className="card">
@@ -107,6 +107,6 @@ export default function Review() {
         </div> : <div className="mt-3 flex flex-wrap gap-2">{kind === "reports" ? <><button className="btn" onClick={() => openConfirm(kind, Number(r.id), undefined, "actioned", r.listing_id ?? undefined)}>{r.listing_id ? "Hide listing" : "Mark handled"}</button><button className="btn-ghost" onClick={() => openConfirm(kind, Number(r.id), undefined, "dismissed")}>No action needed</button></> : <><button className="btn" onClick={() => openConfirm(kind, Number(r.id), "approved")}>Approve</button><button className="btn-ghost" onClick={() => openConfirm(kind, Number(r.id), "rejected")}>Reject</button></>}</div>}
       </article>})}
     </section>}
-    {tab === "history" && <section className="card"><h2 className="h1 mb-3">Recent decisions</h2>{history.length ? history.map((item) => <div key={item.id} className="border-t border-ink/8 py-3 text-sm"><p><b className="capitalize">{item.status}</b> · {item.summary}</p><p className="text-xs text-ink/55">{item.reviewer_name}{item.created_at ? ` · ${new Date(item.created_at).toLocaleString()}` : ""}{item.reason ? ` · ${item.reason}` : ""}</p></div>) : <p className="text-sm text-ink/55">No review decisions yet.</p>}</section>}
+    {tab === "history" && <section className="card"><h2 className="h1 mb-3">Recent decisions</h2>{history.length ? history.map((item) => <div key={item.id} className="border-t border-ink/8 py-3 text-sm"><p><b className={`capitalize ${item.status === "withdrawn" ? "text-hib-700" : ""}`}>{item.status}</b> · {item.summary}</p><p className="text-xs text-ink/55">{item.reviewer_name}{item.created_at ? ` · ${new Date(item.created_at).toLocaleString()}` : ""}{item.reason ? ` · ${item.reason}` : ""}</p></div>) : <p className="text-sm text-ink/55">No review decisions yet.</p>}</section>}
   </div>;
 }

@@ -83,8 +83,8 @@ Demo mode only adds a **synthetic demo dataset** (`data/demo/`, see its README) 
 Demo sign-ins: `demo.nimal@sjp.ac.lk` (student), `demo.cgu@sjp.ac.lk` (CGU reviewer), `demo.itadmin@sjp.ac.lk` (IT admin);
 the code arrives in Mailpit. A yellow banner shows while any demo record is loaded.
 
-To make yourself a CGU reviewer for testing, sign in as `demo.itadmin@sjp.ac.lk` and use the IT Admin API at /docs, or run
-`docker compose exec postgres psql -U skillpath -c "UPDATE users SET role='cgu' WHERE email='you@sjp.ac.lk';"`.
+To make yourself a CGU reviewer for testing, sign in as `demo.itadmin@sjp.ac.lk` and use **IT admin → Users**, or run
+`docker compose exec backend python -m scripts.set_role you@sjp.ac.lk cgu`.
 
 * Refresh demo records: `dev-tools/reset-demo.bat` replaces demo records without touching real records.
 * Remove all demo records: `docker compose exec backend python -m scripts.seed_demo --wipe`
@@ -171,16 +171,22 @@ span-to-ESCO hit@k plus skill-set P/R/F1 ("all gold" and "in-scope gold"). Repor
 * `data/reference/external_sources.csv` — register of downloaded external sources with versions and hashes.
 * Student annotations contain personal data: they are git-ignored and must stay on university storage.
 
-## Before a production deployment
+## Staff panels
 
-The Docker setup above is for development: it uses fixed local passwords and reloads code on every change. For a
-server, set at least these in `backend/.env` (the API refuses to start with `ENVIRONMENT=production` until the first
-two are set):
+* **IT admin** (menu item for IT Admin accounts): overview, users (search, change role, deactivate), departments
+  (add, rename, delete empty ones) and an activity log of staff actions.
+* **CGU panel** (menu item for CGU accounts): overview of what is waiting, the review queue, **Add content**
+  (salary records, learning resources, prerequisites), **Published** (search and withdraw what students see) and
+  **Peer listings** (hide or restore listings). A second CGU member must approve anything a CGU member adds.
+* The first IT Admin is created on the command line, because only an IT Admin can change roles:
+  `docker compose exec backend python -m scripts.set_role you@sjp.ac.lk it_admin` (also `cgu` or `student`).
 
-* `JWT_SECRET`: a random value of 32 or more characters (`python -c "import secrets; print(secrets.token_urlsafe(48))"`).
-* `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`: the university mail server for sign-in codes.
-* `CORS_ORIGINS`: the web app's address, e.g. `["https://skillpath.example.lk"]`.
-* New PostgreSQL and Neo4j passwords (also in `docker-compose.yml`), and `SEED_DEMO=false`.
+## Publishing it
+
+`docker-compose.yml` is for development: fixed local passwords, code reloading, demo data and Mailpit.
+For a real server use `docker-compose.prod.yml` and follow **[deploy/README.md](deploy/README.md)**: HTTPS, private
+passwords, the first staff accounts, backups, updates and the mobile APK. In production the API refuses to start
+without a 32+ character `JWT_SECRET` and an `SMTP_HOST`.
 
 Sign-in is limited to 5 codes per e-mail address every 15 minutes (`OTP_MAX_REQUESTS`), and 5 guesses per code.
 

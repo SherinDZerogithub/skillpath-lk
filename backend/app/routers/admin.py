@@ -4,11 +4,11 @@
 * IT Admin - manages accounts, roles and departments. IT Admin cannot approve career content, and CGU
              cannot change roles, so the responsibilities stay separated.
 """
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, HttpUrl, model_validator
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -276,6 +276,8 @@ def hide_listing(listing_id: int, body: HideListingIn | None = None, user: User 
     listing = db.get(Listing, listing_id)
     if listing is None:
         raise HTTPException(404, "Not found")
+    if listing.status == ListingStatus.hidden:
+        return {"ok": True}   # already hidden (e.g. a second report on it): nothing to change
     listing.status = ListingStatus.hidden
     reason = body.reason.strip()[:500] if body and body.reason else ""
     audit(db, user, "moderation.hide_listing", str(listing_id), reason or None)
@@ -300,7 +302,19 @@ class RoleIn(BaseModel):
 
 @it.get("/users")
 def users(db: Session = Depends(get_db)):
-    return [{"id": u.id, "email": u.email, "role": u.role.value, "active": u.is_active} for u in db.scalars(select(User))]
+    rows = db.execute(select(User, Department.name).outerjoin(Department, Department.id == User.department_id)
+                      .order_by(User.role, User.email)).all()
+    return [{"id": u.id, "email": u.email, "full_name": u.full_name, "role": u.role.value, "active": u.is_active,
+             "department": department, "is_demo": u.is_demo,
+             "created_at": u.created_at.isoformat() if u.created_at else None} for u, department in rows]
+
+
+@it.get("/departments")
+def list_departments(db: Session = Depends(get_db)):
+    counts = dict(db.execute(select(User.department_id, func.count(User.id)).where(User.department_id.is_not(None))
+                             .group_by(User.department_id)).all())
+    return [{"id": d.id, "name": d.name, "faculty": d.faculty, "members": counts.get(d.id, 0)}
+            for d in db.scalars(select(Department).order_by(Department.faculty, Department.name))]
 
 
 LAST_IT_ADMIN = "This is the last active IT admin account."
@@ -363,3 +377,181 @@ def add_department(name: str = Query(min_length=1, max_length=200), faculty: str
         db.rollback()
         raise HTTPException(409, "A department with that name already exists.")
     return {"id": d.id}
+
+
+# ---------- CGU panel: published content, withdrawals, listings, overview ----------
+
+class Withdraw(BaseModel):
+    reason: str = Field(min_length=3, max_length=500)
+
+
+@cgu.get("/overview")
+def cgu_overview(db: Session = Depends(get_db)):
+    """Counts for the CGU panel's front page."""
+    def count(model, *where):
+        return db.scalar(select(func.count()).select_from(model).where(*where)) or 0
+    pending, approved = ReviewStatus.pending, ReviewStatus.approved
+    return {
+        "pending": {"prerequisites": count(PrerequisiteReview, PrerequisiteReview.review_status == pending),
+                    "salaries": count(SalaryObservation, SalaryObservation.review_status == pending),
+                    "resources": count(LearningResource, LearningResource.review_status == pending),
+                    "reports": count(Report, Report.status == "open")},
+        "published": {"prerequisites": count(PrerequisiteReview, PrerequisiteReview.review_status == approved),
+                      "salaries": count(SalaryObservation, SalaryObservation.review_status == approved,
+                                        SalaryObservation.is_demo.is_(False)),
+                      "resources": count(LearningResource, LearningResource.review_status == approved)},
+        "listings": {"active": count(Listing, Listing.status == ListingStatus.active),
+                     "hidden": count(Listing, Listing.status == ListingStatus.hidden)},
+    }
+
+
+@cgu.get("/content/{kind}")
+def published_content(kind: str, q: str | None = None, limit: int = 200, db: Session = Depends(get_db),
+                      graph: GraphStore = Depends(get_graph)):
+    """Approved items students can see, newest review first, so CGU staff can check and withdraw them."""
+    model = MODELS.get(kind)
+    if model is None:
+        raise HTTPException(404, "Unknown content type")
+    limit = max(1, min(limit, 500))
+    rows = db.scalars(select(model).where(model.review_status == ReviewStatus.approved)
+                      .order_by(model.reviewed_at.desc().nulls_last(), model.id.desc())).all()
+    out = []
+    needle = (q or "").strip().lower()
+    for row in rows:
+        r = row_dict(row)
+        if kind == "prerequisites":
+            first, second = graph.skill(row.prerequisite_skill_uri), graph.skill(row.dependent_skill_uri)
+            occ = graph.occupation(row.scope) if row.scope != "global" else None
+            r["summary"] = f"{first.label if first else row.prerequisite_skill_uri} → {second.label if second else row.dependent_skill_uri}"
+            r["detail"] = "All careers" if row.scope == "global" else (occ.display_name if occ else row.scope)
+        elif kind == "salaries":
+            occ = graph.occupation(row.occupation_uri)
+            r["summary"] = f"{row.job_title} · {occ.display_name if occ else row.occupation_uri}"
+            r["detail"] = f"{row.experience_level} · {row.source_name}"
+        else:
+            skill = graph.skill(row.skill_uri)
+            r["summary"] = row.title
+            r["detail"] = f"{skill.label if skill else row.skill_uri} · {row.provider}"
+        if needle and needle not in (r["summary"] + " " + r["detail"]).lower():
+            continue
+        out.append(r)
+        if len(out) >= limit:
+            break
+    return out
+
+
+@cgu.post("/{kind}/{item_id}/withdraw")
+def withdraw(kind: str, item_id: int, body: Withdraw, user: User = Depends(require_role(Role.cgu)),
+             db: Session = Depends(get_db), graph: GraphStore = Depends(get_graph)):
+    """Take an approved item away from students (outdated salary, dead link, wrong prerequisite).
+    It becomes 'rejected', so it stays on record and can't be re-imported silently."""
+    model = MODELS.get(kind)
+    if model is None:
+        raise HTTPException(404, "Unknown content type")
+    row = db.scalar(select(model).where(model.id == item_id).with_for_update())
+    if row is None:
+        raise HTTPException(404, "Not found")
+    if row.review_status != ReviewStatus.approved:
+        raise HTTPException(409, "Only published items can be withdrawn.")
+    row.review_status, row.reviewer_id, row.reviewed_at = ReviewStatus.rejected, user.id, datetime.now(timezone.utc)
+    audit(db, user, f"review.{kind}", str(item_id), f"withdrawn | {body.reason.strip()}")
+    db.flush()
+    if kind == "prerequisites":
+        sync_prerequisites(db, graph)   # removing an edge can't create a cycle
+    db.commit()
+    return {"ok": True}
+
+
+@cgu.get("/listings")
+def moderated_listings(status: str = Query("hidden", pattern="^(hidden|active|closed)$"), db: Session = Depends(get_db),
+                       graph: GraphStore = Depends(get_graph)):
+    rows = db.execute(select(Listing, User).join(User, User.id == Listing.tutor_id).where(Listing.status == ListingStatus(status))
+                      .order_by(Listing.created_at.desc(), Listing.id.desc()).limit(300)).all()
+    labels = graph.skills({l.skill_uri for l, _ in rows})
+    open_reports = dict(db.execute(select(Report.listing_id, func.count(Report.id)).where(Report.status == "open")
+                                   .group_by(Report.listing_id)).all())
+    hide_reasons = {log.target: log.detail for log in db.scalars(
+        select(AuditLog).where(AuditLog.action == "moderation.hide_listing").order_by(AuditLog.id))}
+    return [{"id": l.id, "title": l.title, "description": l.description, "mode": l.mode, "area_label": l.area_label,
+             "skill_label": labels[l.skill_uri].label if l.skill_uri in labels else l.skill_uri,
+             "tutor_name": u.full_name or u.email, "tutor_email": u.email, "status": l.status.value,
+             "created_at": l.created_at.isoformat() if l.created_at else None,
+             "open_reports": open_reports.get(l.id, 0), "hide_reason": hide_reasons.get(str(l.id))} for l, u in rows]
+
+
+@cgu.post("/listings/{listing_id}/unhide")
+def unhide_listing(listing_id: int, user: User = Depends(require_role(Role.cgu)), db: Session = Depends(get_db)):
+    listing = db.get(Listing, listing_id)
+    if listing is None:
+        raise HTTPException(404, "Not found")
+    if listing.status != ListingStatus.hidden:
+        raise HTTPException(409, "This listing is not hidden.")
+    listing.status = ListingStatus.closed   # the tutor reopens it themselves when they're ready
+    audit(db, user, "moderation.unhide_listing", str(listing_id))
+    db.commit()
+    return {"ok": True}
+
+
+# ---------- IT Admin panel: overview, departments, activity log ----------
+
+@it.get("/overview")
+def it_overview(db: Session = Depends(get_db)):
+    by_role = dict(db.execute(select(User.role, func.count(User.id)).group_by(User.role)).all())
+    week_ago = datetime.now(timezone.utc) - timedelta(days=7)
+    return {
+        "users": db.scalar(select(func.count(User.id))) or 0,
+        "active": db.scalar(select(func.count(User.id)).where(User.is_active.is_(True))) or 0,
+        "by_role": {r.value: by_role.get(r, 0) for r in Role},
+        "new_this_week": db.scalar(select(func.count(User.id)).where(User.created_at >= week_ago)) or 0,
+        "demo_users": db.scalar(select(func.count(User.id)).where(User.is_demo.is_(True))) or 0,
+        "departments": db.scalar(select(func.count(Department.id))) or 0,
+        "listings": db.scalar(select(func.count(Listing.id))) or 0,
+    }
+
+
+class DepartmentPatch(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    faculty: str | None = Field(default=None, min_length=1, max_length=200)
+
+
+@it.patch("/departments/{department_id}")
+def rename_department(department_id: int, body: DepartmentPatch, actor: User = Depends(require_role(Role.it_admin)),
+                      db: Session = Depends(get_db)):
+    d = db.get(Department, department_id)
+    if d is None:
+        raise HTTPException(404, "Not found")
+    for key, value in body.model_dump(exclude_unset=True, exclude_none=True).items():
+        setattr(d, key, value.strip())
+    audit(db, actor, "department.update", str(department_id), f"{d.name} | {d.faculty}")
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "A department with that name already exists.")
+    return {"ok": True}
+
+
+@it.delete("/departments/{department_id}")
+def delete_department(department_id: int, actor: User = Depends(require_role(Role.it_admin)), db: Session = Depends(get_db)):
+    d = db.get(Department, department_id)
+    if d is None:
+        raise HTTPException(404, "Not found")
+    if db.scalar(select(func.count(User.id)).where(User.department_id == department_id)):
+        raise HTTPException(409, "People still belong to this department. Move them first.")
+    audit(db, actor, "department.delete", str(department_id), d.name)
+    db.delete(d)
+    db.commit()
+    return {"ok": True}
+
+
+@it.get("/audit")
+def audit_log(limit: int = 100, action: str | None = None, db: Session = Depends(get_db)):
+    """Recent staff actions (role changes, reviews, moderation), newest first."""
+    limit = max(1, min(limit, 500))
+    query = select(AuditLog, User.email).outerjoin(User, User.id == AuditLog.actor_id)
+    if action:
+        query = query.where(AuditLog.action.like(f"{action}%"))
+    rows = db.execute(query.order_by(AuditLog.created_at.desc(), AuditLog.id.desc()).limit(limit)).all()
+    return [{"id": log.id, "action": log.action, "target": log.target, "detail": log.detail,
+             "actor": email or ("command line" if log.actor_id is None else "deleted user"),
+             "created_at": log.created_at.isoformat() if log.created_at else None} for log, email in rows]

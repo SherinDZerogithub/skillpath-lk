@@ -1,14 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { api, ApiError, getToken, onUnauthorized, setToken } from "./api";
-import { AVATAR, AvatarColour, AppSplash, Icon, Logo, ToastProvider, usePrefs } from "./ui";
+import { AVATAR, AvatarColour, AppSplash, Icon, Logo, Spinner, ToastProvider, usePrefs } from "./ui";
 import Login from "./pages/Login";
 import Profile from "./pages/Profile";
 import Careers from "./pages/Careers";
 import Roadmap from "./pages/Roadmap";
 import Marketplace from "./pages/Marketplace";
-import Review from "./pages/Review";
 import Settings from "./pages/Settings";
+// Staff-only pages load on demand, so students never download them.
+const CguPanel = lazy(() => import("./pages/CguPanel"));
+const Admin = lazy(() => import("./pages/Admin"));
 
 type Me = { id: number; email: string; full_name: string | null; role: "student" | "cgu" | "it_admin" };
 
@@ -54,7 +56,7 @@ export default function App() {
   useEffect(() => onUnauthorized(() => {
     if (!startupCheck.current) return;
     const current = location.pathname + location.search;
-    const knownRoutes = ["/profile", "/careers", "/roadmap", "/marketplace", "/settings", "/review"];
+    const knownRoutes = ["/profile", "/careers", "/roadmap", "/marketplace", "/settings", "/review", "/admin"];
     setReturnTo(knownRoutes.includes(location.pathname) ? current : "/profile");
     signOut();
     setSessionExpired(true);
@@ -98,7 +100,8 @@ export default function App() {
   if (startupError) return <AppSplash error onRetry={() => { void load().catch(() => {}); }} />;
   if (!me) return <ToastProvider><Login onSignedIn={load} sessionExpired={sessionExpired} returnTo={returnTo} /></ToastProvider>;
 
-  const nav = me.role === "cgu" ? [...NAV, { to: "/review", label: "CGU review", icon: "review" } as const] : NAV;
+  const nav = me.role === "cgu" ? [...NAV, { to: "/review", label: "CGU panel", icon: "review" } as const]
+    : me.role === "it_admin" ? [...NAV, { to: "/admin", label: "IT admin", icon: "shield" } as const] : NAV;
   return (
     <ToastProvider>
       <header className="sticky top-0 z-30 border-b border-ink/8 bg-white/85 backdrop-blur-md">
@@ -151,7 +154,8 @@ export default function App() {
           <Route path="/roadmap" element={<Roadmap />} />
           <Route path="/marketplace" element={<Marketplace />} />
           <Route path="/settings" element={<Settings me={me} onAccountChanged={load} onSignOut={signOut} />} />
-          {me.role === "cgu" && <Route path="/review" element={<Review />} />}
+          {me.role === "cgu" && <Route path="/review" element={<Suspense fallback={<StaffLoading />}><CguPanel /></Suspense>} />}
+          {me.role === "it_admin" && <Route path="/admin" element={<Suspense fallback={<StaffLoading />}><Admin meId={me.id} /></Suspense>} />}
           <Route path="*" element={<Navigate to="/profile" replace />} />
         </Routes>
       </Page>
@@ -199,6 +203,10 @@ function PeerNotifications() {
       </NavLink>)}</div>}
     </div>}
   </div>;
+}
+
+function StaffLoading() {
+  return <div role="status" className="card flex items-center gap-2 text-sm text-ink/60"><Spinner /> Loading…</div>;
 }
 
 function Page({ children }: { children: React.ReactNode }) {

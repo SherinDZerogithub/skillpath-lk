@@ -13,7 +13,7 @@ else
   export GRAPH_BACKEND=memory
 fi
 
-if [ "$SEED_DEMO" = "true" ]; then
+if [ "$SEED_DEMO" = "true" ] && [ "$ENVIRONMENT" != "production" ]; then
   export ALLOW_DEMO_GITHUB=true
   python -m scripts.seed_demo --if-empty
   echo "== Demo data: ON"
@@ -23,5 +23,9 @@ else
   echo "== Demo data: OFF (wiped)"
 fi
 
+if [ "$ENVIRONMENT" = "production" ]; then
+  echo "== API starting (production, ${WEB_WORKERS:-3} workers)"
+  exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers "${WEB_WORKERS:-3}" --proxy-headers --forwarded-allow-ips='*'
+fi
 echo "== API starting on http://localhost:8000 (docs at /docs)"
 exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir app
