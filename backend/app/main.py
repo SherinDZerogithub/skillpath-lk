@@ -12,6 +12,7 @@ from .routers import admin, auth, careers, marketplace, profile
 
 logging.basicConfig(level=logging.INFO)
 settings = get_settings()
+settings.check_production()
 
 log = logging.getLogger("skillpath")
 

@@ -226,6 +226,7 @@ function RoadmapView({ uri, onSnack, focusSkill, initialOptional, scrollRef }: {
             <Row key={d.uri} style={{ backgroundColor: colors.haveSoft, borderRadius: 8, padding: 10, justifyContent: 'space-between' }}>
               <Text style={{ flex: 1, fontWeight: '600', color: colors.text }}>{d.label}</Text>
               <Button small variant="ghost" title="Mark not done" loading={saving.has(d.uri)}
+                // eslint-disable-next-line react-hooks/refs -- request() reads refs only when pressed, not during render
                 accessibilityLabel={`Mark ${d.label} not done`} onPress={() => request(d.uri, d.label, 'in_progress')} />
             </Row>
           ))}

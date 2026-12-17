@@ -42,6 +42,7 @@ def init_db() -> None:
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS postgis"))
         Base.metadata.create_all(conn)
         # until Alembic is added
+        conn.execute(text("ALTER TABLE otp_codes ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT now()"))
         conn.execute(text("ALTER TABLE student_profiles ADD COLUMN IF NOT EXISTS avatar_colour VARCHAR(10)"))
         conn.execute(text("ALTER TABLE student_profiles ADD COLUMN IF NOT EXISTS research_consent_at TIMESTAMPTZ NULL"))
         conn.execute(text("ALTER TABLE student_profiles ADD COLUMN IF NOT EXISTS research_consent_version VARCHAR(20) NULL"))

@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 
 import * as Api from '@/api/endpoints';
@@ -32,7 +32,11 @@ function Browse({ allowPaid }: { allowPaid: boolean }) {
   const location = useQuery({ queryKey: ['marketplace-location'], queryFn: Api.marketplaceLocation });
   const [skill, setSkill] = useState<Skill | null>(null);
   const [maxPrice, setMaxPrice] = useState('');
-  const [km, setKm] = useState<number | undefined>(undefined);
+  const [chosenKm, setKm] = useState<number | undefined>(undefined);
+  // Same rule as web: without a usable postal code the backend ignores within_km, so the chips are off and
+  // the filter counts as Anywhere rather than looking applied.
+  const distanceOff = !!location.data && location.data.status !== 'ok';
+  const km = distanceOff ? undefined : chosenKm;
   const [showFilters, setShowFilters] = useState(false);
   const [paymentInfo, setPaymentInfo] = useState<number | null>(null);
   const parsedMaxPrice = parsePrice(maxPrice);
@@ -45,12 +49,6 @@ function Browse({ allowPaid }: { allowPaid: boolean }) {
       return rows;
     },
   });
-  // Same rule as web: without a usable postal code the backend ignores within_km, so the chips are off and
-  // any earlier choice goes back to Anywhere rather than looking applied.
-  const distanceOff = !!location.data && location.data.status !== 'ok';
-  useEffect(() => {
-    if (distanceOff) setKm(undefined);
-  }, [distanceOff]);
 
   return (
     <View style={{ gap: 12 }}>

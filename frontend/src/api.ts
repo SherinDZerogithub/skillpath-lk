@@ -41,9 +41,23 @@ export async function api<T = any>(path: string, opts: RequestInit & { json?: un
   }
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}));
-    throw new ApiError(typeof detail.detail === "string" ? detail.detail : `Request failed (${res.status})`, res.status, detail);
+    throw new ApiError(errorMessage(detail.detail) ?? `Request failed (${res.status})`, res.status, detail);
   }
   return res.json();
+}
+
+/** FastAPI sends a string for our own errors, and a list of field problems for invalid input (422). */
+function errorMessage(detail: unknown): string | undefined {
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail) && detail.length) {
+    const first = detail[0] as { msg?: unknown; loc?: unknown };
+    if (typeof first?.msg === "string") {
+      const field = Array.isArray(first.loc) ? first.loc[first.loc.length - 1] : undefined;
+      const msg = first.msg.replace(/^Value error, /, "");
+      return typeof field === "string" && field !== "body" ? `${field.replace(/_/g, " ")}: ${msg}` : msg;
+    }
+  }
+  return undefined;
 }
 
 export const qs = (o: Record<string, string | number | boolean | undefined>) =>

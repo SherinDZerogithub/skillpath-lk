@@ -94,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [signOut, pathname]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- restores the saved session once at start-up
     void checkSavedSession();
   }, [checkSavedSession]);
 

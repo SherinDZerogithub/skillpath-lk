@@ -6,9 +6,10 @@
 """
 from datetime import date, datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field, HttpUrl
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field, HttpUrl, model_validator
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..db import get_db
@@ -19,6 +20,7 @@ from ..models import (
     SalaryObservation, SessionRequest, User,
 )
 from ..security import require_role
+from .marketplace import public_name
 
 cgu = APIRouter(prefix="/cgu", tags=["cgu"], dependencies=[Depends(require_role(Role.cgu))])
 it = APIRouter(prefix="/it-admin", tags=["it-admin"], dependencies=[Depends(require_role(Role.it_admin))])
@@ -38,37 +40,48 @@ def audit(db: Session, actor: User, action: str, target: str, detail: str = ""):
     db.add(AuditLog(actor_id=actor.id, action=action, target=target, detail=detail))
 
 
+# Field limits match the database columns, so bad input is a 422 instead of a database error (500).
 class PrerequisiteIn(BaseModel):
-    prerequisite_skill_uri: str
-    dependent_skill_uri: str
-    scope: str = "global"
+    prerequisite_skill_uri: str = Field(max_length=300)
+    dependent_skill_uri: str = Field(max_length=300)
+    scope: str = Field(default="global", max_length=300)   # "global" or a target occupation URI
     evidence_url: HttpUrl
-    evidence_location: str
-    rationale: str
+    evidence_location: str = Field(max_length=200)
+    rationale: str = Field(max_length=4000)
 
 
 class SalaryIn(BaseModel):
-    occupation_uri: str
-    job_title: str
-    experience_level: str
-    min_lkr: float | None = None
-    max_lkr: float | None = None
-    period: str = "month"
-    gross_or_net: str = "gross"
+    occupation_uri: str = Field(max_length=300)
+    job_title: str = Field(min_length=1, max_length=200)
+    experience_level: str = Field(pattern="^(entry|mid|senior)$")
+    min_lkr: float | None = Field(default=None, ge=0, le=9_999_999_999)
+    max_lkr: float | None = Field(default=None, ge=0, le=9_999_999_999)
+    period: str = Field(default="month", pattern="^(month|year)$")
+    gross_or_net: str = Field(default="gross", pattern="^(gross|net)$")
     observation_date: date
-    location: str | None = None
-    source_name: str
+    location: str | None = Field(default=None, max_length=100)
+    source_name: str = Field(min_length=1, max_length=200)
     source_url: HttpUrl
-    method: str
+    method: str = Field(pattern="^(job_ad|official_statistic|survey|other)$")
+
+    @model_validator(mode="after")
+    def _range(self):
+        if self.min_lkr is None and self.max_lkr is None:
+            raise ValueError("Give a minimum or a maximum salary")
+        if self.min_lkr is not None and self.max_lkr is not None and self.min_lkr > self.max_lkr:
+            raise ValueError("The minimum salary is higher than the maximum")
+        if self.observation_date > date.today():
+            raise ValueError("The observation date is in the future")
+        return self
 
 
 class ResourceIn(BaseModel):
-    title: str
-    provider: str
+    title: str = Field(min_length=1, max_length=300)
+    provider: str = Field(min_length=1, max_length=200)
     url: HttpUrl
-    skill_uri: str
+    skill_uri: str = Field(max_length=300)
     is_local: bool = False
-    cost_lkr: float | None = None
+    cost_lkr: float | None = Field(default=None, ge=0, le=9_999_999_999)
     page_checked: date | None = None
 
 
@@ -98,9 +111,18 @@ def propose_prerequisite(body: PrerequisiteIn, user: User = Depends(require_role
     for uri in (body.prerequisite_skill_uri, body.dependent_skill_uri):
         if graph.skill(uri) is None:
             raise HTTPException(404, f"Unknown ESCO skill {uri}")
-    row = PrerequisiteReview(**{**body.model_dump(), "evidence_url": str(body.evidence_url)}, proposed_by=user.id, submitted_by=user.id)
+    if body.scope != "global" and graph.occupation(body.scope) is None:
+        raise HTTPException(404, "Unknown career scope: use \"global\" or a career's ESCO URI")
+    evidence_url = str(body.evidence_url)
+    if len(evidence_url) > 500:
+        raise HTTPException(422, "Evidence link must be 500 characters or fewer")
+    row = PrerequisiteReview(**{**body.model_dump(), "evidence_url": evidence_url}, proposed_by=user.id, submitted_by=user.id)
     db.add(row)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "This prerequisite has already been proposed for that scope.")
     return {"id": row.id}
 
 
@@ -140,7 +162,7 @@ def review_queue(db: Session = Depends(get_db), graph: GraphStore = Depends(get_
         tutor = db.get(User, listing.tutor_id) if listing else None
         reporter = db.get(User, r["reporter_id"])
         r.update(listing_id=listing_id, listing_title=listing.title if listing else None,
-                 tutor_public_name=(tutor.full_name or "A SkillPath tutor").split()[0] if tutor else None,
+                 tutor_public_name=public_name(tutor) if tutor else None,
                  message_body=message.body if message and not message.deleted else None,
                  reporter_name=(reporter.full_name or reporter.email) if reporter else None)
     return {
@@ -218,23 +240,35 @@ def decide(kind: str, item_id: int, body: Decision, user: User = Depends(require
 
 
 @cgu.post("/salaries")
-def add_salary(body: SalaryIn, user: User = Depends(require_role(Role.cgu)), db: Session = Depends(get_db)):
-    row = SalaryObservation(**{**body.model_dump(), "source_url": str(body.source_url)}, submitted_by=user.id)
+def add_salary(body: SalaryIn, user: User = Depends(require_role(Role.cgu)), db: Session = Depends(get_db),
+               graph: GraphStore = Depends(get_graph)):
+    if graph.occupation(body.occupation_uri) is None:
+        raise HTTPException(404, "Unknown occupation")
+    source_url = str(body.source_url)
+    if len(source_url) > 500:
+        raise HTTPException(422, "Source link must be 500 characters or fewer")
+    row = SalaryObservation(**{**body.model_dump(), "source_url": source_url}, submitted_by=user.id)
     db.add(row)
     db.commit()
     return {"id": row.id}
 
 
 @cgu.post("/resources")
-def add_resource(body: ResourceIn, user: User = Depends(require_role(Role.cgu)), db: Session = Depends(get_db)):
-    row = LearningResource(**{**body.model_dump(), "url": str(body.url)}, submitted_by=user.id)
+def add_resource(body: ResourceIn, user: User = Depends(require_role(Role.cgu)), db: Session = Depends(get_db),
+                 graph: GraphStore = Depends(get_graph)):
+    if graph.skill(body.skill_uri) is None:
+        raise HTTPException(404, "Unknown ESCO skill")
+    url = str(body.url)
+    if len(url) > 500:
+        raise HTTPException(422, "Resource link must be 500 characters or fewer")
+    row = LearningResource(**{**body.model_dump(), "url": url}, submitted_by=user.id)
     db.add(row)
     db.commit()
     return {"id": row.id}
 
 
 class HideListingIn(BaseModel):
-    reason: str | None = None
+    reason: str | None = Field(default=None, max_length=500)
 
 
 @cgu.post("/listings/{listing_id}/hide")
@@ -319,8 +353,13 @@ def set_active(user_id: int, active: bool, actor: User = Depends(require_role(Ro
 
 
 @it.post("/departments")
-def add_department(name: str, faculty: str, db: Session = Depends(get_db)):
-    d = Department(name=name, faculty=faculty)
+def add_department(name: str = Query(min_length=1, max_length=200), faculty: str = Query(min_length=1, max_length=200),
+                   db: Session = Depends(get_db)):
+    d = Department(name=name.strip(), faculty=faculty.strip())
     db.add(d)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "A department with that name already exists.")
     return {"id": d.id}

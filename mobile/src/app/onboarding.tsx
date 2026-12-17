@@ -66,12 +66,14 @@ export default function Onboarding() {
   useEffect(() => {
     const p = profile.data;
     if (!p) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fills empty fields from the saved profile; never overwrites typing
     setName((n) => n || p.full_name || '');
     setTarget((t) => t ?? p.target_occupation_uri);
     setPostal((x) => x || p.postal_code || '');
   }, [profile.data]);
   useEffect(() => {
     // Consent only counts for the current information sheet version.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- consent follows the server until the student touches it
     if (!consentTouched) setConsent(hasCurrentConsent(profile.data, config.data));
   }, [profile.data, config.data, consentTouched]);
 

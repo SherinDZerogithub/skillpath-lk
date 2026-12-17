@@ -41,9 +41,9 @@ def _public_people(db: Session, user_ids: set[int]):
 
 
 class ListingIn(BaseModel):
-    skill_uri: str
-    title: str = Field(max_length=200)
-    description: str = Field(max_length=4000)
+    skill_uri: str = Field(max_length=300)
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(min_length=1, max_length=4000)
     price_lkr: float = Field(ge=0, le=100000)
     mode: str = Field(pattern="^(online|in_person|both)$")
 
@@ -239,10 +239,11 @@ def search_listings(response: Response, skill_uri: str | None = None, max_price_
         here = _point_of(me)
         dist = ST_Distance(Listing.area, here)
         q = q.add_columns(dist.label("distance_m"))
+        # Online-only sessions work at any distance, so a distance filter never hides them.
         if within_km is not None and session_mode != "online":
-            q = q.where(ST_DWithin(Listing.area, here, within_km * 1000))
+            q = q.where(or_(Listing.mode == "online", ST_DWithin(Listing.area, here, within_km * 1000)))
         if more_than_km is not None and session_mode != "online":
-            q = q.where(ST_Distance(Listing.area, here) > more_than_km * 1000)
+            q = q.where(or_(Listing.mode == "online", ST_Distance(Listing.area, here) > more_than_km * 1000))
         q = q.order_by(dist.asc().nulls_last())
     rows = db.execute(q.limit(100)).all()
     return _listings_out(db, graph, [(r[0], r[1] if dist is not None and len(r) > 1 else None) for r in rows])
@@ -364,7 +365,9 @@ def _request_for_participant(db: Session, request_id: int, user: User) -> tuple[
 def my_requests(user: User = Depends(current_user), db: Session = Depends(get_db)):
     rows = db.execute(select(SessionRequest, Listing).join(Listing, Listing.id == SessionRequest.listing_id).where(
         or_(SessionRequest.learner_id == user.id, Listing.tutor_id == user.id))).all()
-    newest = dict(db.execute(select(Message.request_id, func.max(Message.id)).group_by(Message.request_id)).all())
+    request_ids = [r.id for r, _ in rows]
+    newest = dict(db.execute(select(Message.request_id, func.max(Message.id)).where(Message.request_id.in_(request_ids))
+                             .group_by(Message.request_id)).all()) if request_ids else {}
     other_ids = {l.tutor_id if r.learner_id == user.id else r.learner_id for r, l in rows}
     people = _public_people(db, other_ids)
     return [{"id": r.id, "listing_id": l.id, "listing_title": l.title, "status": r.status.value,
@@ -436,6 +439,15 @@ def send_message(request_id: int, body: MessageIn, user: User = Depends(current_
 def report(body: ReportIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
     if not (body.listing_id or body.message_id):
         raise HTTPException(400, "Say what you are reporting")
+    if body.listing_id is not None:
+        listing = db.get(Listing, body.listing_id)
+        if listing is None:
+            raise HTTPException(404, "Listing not found")
+    if body.message_id is not None:
+        message = db.get(Message, body.message_id)
+        if message is None:
+            raise HTTPException(404, "Message not found")
+        _request_for_participant(db, message.request_id, user)   # only people in the conversation can report it
     r = Report(reporter_id=user.id, **body.model_dump())
     db.add(r)
     db.commit()

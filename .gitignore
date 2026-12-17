@@ -12,3 +12,8 @@ data/curated/student_annotations_to_collect.csv
 data/curated/student_annotations.jsonl
 logs.txt
 data/external/
+# build output and editor/tool state
+frontend/*.tsbuildinfo
+mobile/dist-check/
+.expo/
+*.patch

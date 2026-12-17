@@ -142,7 +142,10 @@ def github_documents(username: str, token: str | None = None, max_repos: int = 1
         return _cache[key][1]
     docs = _fetch_github(username, token, max_repos, client)
     if client is None:
-        _cache[key] = (time.time(), docs)
+        now = time.time()
+        for k in [k for k, (at, _) in _cache.items() if now - at >= CACHE_SECONDS]:
+            del _cache[k]   # keep the cache from growing for ever on a long-running server
+        _cache[key] = (now, docs)
     return docs
 
 
@@ -231,8 +234,9 @@ def linkedin_documents(filename: str, data: bytes) -> list[SourceDocument]:
                     base = info.filename.rsplit("/", 1)[-1].lower()
                     if base in LINKEDIN_EXPORT_FILES and info.file_size <= MAX_MEMBER:
                         members[base] = z.read(info)
-        except zipfile.BadZipFile:
-            raise ValueError("That ZIP file is damaged. Download your LinkedIn data again.")
+        except (zipfile.BadZipFile, zipfile.LargeZipFile, NotImplementedError, RuntimeError, EOFError, OSError) as e:
+            # damaged, password-protected or unsupported-compression archives: a 400, not a 500
+            raise ValueError("That ZIP file is damaged or locked. Download your LinkedIn data again.") from e
     elif name.endswith(".csv"):
         base = name.rsplit("/", 1)[-1].rsplit("\\", 1)[-1]
         members[base if base in LINKEDIN_EXPORT_FILES else "skills.csv"] = data[:MAX_MEMBER]

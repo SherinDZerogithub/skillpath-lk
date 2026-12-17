@@ -46,7 +46,7 @@ export function useLevelUpCelebration(lv: ReturnType<typeof useLevel>, onLevelUp
   const { user } = useAuth();
   const handled = useRef<string | null>(null);
   const cb = useRef(onLevelUp);
-  cb.current = onLevelUp;
+  useEffect(() => { cb.current = onLevelUp; }, [onLevelUp]);   // declared first, so it runs before the effect below
   const userId = user?.id;
   const { index, name } = lv.level;
   useEffect(() => {

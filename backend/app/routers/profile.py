@@ -51,13 +51,13 @@ class ProfileUpdate(BaseModel):
     full_name: str | None = Field(default=None, max_length=200)
     # Just the username: "@serini", "https://github.com/serini" or "serini/" are rejected, not stored.
     github_username: str | None = Field(default=None, max_length=39, pattern=GITHUB_USERNAME_PATTERN)
-    target_occupation_uri: str | None = None
-    riasec_code: str | None = None
+    target_occupation_uri: str | None = Field(default=None, max_length=300)
+    riasec_code: str | None = Field(default=None, pattern="^[RIASEC]{1,6}$")   # Holland code from onboarding, e.g. "ICR"
     postal_code: str | None = Field(default=None, pattern=r"^\d{5}$")   # Sri Lankan postal codes have 5 digits
     research_consent: bool | None = None
     avatar_colour: str | None = Field(default=None, pattern="^(sun|brand|hib|leaf|sky)$")
 
-    @field_validator("full_name", "github_username", "postal_code", mode="before")
+    @field_validator("full_name", "github_username", "postal_code", "target_occupation_uri", "riasec_code", mode="before")
     @classmethod
     def blank_is_none(cls, v):
         """Trim, and treat an empty value as None, so clearing a field still works."""
@@ -67,14 +67,14 @@ class ProfileUpdate(BaseModel):
 
 
 class SkillIn(BaseModel):
-    skill_uri: str
+    skill_uri: str = Field(max_length=300)
 
 
 class ConfirmIn(BaseModel):
-    skill_uri: str
+    skill_uri: str = Field(max_length=300)
     source: SkillSource
-    evidence_text: str | None = None
-    confidence: float | None = None
+    evidence_text: str | None = None   # trimmed to 300 characters when stored
+    confidence: float | None = Field(default=None, ge=0, le=1)
 
 
 class ConfirmManyIn(BaseModel):
@@ -82,7 +82,7 @@ class ConfirmManyIn(BaseModel):
 
 
 class LinkedInIn(BaseModel):
-    text: str
+    text: str = Field(max_length=200_000)   # only the first 50,000 characters are read
 
 
 class GitHubScanIn(BaseModel):
@@ -91,8 +91,8 @@ class GitHubScanIn(BaseModel):
 
 
 class MilestoneIn(BaseModel):
-    occupation_uri: str
-    skill_uri: str
+    occupation_uri: str = Field(max_length=300)
+    skill_uri: str = Field(max_length=300)
     status: MilestoneStatus
 
 
@@ -125,12 +125,15 @@ def get_profile(user: User = Depends(current_user), db: Session = Depends(get_db
 
 
 @router.patch("")
-def update_profile(body: ProfileUpdate, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def update_profile(body: ProfileUpdate, user: User = Depends(current_user), db: Session = Depends(get_db),
+                   graph: GraphStore = Depends(get_graph)):
     p = profile_of(db, user)
     data = body.model_dump(exclude_unset=True)
     postal_code = data.get("postal_code")
     if postal_code and not db.scalars(select(PostalLocation).where(PostalLocation.postal_code == postal_code)).first():
         raise HTTPException(422, "We don't recognise that postal code. Check it, or leave it empty.")
+    if data.get("target_occupation_uri") and graph.occupation(data["target_occupation_uri"]) is None:
+        raise HTTPException(422, "Unknown career. Pick one from the careers list.")
     postal_changed = "postal_code" in data and data["postal_code"] != p.postal_code
     if "full_name" in data:
         user.full_name = data.pop("full_name")
@@ -440,8 +443,13 @@ def milestones(occupation_uri: str, user: User = Depends(current_user), db: Sess
 
 
 @router.put("/milestones")
-def set_milestone(body: MilestoneIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def set_milestone(body: MilestoneIn, user: User = Depends(current_user), db: Session = Depends(get_db),
+                  graph: GraphStore = Depends(get_graph)):
     """Completing a milestone adds the skill to the profile, so the roadmap recalculates."""
+    if graph.occupation(body.occupation_uri) is None:
+        raise HTTPException(404, "Unknown occupation")
+    if graph.skill(body.skill_uri) is None:
+        raise HTTPException(404, "Unknown ESCO skill")
     p = profile_of(db, user)
     m = db.scalars(select(Milestone).where(Milestone.profile_id == p.id, Milestone.occupation_uri == body.occupation_uri,
                                            Milestone.skill_uri == body.skill_uri)).first()

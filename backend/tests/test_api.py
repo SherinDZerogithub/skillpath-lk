@@ -15,6 +15,10 @@ def login(client, caplog, email):
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
 
+def confirm_skill(client, headers, skill_uri):
+    assert client.post("/api/profile/skills", json={"skill_uri": skill_uri}, headers=headers).status_code == 200
+
+
 def set_role(email, role):
     from app.db import get_engine
     from app.models import Role, User
@@ -138,6 +142,7 @@ def test_account_deletion_preserves_thread_and_invalidates_token(client):
         suggestion = LearningResource(title="Suggested", provider="example.com", url="https://example.com/delete-test",
                                       skill_uri="urn:test:skill", suggested_by=removed.id, note="why")
         db.add(suggestion)
+        db.flush()   # assign suggestion.id before it is read below
         token = create_token(removed)
         peer_token = create_token(peer)
         request_id = surviving_request.id
@@ -145,7 +150,7 @@ def test_account_deletion_preserves_thread_and_invalidates_token(client):
         suggestion_id = suggestion.id
         db.commit()
     headers = {"Authorization": f"Bearer {token}"}
-    response = client.delete("/api/profile/account", headers=headers, json={"confirm": "DELETE"})
+    response = client.request("DELETE", "/api/profile/account", headers=headers, json={"confirm": "DELETE"})
     assert response.status_code == 200, response.text
     assert client.get("/api/auth/me", headers=headers).status_code == 401
     peer_headers = {"Authorization": f"Bearer {peer_token}"}
@@ -267,7 +272,9 @@ def test_roadmap_skill_origin_undo_and_preserves_imported_skill(client, caplog, 
         "occupation_uri": occ, "skill_uri": skill, "status": "in_progress"})
     assert undone.status_code == 200
     gap1 = client.get("/api/careers/gap", params={"occupation_uri": occ}, headers=h).json()
-    assert gap1["essential_coverage"] == gap0["essential_coverage"]
+    # The GitHub row still counts, so the skill stays covered after the roadmap row is undone.
+    assert gap1["essential_coverage"] > gap0["essential_coverage"]
+    assert skill in [x["uri"] for x in gap1["have_essential"]]
     remaining = [s for s in client.get("/api/profile", headers=h).json()["skills"] if s["skill_uri"] == skill]
     assert len(remaining) == 1 and remaining[0]["source"] == "github"
 
@@ -342,6 +349,7 @@ def test_marketplace_listing_distance_request_and_messages(client, caplog, graph
         db.commit()
     assert client.patch("/api/profile", json={"avatar_colour": "hib"}, headers=tutor).status_code == 200
     assert client.patch("/api/profile", json={"avatar_colour": "purple"}, headers=tutor).status_code == 422
+    confirm_skill(client, tutor, skill)  # listings need a confirmed profile skill
     lid = client.post("/api/marketplace/listings", headers=tutor, json={
         "skill_uri": skill, "title": "JS basics", "description": "Two sessions", "price_lkr": 500, "mode": "in_person"}).json()["id"]
     near = client.get("/api/marketplace/listings", params={"within_km": 20}, headers=learner).json()
@@ -382,6 +390,7 @@ def test_marketplace_is_free_only_by_default(client, caplog, graph, monkeypatch)
     tutor = login(client, caplog, "free-mode-tutor@sjp.ac.lk")
     learner = login(client, caplog, "free-mode-learner@sjp.ac.lk")
     skill = graph.search_skills("JavaScript")[0].uri
+    confirm_skill(client, tutor, skill)  # listings need a confirmed profile skill
     rejected = client.post("/api/marketplace/listings", headers=tutor, json={
         "skill_uri": skill, "title": "Paid JS", "description": "Basics", "price_lkr": 500, "mode": "online"})
     assert rejected.status_code == 422
@@ -412,6 +421,7 @@ def test_marketplace_my_listings_close_reopen_hidden_and_detail(client, caplog, 
     learner = login(client, caplog, "manage-learner@sjp.ac.lk")
     other = login(client, caplog, "manage-other@sjp.ac.lk")
     skill = graph.search_skills("JavaScript")[0].uri
+    confirm_skill(client, tutor, skill)  # listings need a confirmed profile skill
     lid = client.post("/api/marketplace/listings", headers=tutor, json={"skill_uri": skill, "title": "Manage me", "description": "Description", "price_lkr": 0, "mode": "online"}).json()["id"]
     assert client.get(f"/api/marketplace/listings/{lid}", headers=other).status_code == 200
     with Session(get_engine()) as db:
@@ -442,6 +452,7 @@ def test_marketplace_patch_enforces_paid_rule(client, caplog, graph, monkeypatch
     monkeypatch.setattr(get_settings(), "allow_paid_sessions", True)
     tutor = login(client, caplog, "patch-paid-tutor@sjp.ac.lk")
     skill = graph.search_skills("JavaScript")[0].uri
+    confirm_skill(client, tutor, skill)  # listings need a confirmed profile skill
     lid = client.post("/api/marketplace/listings", headers=tutor, json={"skill_uri": skill, "title": "Free", "description": "Description", "price_lkr": 0, "mode": "online"}).json()["id"]
     monkeypatch.setattr(get_settings(), "allow_paid_sessions", False)
     assert client.patch(f"/api/marketplace/listings/{lid}", headers=tutor, json={"price_lkr": 500}).status_code == 422
@@ -451,6 +462,7 @@ def test_marketplace_unnamed_tutor_uses_public_fallback(client, caplog, graph):
     tutor = login(client, caplog, "unnamedtutor@sjp.ac.lk")
     learner = login(client, caplog, "fallbacklearner@sjp.ac.lk")
     skill = graph.search_skills("JavaScript")[0].uri
+    confirm_skill(client, tutor, skill)  # listings need a confirmed profile skill
     listing_id = client.post("/api/marketplace/listings", headers=tutor, json={
         "skill_uri": skill, "title": "JS help", "description": "Basics", "price_lkr": 0, "mode": "online",
     }).json()["id"]
@@ -496,6 +508,7 @@ def test_marketplace_open_requests_are_unique_per_listing(client, caplog, graph)
     skill = graph.search_skills("JavaScript")[0].uri
     listing_ids = []
     for tutor in (tutor_one, tutor_two):
+        confirm_skill(client, tutor, skill)  # listings need a confirmed profile skill
         listing_ids.append(client.post("/api/marketplace/listings", headers=tutor, json={
             "skill_uri": skill, "title": "Git basics", "description": "Learn the basics", "price_lkr": 0,
             "mode": "online",
@@ -524,6 +537,7 @@ def test_marketplace_request_proposed_time_is_validated_and_returned(client, cap
     tutor = login(client, caplog, "proposed-time-tutor@sjp.ac.lk")
     learner = login(client, caplog, "proposed-time-learner@sjp.ac.lk")
     skill = graph.search_skills("JavaScript")[0].uri
+    confirm_skill(client, tutor, skill)  # listings need a confirmed profile skill
     lid = client.post("/api/marketplace/listings", headers=tutor, json={
         "skill_uri": skill, "title": "Proposed time", "description": "When", "price_lkr": 0, "mode": "online"}).json()["id"]
     url = f"/api/marketplace/listings/{lid}/requests"
@@ -566,6 +580,7 @@ def test_marketplace_request_status_transitions(client, caplog, graph):
     tutor = login(client, caplog, "transition-tutor@sjp.ac.lk")
     learner = login(client, caplog, "transition-learner@sjp.ac.lk")
     skill = graph.search_skills("JavaScript")[0].uri
+    confirm_skill(client, tutor, skill)  # listings need a confirmed profile skill
     lid = client.post("/api/marketplace/listings", headers=tutor, json={
         "skill_uri": skill, "title": "Transitions", "description": "Rules", "price_lkr": 0, "mode": "online"}).json()["id"]
     with Session(get_engine()) as db:
@@ -628,6 +643,7 @@ def test_marketplace_location_validation_and_distance_without_postal(client, cap
     client.patch("/api/profile", headers=tutor, json={"postal_code": "10250"})
     assert client.get("/api/marketplace/location", headers=tutor).json() == {"status": "ok", "area_label": "Nugegoda, Colombo"}
     skill = graph.search_skills("JavaScript")[0].uri
+    confirm_skill(client, tutor, skill)  # listings need a confirmed profile skill
     listing = client.post("/api/marketplace/listings", headers=tutor, json={
         "skill_uri": skill, "title": "Nearby session", "description": "Basics", "price_lkr": 0,
         "mode": "in_person"}).json()
@@ -658,6 +674,7 @@ def test_marketplace_get_one_listing(client, caplog, graph):
     client.patch("/api/profile", json={"postal_code": "10250"}, headers=tutor)    # Nugegoda
     client.patch("/api/profile", json={"postal_code": "20000"}, headers=student)  # Kandy
     skill = graph.search_skills("JavaScript")[0].uri
+    confirm_skill(client, tutor, skill)  # listings need a confirmed profile skill
     lid = client.post("/api/marketplace/listings", headers=tutor, json={
         "skill_uri": skill, "title": "Detail me", "description": "One listing", "price_lkr": 0, "mode": "in_person"}).json()["id"]
 
@@ -667,8 +684,8 @@ def test_marketplace_get_one_listing(client, caplog, graph):
     from_search = next(x for x in client.get("/api/marketplace/listings", headers=student).json() if x["id"] == lid)
     assert body == from_search
     assert set(body) == {"id", "title", "description", "price_lkr", "mode", "skill_uri", "skill_label", "area_label",
-                         "tutor", "distance_km"}
-    assert set(body["tutor"]) == {"name", "department", "avatar_colour", "sessions_completed"}
+                         "skill_profile_source", "tutor", "distance_km"}
+    assert set(body["tutor"]) == {"name", "department", "avatar_colour", "students_taught", "sessions_completed"}
     assert body["title"] == "Detail me" and body["price_lkr"] == 0 and body["mode"] == "in_person"
     assert body["skill_label"] != skill and body["area_label"] == "Nugegoda, Colombo"
     assert body["distance_km"] > 50
@@ -706,7 +723,8 @@ def test_it_admin_cannot_lock_themselves_or_everyone_out(client, caplog):
 
     from app.db import get_engine
     from app.models import User
-    from app.routers.admin import RoleIn, set_active, set_role
+    from app.routers.admin import RoleIn, set_active
+    from app.routers.admin import set_role as api_set_role
 
     h_student = login(client, caplog, "locked.student@sjp.ac.lk")
     login(client, caplog, "only.admin@sjp.ac.lk")
@@ -742,7 +760,7 @@ def test_it_admin_cannot_lock_themselves_or_everyone_out(client, caplog):
     # itself an active IT admin, so this is only reachable directly (or by a race between two admins).
     with Session(get_engine()) as db:
         actor = db.get(User, student)
-        for call in (lambda: set_active(me, False, actor, db), lambda: set_role(me, RoleIn(role="cgu"), actor, db)):
+        for call in (lambda: set_active(me, False, actor, db), lambda: api_set_role(me, RoleIn(role="cgu"), actor, db)):
             with pytest.raises(HTTPException) as e:
                 call()
             assert e.value.status_code == 409 and e.value.detail == "This is the last active IT admin account."

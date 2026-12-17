@@ -52,6 +52,7 @@ function GitHubForm({ initial, onResult }: { initial: string; onResult: (r: Extr
   const qc = useQueryClient();
   const [name, setName] = useState(initial);
   const [refresh, setRefresh] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- fills the saved username once it loads; never overwrites typing
   useEffect(() => setName((n) => n || initial), [initial]);
   const run = useMutation({
     mutationFn: () => Api.extractGithub(name.trim(), refresh),

@@ -171,5 +171,18 @@ span-to-ESCO hit@k plus skill-set P/R/F1 ("all gold" and "in-scope gold"). Repor
 * `data/reference/external_sources.csv` — register of downloaded external sources with versions and hashes.
 * Student annotations contain personal data: they are git-ignored and must stay on university storage.
 
+## Before a production deployment
+
+The Docker setup above is for development: it uses fixed local passwords and reloads code on every change. For a
+server, set at least these in `backend/.env` (the API refuses to start with `ENVIRONMENT=production` until the first
+two are set):
+
+* `JWT_SECRET`: a random value of 32 or more characters (`python -c "import secrets; print(secrets.token_urlsafe(48))"`).
+* `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`: the university mail server for sign-in codes.
+* `CORS_ORIGINS`: the web app's address, e.g. `["https://skillpath.example.lk"]`.
+* New PostgreSQL and Neo4j passwords (also in `docker-compose.yml`), and `SEED_DEMO=false`.
+
+Sign-in is limited to 5 codes per e-mail address every 15 minutes (`OTP_MAX_REQUESTS`), and 5 guesses per code.
+
 ## Scope switches
 * `ENABLE_CSSI=false` by default; enable it only after configuring the CSSI formula and data (`services/salary.py`).

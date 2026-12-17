@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import * as Api from '@/api/endpoints';
 import type { ListingMode } from '@/api/types';
@@ -20,7 +20,12 @@ export default function EditListing() {
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('0');
   const [mode, setMode] = useState<ListingMode>('online');
-  useEffect(() => { if (listing) { setTitle(listing.title); setDescription(listing.description); setPrice(String(listing.price_lkr)); setMode(listing.mode); } }, [listing]);
+  // Fill the form once per listing. A later refetch must not overwrite what the student is typing.
+  const [filledFor, setFilledFor] = useState<number | null>(null);
+  if (listing && filledFor !== listing.id) {
+    setFilledFor(listing.id);
+    setTitle(listing.title); setDescription(listing.description); setPrice(String(listing.price_lkr)); setMode(listing.mode);
+  }
   const save = useMutation({ mutationFn: () => Api.updateListing(Number(id), { title: title.trim(), description: description.trim(), ...(allowPaid ? { price_lkr: Number(price) } : {}), mode }), onSuccess: () => {
     qc.invalidateQueries({ queryKey: ['my-listings'] }); qc.invalidateQueries({ queryKey: ['listings'] }); router.back();
   } });

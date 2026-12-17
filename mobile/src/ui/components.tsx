@@ -324,7 +324,7 @@ export function Snackbar({ message, actionLabel, onAction, onDismiss, duration =
 }) {
   const insets = useSafeAreaInsets();
   const dismiss = useRef(onDismiss);
-  dismiss.current = onDismiss;
+  useEffect(() => { dismiss.current = onDismiss; }, [onDismiss]);
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(message);
     const t = setTimeout(() => dismiss.current(), duration);

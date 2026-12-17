@@ -62,8 +62,8 @@ def _number(value: str | None) -> float:
 def _top_importance(rows: list[dict], code: str) -> list[Rated]:
     hits = [r for r in rows if r["O*NET-SOC Code"] == code and r["Scale ID"] == "IM"
             and r.get("Recommend Suppress", "N") != "Y"]
-    hits.sort(key=lambda r: (-float(r["Data Value"]), r["Element Name"]))
-    return [Rated(r["Element Name"], round(float(r["Data Value"]), 2)) for r in hits[:MAX_RATED]]
+    hits.sort(key=lambda r: (-_number(r["Data Value"]), r["Element Name"]))
+    return [Rated(r["Element Name"], round(_number(r["Data Value"]), 2)) for r in hits[:MAX_RATED]]
 
 
 class OnetData:

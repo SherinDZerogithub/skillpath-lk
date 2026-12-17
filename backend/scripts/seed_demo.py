@@ -64,7 +64,11 @@ def wipe(db: Session) -> None:
                                                         SessionRequest.learner_id.in_(demo_users)))
     demo_profiles = select(StudentProfile.id).where(StudentProfile.user_id.in_(demo_users))
     from app.models import Report
-    db.execute(delete(Report).where(or_(Report.reporter_id.in_(demo_users), Report.listing_id.in_(demo_listings))))
+    demo_messages = select(Message.id).where(Message.request_id.in_(demo_requests))
+    db.execute(delete(Report).where(or_(Report.reporter_id.in_(demo_users), Report.listing_id.in_(demo_listings),
+                                        Report.message_id.in_(demo_messages))))
+    # Real reports a demo CGU account closed keep their outcome, without the reviewer.
+    db.execute(Report.__table__.update().where(Report.handled_by.in_(demo_users)).values(handled_by=None))
     db.execute(delete(Message).where(Message.request_id.in_(demo_requests)))
     db.execute(delete(SessionRequest).where(SessionRequest.id.in_(demo_requests)))
     db.execute(delete(Listing).where(Listing.id.in_(demo_listings)))
@@ -158,7 +162,7 @@ def seed(db: Session) -> dict[str, int]:
         listing = Listing(tutor_id=users[key].id, skill_uri=labels[label], title=title,
                           description=f"{title}. Demo listing by a fictional student.",
                           price_lkr=price if S.allow_paid_sessions else 0, mode=mode,
-                          area=area, area_label=f"{loc.place_name}, {loc.province}" if loc else None, is_demo=True)
+                          area=area, area_label=f"{loc.place_name}, {loc.district}" if loc else None, is_demo=True)
         db.add(listing)
         db.flush()
         listings[key] = listing

@@ -12,7 +12,11 @@ import { unreadCount, useSeenMessages } from '@/lib/seenMessages';
 import type { IconName } from '@/ui/components';
 import { colors } from '@/ui/theme';
 
-const icon = (name: IconName) => ({ color, size }: { color: ColorValue; size: number }) => <Ionicons name={name} size={size} color={typeof color === "string" ? color : undefined} />;
+const icon = (name: IconName) => {
+  const TabIcon = ({ color, size }: { color: ColorValue; size: number }) =>
+    <Ionicons name={name} size={size} color={typeof color === "string" ? color : undefined} />;
+  return TabIcon;
+};
 
 export default function TabsLayout() {
   const { user } = useAuth();

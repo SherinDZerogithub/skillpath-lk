@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     jwt_minutes: int = 60 * 8
     otp_minutes: int = 10
     otp_max_attempts: int = 5
+    otp_max_requests: int = 5  # codes one address may request per 15 minutes
     allowed_email_domains: list[str] = ["sjp.ac.lk"]  # covers *.sjp.ac.lk (e.g. students' subdomains)
     smtp_host: str | None = None  # if unset, OTPs are printed to the server log (development only)
     smtp_port: int = 587
@@ -54,6 +55,19 @@ class Settings(BaseSettings):
     research_consent_version: str = "v1"
 
     cors_origins: list[str] = ["http://localhost:5173"]
+
+    def check_production(self) -> None:
+        """Refuse to start a production server with development secrets."""
+        if self.environment != "production":
+            return
+        if self.jwt_secret in DEV_JWT_SECRETS or len(self.jwt_secret) < 32:
+            raise RuntimeError("Set JWT_SECRET to a random value of at least 32 characters before running in production "
+                               "(python -c \"import secrets; print(secrets.token_urlsafe(48))\").")
+        if not self.smtp_host:
+            raise RuntimeError("Set SMTP_HOST before running in production: sign-in codes are sent by e-mail.")
+
+
+DEV_JWT_SECRETS = {"change-me-in-.env", "change-me"}
 
 
 @lru_cache

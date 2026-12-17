@@ -47,7 +47,7 @@ services:
       SMTP_PORT: "1025"
       SMTP_STARTTLS: "false"
       SEED_DEMO: ${SEED_DEMO:-false}      # true only for supervisor demos; false wipes demo rows on start
-      SHOW_DEMO_SALARIES: ${SHOW_DEMO_SALARIES:-false}
+      SHOW_DEMO_SALARIES: ${SHOW_DEMO_SALARIES:-${SEED_DEMO:-false}}   # demo salaries follow demo mode
       WATCHFILES_FORCE_POLLING: "true"     # code reload works on Windows bind mounts
     volumes:
       - ./backend:/app     # edit code on your PC, the API reloads by itself
