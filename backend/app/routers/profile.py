@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import or_, select, update, delete
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
@@ -12,8 +12,10 @@ from ..db import get_db
 from ..graph import get_graph
 from ..graph.store import GraphStore
 from ..models import (AuditLog, Department, LearningResource, Listing, Message, Milestone, MilestoneStatus, OtpCode, PostalLocation,
-                      Report, SessionRequest, SkillSource, StudentProfile, StudentSkill, User)
+                      Report, ResearchParticipant, ResearchSample, SessionRequest, SkillSource, StudentProfile,
+                      StudentSkill, User)
 from ..security import current_user
+from . import research
 from ..services.extraction import get_extractor
 from ..services.extraction.dictionary import normalise
 from ..services.extraction.sources import (
@@ -118,6 +120,9 @@ def get_profile(user: User = Depends(current_user), db: Session = Depends(get_db
         "research_consent_at": p.research_consent_at, "research_consent_version": p.research_consent_version,
         "department": department.name if department else None, "faculty": department.faculty if department else None,
         "department_id": user.department_id,
+        "research_samples": db.scalar(select(func.count(ResearchSample.id)).join(
+            ResearchParticipant, ResearchParticipant.id == ResearchSample.participant_id)
+            .where(ResearchParticipant.user_id == user.id)) or 0,
         "skills": [{"skill_uri": s.skill_uri, "label": labels[s.skill_uri].label if s.skill_uri in labels else s.skill_uri,
                     "source": s.source.value, "origin": "roadmap" if s.source == SkillSource.manual and s.evidence_text == ROADMAP_EVIDENCE
                     else "typed" if s.source == SkillSource.manual else s.source.value,
@@ -163,6 +168,7 @@ def update_profile(body: ProfileUpdate, user: User = Depends(current_user), db: 
             p.research_consent_version = settings.research_consent_version
         elif not consent and p.research_consent:
             p.research_consent_at = None
+            research.erase_participant(db, user.id)   # withdrawing consent removes every stored research sample
     for k, v in data.items():
         setattr(p, k, v)
     if postal_changed:
@@ -220,7 +226,7 @@ class DeleteAccountIn(BaseModel):
 
 @router.delete("/account")
 def delete_account(body: DeleteAccountIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    if user.role.value in ("cgu", "it_admin"):
+    if user.role.value in ("cgu", "it_admin", "researcher"):
         raise HTTPException(403, "Staff accounts are removed by the IT Admin.")
     if body.confirm != "DELETE":
         raise HTTPException(422, "Type DELETE to confirm account removal.")
@@ -244,6 +250,7 @@ def delete_account(body: DeleteAccountIn, user: User = Depends(current_user), db
         db.execute(delete(OtpCode).where(OtpCode.email == user.email))
         db.execute(update(AuditLog).where(AuditLog.actor_id == user.id).values(actor_id=None))
         db.execute(update(LearningResource).where(LearningResource.suggested_by == user.id).values(suggested_by=None))
+        research.erase_participant(db, user.id)
         db.delete(user)
         db.commit()
     except Exception:
@@ -386,41 +393,49 @@ def extract_github(body: GitHubScanIn | None = None, user: User = Depends(curren
         raise HTTPException(502, f"GitHub answered {e.response.status_code}. Try again later.")
     except httpx.HTTPError:
         raise HTTPException(502, "Could not reach GitHub. Check the internet connection.")
+    research.capture(db, user, docs, get_extractor())
     return _suggest(docs, graph)
 
 
 @router.post("/extract/linkedin")
-def extract_linkedin(body: LinkedInIn, user: User = Depends(current_user), graph: GraphStore = Depends(get_graph)):
+def extract_linkedin(body: LinkedInIn, user: User = Depends(current_user), db: Session = Depends(get_db),
+                     graph: GraphStore = Depends(get_graph)):
     try:
-        return _suggest([linkedin_document(body.text)], graph)
+        docs = [linkedin_document(body.text)]
     except ValueError as e:
         raise HTTPException(400, str(e))
+    research.capture(db, user, docs, get_extractor())
+    return _suggest(docs, graph)
 
 
 @router.post("/extract/linkedin/file")
 async def extract_linkedin_file(file: UploadFile = File(...), user: User = Depends(current_user),
-                                graph: GraphStore = Depends(get_graph)):
+                                db: Session = Depends(get_db), graph: GraphStore = Depends(get_graph)):
     """The student's own LinkedIn data: the "Get a copy of your data" ZIP, or the profile "Save to PDF" file."""
     data = await file.read(MAX_LINKEDIN_ZIP + 1)
     if len(data) > MAX_LINKEDIN_ZIP:
         raise HTTPException(413, "File larger than 50 MB. Ask LinkedIn for only Profile, Skills, Positions, "
                                  "Certifications and Education.")
     try:
-        return _suggest(linkedin_documents(file.filename or "linkedin", data), graph)
+        docs = linkedin_documents(file.filename or "linkedin", data)
     except ValueError as e:
         raise HTTPException(400, str(e))
+    research.capture(db, user, docs, get_extractor())
+    return _suggest(docs, graph)
 
 
 @router.post("/extract/certificate")
 async def extract_certificate(file: UploadFile = File(...), user: User = Depends(current_user),
-                              graph: GraphStore = Depends(get_graph)):
+                              db: Session = Depends(get_db), graph: GraphStore = Depends(get_graph)):
     data = await file.read(MAX_UPLOAD + 1)
     if len(data) > MAX_UPLOAD:
         raise HTTPException(413, "File larger than 5 MB")
     try:
-        return _suggest([certificate_document(file.filename or "certificate", data)], graph)
+        docs = [certificate_document(file.filename or "certificate", data)]
     except ValueError as e:
         raise HTTPException(400, str(e))
+    research.capture(db, user, docs, get_extractor())
+    return _suggest(docs, graph)
 
 
 @router.post("/skills/confirm")

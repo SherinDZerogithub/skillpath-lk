@@ -11,6 +11,7 @@ import { colors } from '@/ui/theme';
 const ROLES: { value: Role; label: string }[] = [
   { value: 'student', label: 'Student' },
   { value: 'cgu', label: 'CGU' },
+  { value: 'researcher', label: 'Researcher' },
   { value: 'it_admin', label: 'IT Admin' },
 ];
 

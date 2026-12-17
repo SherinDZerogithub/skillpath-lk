@@ -178,8 +178,18 @@ span-to-ESCO hit@k plus skill-set P/R/F1 ("all gold" and "in-scope gold"). Repor
 * **CGU panel** (menu item for CGU accounts): overview of what is waiting, the review queue, **Add content**
   (salary records, learning resources, prerequisites), **Published** (search and withdraw what students see) and
   **Peer listings** (hide or restore listings). A second CGU member must approve anything a CGU member adds.
+  **Students** lists every student's department, career goal, essential-skill coverage, confirmed skills
+  (and whether they came from GitHub/LinkedIn/certificate evidence) and roadmap progress, with a detail view
+  per student. Messages, home area and imported documents are not shown.
+* **Research** (menu item for Researcher accounts, e.g. supervisors and annotators): Objective 1 data. With
+  `RESEARCH_COLLECTION=true` (only after ethics approval) and a student's current consent, each document they
+  import is stored under a code (P001…) with their name, e-mail and GitHub username removed, together with the
+  model's predictions. Researchers annotate skill spans against ESCO (or "unmapped"), a second researcher
+  reviews, and **Evaluation** shows span and skill-set precision/recall/F1 per source and split. **Export CSV**
+  gives `student_annotations_to_collect.csv` format for `ml/convert_annotations.py --input <file>`; splits are by
+  participant (70/15/15). Withdrawing consent or deleting the account deletes that student's samples.
 * The first IT Admin is created on the command line, because only an IT Admin can change roles:
-  `docker compose exec backend python -m scripts.set_role you@sjp.ac.lk it_admin` (also `cgu` or `student`).
+  `docker compose exec backend python -m scripts.set_role you@sjp.ac.lk it_admin` (also `cgu`, `researcher` or `student`).
 
 ## Publishing it
 

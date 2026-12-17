@@ -16,9 +16,10 @@ from ..db import get_db
 from ..graph import get_graph
 from ..graph.store import GraphStore
 from ..models import (
-    AuditLog, Department, LearningResource, Listing, ListingStatus, Message, PrerequisiteReview, Report, ReviewStatus, Role,
-    SalaryObservation, SessionRequest, User,
+    AuditLog, Department, LearningResource, Listing, ListingStatus, Message, Milestone, MilestoneStatus, PrerequisiteReview,
+    Report, ReviewStatus, Role, SalaryObservation, SessionRequest, SkillSource, StudentProfile, StudentSkill, User,
 )
+from ..services.gap import compare_careers, skill_gap
 from ..security import require_role
 from .marketplace import public_name
 
@@ -555,3 +556,89 @@ def audit_log(limit: int = 100, action: str | None = None, db: Session = Depends
     return [{"id": log.id, "action": log.action, "target": log.target, "detail": log.detail,
              "actor": email or ("command line" if log.actor_id is None else "deleted user"),
              "created_at": log.created_at.isoformat() if log.created_at else None} for log, email in rows]
+
+
+# ---------- CGU panel: students' career progress (read-only) ----------
+# Career guidance needs each student's goal, skills and progress. Private items stay out: messages, postal code,
+# GitHub username, consent details and research samples.
+
+def _student_rows(db: Session):
+    return db.execute(select(User, StudentProfile, Department.name)
+                      .join(StudentProfile, StudentProfile.user_id == User.id)
+                      .outerjoin(Department, Department.id == User.department_id)
+                      .where(User.role == Role.student, User.is_active.is_(True))
+                      .order_by(User.full_name.nulls_last(), User.email)).all()
+
+
+@cgu.get("/students")
+def students(q: str | None = None, department: str | None = None, db: Session = Depends(get_db),
+             graph: GraphStore = Depends(get_graph)):
+    rows = _student_rows(db)
+    pids = [p.id for _, p, _ in rows]
+    skills: dict[int, set[str]] = {}
+    sources: dict[int, set[str]] = {}
+    for pid, uri, source in db.execute(select(StudentSkill.profile_id, StudentSkill.skill_uri, StudentSkill.source)
+                                       .where(StudentSkill.profile_id.in_(pids), StudentSkill.confirmed.is_(True))).all() if pids else []:
+        skills.setdefault(pid, set()).add(uri)
+        if source != SkillSource.manual:
+            sources.setdefault(pid, set()).add(source.value)
+    done = dict(db.execute(select(Milestone.profile_id, func.count(Milestone.id))
+                           .where(Milestone.profile_id.in_(pids), Milestone.status == MilestoneStatus.completed)
+                           .group_by(Milestone.profile_id)).all()) if pids else {}
+    needle = (q or "").strip().lower()
+    occs: dict[str, object] = {}
+    out = []
+    for u, p, dept in rows:
+        if department and dept != department:
+            continue
+        name = u.full_name or u.email.split("@")[0]
+        if needle and needle not in f"{name} {u.email}".lower():
+            continue
+        uri = p.target_occupation_uri
+        if uri and uri not in occs:
+            o = graph.occupation(uri)
+            occs[uri] = (o, graph.requirements(uri).essential) if o else None
+        goal = occs.get(uri) if uri else None
+        coverage = None
+        if goal:
+            essential = goal[1]
+            coverage = round(len(essential & skills.get(p.id, set())) / len(essential), 4) if essential else 0.0
+        out.append({"id": u.id, "name": name, "email": u.email, "department": dept,
+                    "goal": (goal[0].display_name or goal[0].label) if goal else None, "coverage": coverage,
+                    "skills": len(skills.get(p.id, set())), "evidence_sources": sorted(sources.get(p.id, set())),
+                    "milestones_done": done.get(p.id, 0),
+                    "joined": u.created_at.isoformat() if u.created_at else None})
+    return out
+
+
+@cgu.get("/students/{user_id}")
+def student_detail(user_id: int, db: Session = Depends(get_db), graph: GraphStore = Depends(get_graph)):
+    u = db.get(User, user_id)
+    p = db.scalars(select(StudentProfile).where(StudentProfile.user_id == user_id)).first()
+    if u is None or p is None or u.role != Role.student:
+        raise HTTPException(404, "Student not found")
+    dept = db.get(Department, u.department_id) if u.department_id else None
+    rows = db.scalars(select(StudentSkill).where(StudentSkill.profile_id == p.id, StudentSkill.confirmed.is_(True))).all()
+    known = {r.skill_uri for r in rows}
+    by_skill: dict[str, set[str]] = {}
+    for r in rows:
+        by_skill.setdefault(r.skill_uri, set()).add(r.source.value)
+    labels = graph.skills(known)
+    occ = graph.occupation(p.target_occupation_uri) if p.target_occupation_uri else None
+    gap = skill_gap(graph, occ.uri, known) if occ else None
+    missing_labels = graph.skills(set(gap.missing_essential)) if gap else {}
+    milestones = db.scalars(select(Milestone).where(Milestone.profile_id == p.id, Milestone.occupation_uri == (occ.uri if occ else ""))).all()
+    targets = [o.uri for o in graph.occupations(targets_only=True)]
+    top = compare_careers(graph, known, targets)[:3]
+    return {
+        "id": u.id, "name": u.full_name or u.email.split("@")[0], "email": u.email,
+        "department": dept.name if dept else None, "interests": p.riasec_code,
+        "joined": u.created_at.isoformat() if u.created_at else None,
+        "goal": {"name": occ.display_name or occ.label, "coverage": gap.essential_coverage,
+                 "have": len(gap.have_essential), "missing": sorted((missing_labels[m].label if m in missing_labels else m)
+                                                                    for m in gap.missing_essential)} if occ else None,
+        "milestones": {s: sum(m.status.value == s for m in milestones) for s in ("not_started", "in_progress", "completed")},
+        "skills": sorted(({"label": labels[k].label if k in labels else k, "sources": sorted(v)} for k, v in by_skill.items()),
+                         key=lambda x: x["label"].lower()),
+        "best_matches": [{"name": graph.occupation(r.occupation_uri).display_name or graph.occupation(r.occupation_uri).label, "coverage": r.essential_coverage} for r in top],
+    }

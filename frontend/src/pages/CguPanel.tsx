@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { api, Career, Skill } from "../api";
+import { api, Career, qs, Skill } from "../api";
 import { ExternalLink, Icon, LoadError, PageHeader, Spinner, useToast } from "../ui";
 import Review from "./Review";
 
-type Section = "overview" | "queue" | "add" | "published" | "listings";
+type Section = "overview" | "students" | "queue" | "add" | "published" | "listings";
 type Kind = "prerequisites" | "salaries" | "resources";
 type Overview = {
   pending: Record<Kind | "reports", number>;
@@ -14,8 +14,9 @@ type Published = Record<string, any> & { id: number; summary: string; detail: st
 type ModeratedListing = { id: number; title: string; description: string; mode: string; area_label: string | null; skill_label: string;
   tutor_name: string; tutor_email: string; status: string; created_at: string | null; open_reports: number; hide_reason: string | null };
 
-const SECTIONS: { id: Section; label: string; icon: "grid" | "review" | "plus" | "layers" | "peers" }[] = [
+const SECTIONS: { id: Section; label: string; icon: "grid" | "review" | "plus" | "layers" | "peers" | "user" }[] = [
   { id: "overview", label: "Overview", icon: "grid" },
+  { id: "students", label: "Students", icon: "user" },
   { id: "queue", label: "Review queue", icon: "review" },
   { id: "add", label: "Add content", icon: "plus" },
   { id: "published", label: "Published", icon: "layers" },
@@ -28,7 +29,7 @@ export default function CguPanel() {
   const [section, setSection] = useState<Section>("overview");
   return (
     <div className="space-y-5">
-      <PageHeader title="CGU panel" subtitle="Review and publish career content, add local evidence, and keep peer sessions safe." />
+      <PageHeader title="CGU panel" subtitle="Follow students' career progress, review and publish career content, add local evidence, and keep peer sessions safe." />
       <div role="tablist" aria-label="CGU panel sections" className="flex flex-wrap gap-2">
         {SECTIONS.map((s) => (
           <button key={s.id} role="tab" aria-selected={section === s.id} onClick={() => setSection(s.id)}
@@ -38,6 +39,7 @@ export default function CguPanel() {
         ))}
       </div>
       {section === "overview" && <OverviewSection onOpen={setSection} />}
+      {section === "students" && <StudentsSection />}
       {section === "queue" && <Review embedded />}
       {section === "add" && <AddSection onAdded={() => setSection("queue")} />}
       {section === "published" && <PublishedSection />}
@@ -405,5 +407,120 @@ function ListingsSection() {
         </ul>
       )}
     </section>
+  );
+}
+
+/* ------------------------------------------------------------- students */
+
+type StudentRow = { id: number; name: string; email: string; department: string | null; goal: string | null; coverage: number | null;
+  skills: number; evidence_sources: string[]; milestones_done: number; joined: string | null };
+type StudentDetail = { id: number; name: string; email: string; department: string | null; interests: string | null; joined: string | null;
+  goal: { name: string; coverage: number; have: number; missing: string[] } | null;
+  milestones: Record<"not_started" | "in_progress" | "completed", number>;
+  skills: { label: string; sources: string[] }[]; best_matches: { name: string; coverage: number }[] };
+
+const pct = (v: number | null | undefined) => (v == null ? "—" : `${Math.round(v * 100)}%`);
+
+function StudentsSection() {
+  const [q, setQ] = useState("");
+  const [department, setDepartment] = useState("");
+  const [departments, setDepartments] = useState<{ id: number; name: string }[]>([]);
+  const [rows, setRows] = useState<StudentRow[] | null>(null);
+  const [error, setError] = useState("");
+  const [open, setOpen] = useState<number | null>(null);
+  useEffect(() => { api<{ id: number; name: string }[]>("/profile/departments").then(setDepartments).catch(() => {}); }, []);
+  const load = () => {
+    setRows(null);
+    return api<StudentRow[]>(`/cgu/students${qs({ q: q.trim(), department })}`).then((r) => { setRows(r); setError(""); }).catch((e) => setError(e.message));
+  };
+  useEffect(() => { const t = setTimeout(() => void load(), 250); return () => clearTimeout(t); }, [q, department]); // eslint-disable-line react-hooks/exhaustive-deps
+  const withGoal = rows?.filter((r) => r.goal).length ?? 0;
+  return (
+    <section className="card space-y-4">
+      <div className="flex flex-wrap items-end gap-3">
+        <input aria-label="Search students" className="input w-full max-w-xs" placeholder="Search by name or e-mail…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select aria-label="Department" className="input w-auto" value={department} onChange={(e) => setDepartment(e.target.value)}>
+          <option value="">All departments</option>
+          {departments.map((d) => <option key={d.id} value={d.name}>{d.name}</option>)}
+        </select>
+        {rows && <p className="ml-auto text-xs text-ink/55">{rows.length} student{rows.length === 1 ? "" : "s"} · {withGoal} with a career goal</p>}
+      </div>
+      <p className="text-xs text-ink/55">Career progress only, for guidance conversations. Messages, home area and imported documents are not shown here.</p>
+      {error ? <LoadError message={error} onRetry={() => void load()} /> : !rows ? <p className="flex items-center gap-2 text-sm text-ink/60"><Spinner /> Loading…</p>
+        : rows.length === 0 ? <p className="py-4 text-sm text-ink/55">No students{q || department ? " match" : " yet"}.</p> : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="text-xs text-ink/55">
+              <tr><th className="py-2 pr-3">Student</th><th className="pr-3">Department</th><th className="pr-3">Career goal</th>
+                <th className="pr-3">Essential skills</th><th className="pr-3">Confirmed skills</th><th className="pr-3">Roadmap steps done</th><th /></tr>
+            </thead>
+            <tbody className="divide-y divide-ink/8">
+              {rows.map((r) => (
+                <tr key={r.id} className="align-top">
+                  <td className="py-2.5 pr-3"><p className="font-semibold">{r.name}</p><p className="text-xs text-ink/55">{r.email}</p></td>
+                  <td className="pr-3">{r.department ?? <span className="text-ink/45">Not set</span>}</td>
+                  <td className="pr-3">{r.goal ?? <span className="text-ink/45">Not chosen</span>}</td>
+                  <td className="pr-3">{r.goal ? <span className="font-semibold">{pct(r.coverage)}</span> : "—"}</td>
+                  <td className="pr-3">{r.skills}{r.evidence_sources.length > 0 && <span className="block text-xs text-ink/55">from {r.evidence_sources.join(", ")}</span>}</td>
+                  <td className="pr-3">{r.milestones_done}</td>
+                  <td><button className="btn-ghost" onClick={() => setOpen(r.id)}>View</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {open !== null && <StudentDialog id={open} onClose={() => setOpen(null)} />}
+    </section>
+  );
+}
+
+function StudentDialog({ id, onClose }: { id: number; onClose: () => void }) {
+  const [d, setD] = useState<StudentDetail | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => { api<StudentDetail>(`/cgu/students/${id}`).then(setD).catch((e) => setError(e.message)); }, [id]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Student progress" className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4" onClick={onClose}>
+      <div className="card max-h-[85vh] w-full max-w-2xl space-y-4 overflow-auto" onClick={(e) => e.stopPropagation()}>
+        {error ? <p className="text-sm text-hib-700">{error}</p> : !d ? <p className="flex items-center gap-2 text-sm text-ink/60"><Spinner /> Loading…</p> : (
+          <>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="h1">{d.name}</h2>
+                <p className="text-sm text-ink/60">{d.email} · {d.department ?? "Department not set"}{d.interests ? ` · interests ${d.interests}` : ""}</p>
+              </div>
+              <button className="btn-ghost" onClick={onClose} aria-label="Close"><Icon name="x" className="h-4 w-4" /></button>
+            </div>
+            {d.goal ? (
+              <div className="rounded-xl bg-paper p-3 text-sm">
+                <p><b>Goal: {d.goal.name}</b> — {pct(d.goal.coverage)} of essential skills ({d.goal.have} of {d.goal.have + d.goal.missing.length})</p>
+                <p className="mt-1 text-xs text-ink/60">Roadmap: {d.milestones.completed} done · {d.milestones.in_progress} in progress · {d.milestones.not_started} not started</p>
+                {d.goal.missing.length > 0 && <p className="mt-2 text-xs"><b>Still missing:</b> {d.goal.missing.slice(0, 25).join(", ")}{d.goal.missing.length > 25 ? ` and ${d.goal.missing.length - 25} more` : ""}</p>}
+              </div>
+            ) : <p className="rounded-xl bg-paper p-3 text-sm">No career goal chosen yet.</p>}
+            {d.best_matches.length > 0 && (
+              <p className="text-sm"><b>Closest careers by current skills:</b> {d.best_matches.map((m) => `${m.name} (${pct(m.coverage)})`).join(" · ")}</p>
+            )}
+            <div>
+              <p className="text-sm font-semibold">Confirmed skills ({d.skills.length})</p>
+              {d.skills.length === 0 ? <p className="text-sm text-ink/55">None yet.</p> : (
+                <ul className="mt-2 flex flex-wrap gap-1.5">
+                  {d.skills.map((s) => (
+                    <li key={s.label} className="rounded-full bg-white px-2.5 py-1 text-xs ring-1 ring-ink/10" title={`Source: ${s.sources.join(", ")}`}>
+                      {s.label}{s.sources.some((x) => x !== "manual") && <span className="ml-1 text-brand-700">✓ evidence</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
   );
 }

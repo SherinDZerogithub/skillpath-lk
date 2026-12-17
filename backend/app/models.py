@@ -9,7 +9,7 @@ from datetime import date, datetime
 
 from geoalchemy2 import Geography
 from sqlalchemy import (
-    Boolean, Date, DateTime, Enum, Float, ForeignKey, Integer, Numeric, String, Text, UniqueConstraint, func,
+    JSON, Boolean, Date, DateTime, Enum, Float, ForeignKey, Integer, Numeric, String, Text, UniqueConstraint, func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -20,6 +20,7 @@ class Role(str, enum.Enum):
     student = "student"
     cgu = "cgu"            # Career Guidance Unit: career content review + marketplace moderation
     it_admin = "it_admin"  # IT Administration: accounts, infrastructure, technical settings
+    researcher = "researcher"  # project researcher / supervisor: pseudonymous research samples and annotation
 
 
 class ReviewStatus(str, enum.Enum):
@@ -280,4 +281,41 @@ class AuditLog(Base):
     action: Mapped[str] = mapped_column(String(100))
     target: Mapped[str | None] = mapped_column(String(300))
     detail: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# ---------- Objective 1 research data: consented, pseudonymous extraction samples ----------
+
+class ResearchParticipant(Base):
+    """Links a consenting student to a pseudonym (P001...). Only this table knows who a participant is;
+    researchers see the code only. Deleted (with every sample) when consent is withdrawn or the account goes."""
+    __tablename__ = "research_participants"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True)
+    code: Mapped[str] = mapped_column(String(20), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ResearchSample(Base):
+    """One document a consenting student imported (GitHub README, LinkedIn text, certificate), with the
+    model's predictions at the time and, once annotated, the human gold-standard skill spans."""
+    __tablename__ = "research_samples"
+    __table_args__ = (UniqueConstraint("participant_id", "source_type", "text_hash"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    participant_id: Mapped[int] = mapped_column(ForeignKey("research_participants.id", ondelete="CASCADE"), index=True)
+    source_type: Mapped[str] = mapped_column(String(20))       # github | linkedin | certificate
+    ref: Mapped[str] = mapped_column(String(200))              # repository name, "LinkedIn profile", "certificate"
+    text: Mapped[str] = mapped_column(Text)                    # the student's own name / e-mail / GitHub name redacted
+    text_hash: Mapped[str] = mapped_column(String(64))
+    signals: Mapped[list] = mapped_column(JSON, default=list)  # GitHub languages/topics, LinkedIn skills list
+    predictions: Mapped[list] = mapped_column(JSON, default=list)   # [{start, end, text, uris, confidence, method}]
+    method: Mapped[str] = mapped_column(String(30))            # dictionary | distilbert
+    consent_reference: Mapped[str] = mapped_column(String(60))
+    annotation: Mapped[list | None] = mapped_column(JSON)      # [{start, end, text, uri | null}] gold spans
+    status: Mapped[str] = mapped_column(String(20), default="new", index=True)  # new | annotated | reviewed | excluded
+    note: Mapped[str | None] = mapped_column(Text)
+    annotator_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    annotated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reviewer_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

@@ -1,6 +1,6 @@
 /** Response and request shapes of the SkillPath LK FastAPI backend (backend/app/routers). */
 
-export type Role = 'student' | 'cgu' | 'it_admin';
+export type Role = 'student' | 'cgu' | 'researcher' | 'it_admin';
 export type SkillSource = 'manual' | 'github' | 'linkedin' | 'certificate';
 export type MilestoneStatus = 'not_started' | 'in_progress' | 'completed';
 export type ReviewStatus = 'pending' | 'approved' | 'rejected';

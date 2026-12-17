@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
 from .db import get_db, get_engine
-from .routers import admin, auth, careers, marketplace, profile
+from .routers import admin, auth, careers, marketplace, profile, research
 
 logging.basicConfig(level=logging.INFO)
 settings = get_settings()
@@ -39,7 +39,7 @@ app = FastAPI(title=settings.app_name, version="1.0.0", lifespan=lifespan,
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=True,
                    allow_methods=["*"], allow_headers=["*"])
 
-for r in (auth.router, profile.router, careers.router, marketplace.router, admin.cgu, admin.it):
+for r in (auth.router, profile.router, careers.router, marketplace.router, admin.cgu, admin.it, research.router):
     app.include_router(r, prefix="/api")
 
 
@@ -51,7 +51,8 @@ def health():
 @app.get("/api/config")
 def public_config():
     return {"allow_paid_sessions": settings.allow_paid_sessions, "research_info_url": settings.research_info_url,
-            "research_consent_version": settings.research_consent_version}
+            "research_consent_version": settings.research_consent_version,
+            "research_collection": settings.research_collection}
 
 
 @app.get("/api/demo-status")

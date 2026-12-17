@@ -53,6 +53,8 @@ class Settings(BaseSettings):
     allow_paid_sessions: bool = False
     research_info_url: str | None = None
     research_consent_version: str = "v1"
+    # Store consenting students' imported documents for the extraction study. Keep false until ethics approval.
+    research_collection: bool = False
 
     cors_origins: list[str] = ["http://localhost:5173"]
 

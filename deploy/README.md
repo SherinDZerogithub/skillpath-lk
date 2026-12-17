@@ -43,6 +43,8 @@ docker compose -f docker-compose.prod.yml --env-file deploy/.env exec backend py
 That person signs in with their university e-mail and opens **IT admin** in the menu. From there they give
 CGU staff the **CGU staff** role and manage departments. Create **at least two CGU accounts**: nobody can
 approve their own submission, so one CGU member's additions need a second member to publish them.
+Give supervisors and the people annotating the research data the **Researcher** role (two of them, so each
+annotation can be checked by someone else).
 
 ## 3. Before students use it
 
@@ -52,6 +54,9 @@ approve their own submission, so one CGU member's additions need a second member
 * **CGU panel → Published:** look through the learning resources and prerequisites already loaded.
 * Set `RESEARCH_INFO_URL` in `deploy/.env` to the participant information sheet; students can't give
   research consent until it is set. Restart with the `up -d` command above after any change to `deploy/.env`.
+* Keep `RESEARCH_COLLECTION=false` until ethics approval. When it is `true`, documents imported by students with
+  current consent are stored (name, e-mail and GitHub username removed) for the **Research** panel. Withdrawing
+  consent or deleting the account deletes them; CSV files already exported must be cleaned by hand.
 
 ## Updating to a new version
 

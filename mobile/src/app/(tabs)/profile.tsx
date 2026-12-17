@@ -15,7 +15,7 @@ import { Avatar, Badge, Button, Card, Divider, ErrorBox, Field, H2, Loading, P, 
 import { consentPatch, hasCurrentConsent, ResearchConsent } from '@/ui/ResearchConsent';
 import { avatarColours, colors } from '@/ui/theme';
 
-const ROLE_LABEL = { student: 'Student', cgu: 'Career Guidance Unit', it_admin: 'IT Admin' } as const;
+const ROLE_LABEL = { student: 'Student', cgu: 'Career Guidance Unit', researcher: 'Researcher', it_admin: 'IT Admin' } as const;
 
 export default function ProfileTab() {
   const { user, signOut, signOutDeleted } = useAuth();

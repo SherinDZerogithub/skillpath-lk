@@ -5,7 +5,7 @@ import { cleanGithubUser, isValidGithubUser } from "../githubUser";
 import { AVATAR, AvatarColour, Icon, LoadError, PageHeader, Spinner, Switch, usePrefs, useToast } from "../ui";
 
 type Profile = { email: string; full_name: string | null; github_username: string | null; target_occupation_uri: string | null;
-  postal_code: string | null; postal_area_label: string | null; research_consent: boolean; research_consent_at: string | null; research_consent_version: string | null;
+  postal_code: string | null; postal_area_label: string | null; research_consent: boolean; research_consent_at: string | null; research_consent_version: string | null; research_samples?: number;
   avatar_colour: AvatarColour | null; department: string | null; faculty: string | null; department_id: number | null;
   skills: { skill_uri: string; label: string; source: string }[] };
 
@@ -23,7 +23,7 @@ export default function SettingsPage({ me, onAccountChanged, onSignOut }: {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [careers, setCareers] = useState<Career[]>([]);
-  const [publicConfig, setPublicConfig] = useState<{ research_info_url: string | null; research_consent_version: string } | null>(null);
+  const [publicConfig, setPublicConfig] = useState<{ research_info_url: string | null; research_consent_version: string; research_collection?: boolean } | null>(null);
   const toast = useToast();
   const load = () => {
     setLoadError("");
@@ -35,7 +35,7 @@ export default function SettingsPage({ me, onAccountChanged, onSignOut }: {
   useEffect(() => {
     load();
     api<Career[]>("/careers").then(setCareers).catch(() => {});
-    api<{ research_info_url: string | null; research_consent_version: string }>("/config").then(setPublicConfig).catch(() => {});
+    api<{ research_info_url: string | null; research_consent_version: string; research_collection?: boolean }>("/config").then(setPublicConfig).catch(() => {});
   }, []);
 
   const { hash } = useLocation();
@@ -214,7 +214,7 @@ function Field({ label, hint, error, children }: { label: string; hint?: string;
 
 /* ---------------------------------------------------------------- privacy */
 
-function PrivacySection({ p, config, onSaved }: { p: Profile; config: { research_info_url: string | null; research_consent_version: string } | null; onSaved: () => void }) {
+function PrivacySection({ p, config, onSaved }: { p: Profile; config: { research_info_url: string | null; research_consent_version: string; research_collection?: boolean } | null; onSaved: () => void }) {
   const toast = useToast();
   const [code, setCode] = useState(p.postal_code ?? "");
   const currentConsent = p.research_consent && (!config || p.research_consent_version === config.research_consent_version);
@@ -278,9 +278,13 @@ function PrivacySection({ p, config, onSaved }: { p: Profile; config: { research
         </Field>
         <div className="rounded-2xl bg-paper p-4">
           <Switch checked={agree} onChange={(value) => setAgree(config?.research_info_url ? value : false)} disabled={!config?.research_info_url && !p.research_consent}
-                  label={<><b>Research consent.</b> My anonymised data may be used in the final-year research evaluation at the University of Sri Jayewardenepura. You can withdraw at any time. {config?.research_info_url && <a className="font-semibold text-brand-700 underline" href={config.research_info_url} target="_blank" rel="noreferrer">Read the information sheet</a>}</>} />
+                  label={<><b>Research consent.</b> The text of what I import (GitHub READMEs, LinkedIn text, certificates) may be kept under a code number, with my name, e-mail and GitHub username removed, to test and improve skill detection for the final-year research at the University of Sri Jayewardenepura. You can withdraw at any time. {config?.research_info_url && <a className="font-semibold text-brand-700 underline" href={config.research_info_url} target="_blank" rel="noreferrer">Read the information sheet</a>}</>} />
           {!config?.research_info_url && <p className="mt-2 text-xs text-sun-700">The research information sheet isn't available yet, so consent can't be given.</p>}
           {agree && p.research_consent_at && <p className="mt-2 text-xs text-ink/50">You agreed on {new Date(p.research_consent_at).toLocaleDateString()} (information sheet {p.research_consent_version}).</p>}
+          {p.research_consent && <p className="mt-2 text-xs text-ink/50">
+            {config?.research_collection ? `Collection is on. ${p.research_samples ?? 0} of your imported document${p.research_samples === 1 ? " is" : "s are"} stored for the study.` : "Collection hasn't started yet (it starts after ethics approval), so nothing of yours is stored."}
+            {(p.research_samples ?? 0) > 0 && " Withdrawing deletes them straight away."}
+          </p>}
           {p.research_consent_version && p.research_consent_version !== config?.research_consent_version && config?.research_info_url && <p className="mt-2 rounded-lg bg-sun-50 p-2 text-xs text-sun-800">The information sheet has changed. Please read it and confirm again.</p>}
         </div>
         <SaveBar changed={changed} busy={busy} invalid={invalid} onDiscard={() => { setCode(p.postal_code ?? ""); setAgree(currentConsent); }} />
@@ -317,7 +321,7 @@ function DeleteAccountCard({ onDeleted }: { onDeleted: () => void }) {
   }
   return <div className="rounded-2xl border border-hib-300 bg-hib-50/50 p-4">
     <p className="font-semibold text-hib-800">Delete my account</p>
-    <p className="mt-1 text-sm text-ink/65">This permanently deletes your profile, skills, goal progress, listings and sessions. Messages you sent are removed from other students' chats. If you gave research consent, data already anonymised for the study can't be taken back. This can't be undone.</p>
+    <p className="mt-1 text-sm text-ink/65">This permanently deletes your profile, skills, goal progress, listings and sessions. Messages you sent are removed from other students' chats. Any documents stored for the research study are deleted too. This can't be undone.</p>
     {!open ? <button className="btn mt-3 bg-hib-700 text-white hover:bg-hib-800" onClick={() => setOpen(true)}>Delete my account</button> : <div className="mt-3 space-y-3">
       <p className="text-sm">Download your data first from <a href="#privacy" className="font-semibold text-brand-700 underline" onClick={() => document.getElementById("download-my-data")?.scrollIntoView({ behavior: "smooth" })}>Privacy and data</a>.</p>
       <label className="block text-sm font-medium">Type DELETE to confirm<input className="input mt-1" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" /></label>

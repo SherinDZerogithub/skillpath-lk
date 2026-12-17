@@ -2,14 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { Icon, LoadError, PageHeader, Spinner, useToast } from "../ui";
 
-type Role = "student" | "cgu" | "it_admin";
+type Role = "student" | "cgu" | "researcher" | "it_admin";
 type User = { id: number; email: string; full_name: string | null; role: Role; active: boolean; department: string | null; is_demo: boolean; created_at: string | null };
 type Department = { id: number; name: string; faculty: string; members: number };
 type Overview = { users: number; active: number; by_role: Record<Role, number>; new_this_week: number; demo_users: number; departments: number; listings: number };
 type AuditRow = { id: number; action: string; target: string | null; detail: string | null; actor: string; created_at: string | null };
 type Section = "overview" | "users" | "departments" | "activity";
 
-const ROLE_LABEL: Record<Role, string> = { student: "Student", cgu: "CGU staff", it_admin: "IT admin" };
+const ROLE_LABEL: Record<Role, string> = { student: "Student", cgu: "CGU staff", researcher: "Researcher", it_admin: "IT admin" };
 const SECTIONS: { id: Section; label: string; icon: "grid" | "user" | "layers" | "shield" }[] = [
   { id: "overview", label: "Overview", icon: "grid" },
   { id: "users", label: "Users", icon: "user" },
@@ -72,7 +72,7 @@ function OverviewSection({ onOpen }: { onOpen: (s: Section) => void }) {
         <Stat label="Accounts" value={data.users} hint={`${data.active} active`} />
         <Stat label="Students" value={data.by_role.student} hint={`${data.new_this_week} joined this week`} />
         <Stat label="CGU staff" value={data.by_role.cgu} hint="Review career content" />
-        <Stat label="IT admins" value={data.by_role.it_admin} />
+        <Stat label="IT admins" value={data.by_role.it_admin} hint={`${data.by_role.researcher ?? 0} researcher${data.by_role.researcher === 1 ? "" : "s"}`} />
         <Stat label="Departments" value={data.departments} />
         <Stat label="Peer listings" value={data.listings} />
         <Stat label="Deactivated" value={data.users - data.active} />
@@ -169,7 +169,7 @@ function UsersSection({ meId }: { meId: number }) {
             <h2 className="h1">Confirm change</h2>
             <p className="text-sm">
               {confirming.role
-                ? <>Make <b>{confirming.user.email}</b> a <b>{ROLE_LABEL[confirming.role]}</b>? {confirming.role === "cgu" ? "They will be able to publish career content and moderate peer sessions." : confirming.role === "it_admin" ? "They will be able to manage every account." : "They will lose staff access."}</>
+                ? <>Make <b>{confirming.user.email}</b> a <b>{ROLE_LABEL[confirming.role]}</b>? {confirming.role === "cgu" ? "They will be able to publish career content and moderate peer sessions." : confirming.role === "it_admin" ? "They will be able to manage every account." : confirming.role === "researcher" ? "They will see pseudonymous research samples (no names) and can annotate and export them." : "They will lose staff access."}</>
                 : confirming.active ? <>Let <b>{confirming.user.email}</b> sign in again?</>
                 : <>Deactivate <b>{confirming.user.email}</b>? They are signed out at once and can't sign in until reactivated. Their data is kept.</>}
             </p>
